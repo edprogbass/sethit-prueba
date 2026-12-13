@@ -1738,16 +1738,20 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   function apply(g){if(!g)return; if(g.venue)venueEl.textContent=g.venue; if(g.date){var f=fmt(g.date); if(f)dateEl.textContent=f; dInput.value=g.date;} if(g.venue)vInput.value=g.venue; if(g.address!==undefined)aInput.value=g.address; if(g.starts){sInput.value=g.starts; startsEl.textContent=fmtTime(g.starts);}}
   try{var _isNewFlag=false; try{ _isNewFlag=sessionStorage.getItem('sethit_band_new')==='1' || location.search.indexOf('new=1')>=0; }catch(e){} if(_isNewFlag){ try{ localStorage.removeItem(GKEY); }catch(e){} }
   try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved && !_isNewFlag)apply(saved); else { var _bnG=''; try{ _bnG=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isNewG=false; try{ _isNewG=location.search.indexOf('new=1')>=0 || sessionStorage.getItem('sethit_band_new')==='1'; }catch(e){} if(_isNewG || (_bnG && _bnG!=='echoes of prog')){ venueEl.textContent='Set venue'; dateEl.textContent='Set date'; startsEl.textContent='Set time'; vInput.value=''; dInput.value=''; sInput.value=''; } }}catch(e){}
-  function openGig(){
-    vInput.value=venueEl.textContent;
+  function openGig(mode){
+    var v=(venueEl.textContent||'').trim(); vInput.value=(v==='Set venue'?'':v);
     var cur=venueEl.textContent; try{var s=JSON.parse(localStorage.getItem(GKEY)); if(s&&s.date)dInput.value=s.date;}catch(e){}
     sheet.classList.add('open'); back.classList.add('open');
-    setTimeout(function(){vInput.focus();},50);
+    if(mode==='date'){ setTimeout(function(){ try{ if(dInput.showPicker) dInput.showPicker(); else dInput.focus(); }catch(e){ try{ dInput.focus(); }catch(e2){} } },120); }
+    else if(mode==='time'){ setTimeout(function(){ try{ if(sInput.showPicker) sInput.showPicker(); else sInput.focus(); }catch(e){ try{ sInput.focus(); }catch(e2){} } },120); }
+    else { setTimeout(function(){vInput.focus();},50); }
   }
+  dInput.addEventListener('click', function(){ try{ if(dInput.showPicker) dInput.showPicker(); }catch(e){} });
+  sInput.addEventListener('click', function(){ try{ if(sInput.showPicker) sInput.showPicker(); }catch(e){} });
   function closeGig(){sheet.classList.remove('open'); back.classList.remove('open');}
 
-  document.getElementById('gigVenueRow').addEventListener('click',openGig);
-  document.getElementById('gigDateRow').addEventListener('click',openGig);
+  document.getElementById('gigVenueRow').addEventListener('click',function(){ openGig('venue'); });
+  document.getElementById('gigDateRow').addEventListener('click',function(){ openGig('date'); });
   document.getElementById('gigCancel').addEventListener('click',closeGig);
   back.addEventListener('click',closeGig);
   document.getElementById('gigSave').addEventListener('click',function(){
