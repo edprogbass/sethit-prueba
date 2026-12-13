@@ -558,7 +558,7 @@ body.song-open #songView{display:block}
 </main>
 
 <main id="page-reh" hidden><section class="rehearsal-page" style="padding:20px 4px 8px">
-<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;width:100%;height:100%;cursor:pointer"></span><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;width:100%;height:100%;cursor:pointer"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="Studio Fede" placeholder="Studio Fede"><p class="summary" id="rehSummary">Thu, Dec 3 · Studio Fede</p></div></div>
+<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%">Set date</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none"></span><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%">Set time</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Set venue"><p class="summary" id="rehSummary">Set date · Set venue</p></div></div>
 <div style="min-width:0;width:100%">
 <label style="display:flex;align-items:center;gap:8px;background:#0a0a0f;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 14px;margin-bottom:10px"><span style="color:#a9a7b8">🔍</span><input id="rehSearch" placeholder="Search rehearsal songs..." style="background:transparent;outline:none;width:100%;min-height:36px;font-size:15px;font-weight:600;color:#fff;border:none"></label>
 <div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as Eddy</p></div>
@@ -1151,21 +1151,34 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   var reh = getReh();
   var selectedLibId = null;
   function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){} }
+  var _bandNow=''; try{ _bandNow=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){}
+  var _isEchoesNow=_bandNow==='' || _bandNow==='echoes of prog';
   if(!reh){
-    reh = [
+    if(_isEchoesNow){ reh = [
       {id:'seed-blackest', title:'Blackest Eyes', artist:'Porcupine Tree', status:'Ready', version:'Porcupine Tree - Blackest Eyes', versionLink:'https://www.youtube.com/results?search_query=Porcupine+Tree+Blackest+Eyes'},
       {id:'seed-heart', title:'Heart Of The Sunrise', artist:'Yes', status:'Learning', version:'', versionLink:''},
       {id:'seed-memoriam', title:'In Memoriam', artist:'Haken', status:'Not Started', version:'', versionLink:''}
-    ];
+    ]; } else { reh = []; }
     setReh(reh);
+  } else if(!_isEchoesNow){
+    var _before=reh.length;
+    reh=reh.filter(function(s){ return s && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(s.id))<0; });
+    if(reh.length!==_before) setReh(reh);
   }
   reh.forEach(function(s){ addToLib(s); });
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
   var meta = getMeta();
-  if(!meta.date) meta.date = '2026-12-03';
-  if(!meta.time) meta.time = '19:00';
-  if(!meta.venue) meta.venue = 'Studio Fede';
+  var _isEchoesMeta=false; try{ _isEchoesMeta=((localStorage.getItem('sethit_band_name')||'').trim().toLowerCase()==='' || (localStorage.getItem('sethit_band_name')||'').trim().toLowerCase()==='echoes of prog'); }catch(e){}
+  if(_isEchoesMeta){
+    if(!meta.date) meta.date = '2026-12-03';
+    if(!meta.time) meta.time = '19:00';
+    if(!meta.venue) meta.venue = 'Studio Fede';
+  } else {
+    if(meta.date==='2026-12-03' && !meta._userSet) meta.date='';
+    if(meta.time==='19:00' && !meta._userSet) meta.time='';
+    if(meta.venue==='Studio Fede' && !meta._userSet) meta.venue='';
+  }
   var datePill = document.getElementById('rehDatePill');
   var timePill = document.getElementById('rehTimePill');
   var dateInput = document.getElementById('rehDateInput');
@@ -1176,18 +1189,19 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function fmtDate(iso){ try{ var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }catch(e){ return iso; } }
   function fmtTime(hm){ try{ var h = parseInt(hm.split(':')[0],10)||0, m = hm.split(':')[1]||'00'; var ap = h>=12?'p.m.':'a.m.'; var h12 = h%12||12; return h12 + ':' + m + ' ' + ap; }catch(e){ return hm; } }
   function renderMeta(){
-    datePill.textContent = fmtDate(meta.date);
-    timePill.textContent = fmtTime(meta.time);
-    venueInput.value = meta.venue;
-    summary.textContent = fmtDate(meta.date) + ' · ' + (meta.venue || 'Studio Fede') + (meta.cancelled ? ' · Can\'t make it' : '');
+    datePill.textContent = meta.date ? fmtDate(meta.date) : 'Set date';
+    timePill.textContent = meta.time ? fmtTime(meta.time) : 'Set time';
+    venueInput.value = meta.venue || '';
+    venueInput.placeholder = 'Set venue';
+    summary.textContent = (meta.date ? fmtDate(meta.date) : 'Set date') + ' · ' + (meta.venue || 'Set venue') + (meta.cancelled ? ' · Can\'t make it' : '');
     summary.style.color = meta.cancelled ? '#ff3b30' : '';
     dateInput.value = meta.date; timeInput.value = meta.time;
   }
   datePill.onclick = function(){ dateInput.showPicker ? dateInput.showPicker() : dateInput.click(); };
   timePill.onclick = function(){ timeInput.showPicker ? timeInput.showPicker() : timeInput.click(); };
-  dateInput.onchange = function(){ if(dateInput.value){ meta.date = dateInput.value; setMeta(meta); renderMeta(); } };
-  timeInput.onchange = function(){ if(timeInput.value){ meta.time = timeInput.value; setMeta(meta); renderMeta(); } };
-  venueInput.onchange = function(){ meta.venue = venueInput.value.trim() || 'Studio Fede'; setMeta(meta); renderMeta(); };
+  dateInput.onchange = function(){ if(dateInput.value){ meta.date = dateInput.value; meta._userSet=true; setMeta(meta); renderMeta(); } };
+  timeInput.onchange = function(){ if(timeInput.value){ meta.time = timeInput.value; meta._userSet=true; setMeta(meta); renderMeta(); } };
+  venueInput.onchange = function(){ meta.venue = venueInput.value.trim(); if(meta.venue) meta._userSet=true; setMeta(meta); renderMeta(); };
   venueInput.onblur = venueInput.onchange;
   function statusBtn(song, label, color, active){
     var op = active ? 1 : 0.35, glow = active ? 'box-shadow:0 0 12px '+color+';' : '';
