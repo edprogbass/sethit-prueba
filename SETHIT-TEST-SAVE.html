@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test Save - My Band</title>
+<style>body{background:#0d0d14;color:#fff;font-family:system-ui,sans-serif;padding:20px} .band{font-size:28px;font-weight:900} button{border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:800;margin-top:12px} .save{background:#ff3b30;color:#fff} .saved{background:#262638;color:#fff} .card{background:#14141d;border:1px solid #2a2a3d;border-radius:16px;padding:14px;margin-top:16px} input{width:100%;box-sizing:border-box;background:#0d0d14;border:1px solid #2a2a3d;border-radius:10px;padding:12px;color:#fff;font-size:16px}</style></head><body>
+<div class="band" id="bandName">My Band</div><p style="color:#a9a7b8">Escribe tu banda y dale Continue. Luego dale Save a la canción.</p>
+<div id="prompt"><input id="bandInput" placeholder="Type your band name"><br><button class="save" id="go">Continue</button></div>
+<div class="card" id="card" style="display:none"><b>Jingle Bell Rock</b><br><span style="color:#a9a7b8">Bobby Helms · Rock</span><br><button class="save" id="saveBtn">Save</button><button class="saved" id="savedBtn">Saved: <span id="count">0</span></button><p id="msg" style="color:#a9a7b8"></p></div>
+<script>
+var _bandSlug=function(){try{var b=(localStorage.getItem('sethit_band_name')||'My Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'my-band';return b;}catch(e){return 'my-band';}};
+function getSaved(){try{return JSON.parse(localStorage.getItem('sethit_saved_'+_bandSlug())||'[]');}catch(e){return [];}}
+function update(){document.getElementById('count').textContent=getSaved().length; var b=document.getElementById('bandName'); var n=localStorage.getItem('sethit_band_name')||'My Band'; b.textContent=n; if(n!=='My Band'){document.getElementById('prompt').style.display='none'; document.getElementById('card').style.display='block';}}
+document.getElementById('go').onclick=function(){var v=document.getElementById('bandInput').value.trim()||'My Band'; localStorage.setItem('sethit_band_name',v); update();};
+document.getElementById('saveBtn').onclick=function(){var list=getSaved(); if(!list.some(function(s){return s.id==='test-1';})){list.push({id:'test-1',trackName:'Jingle Bell Rock',artistName:'Bobby Helms'}); localStorage.setItem('sethit_saved_'+_bandSlug(),JSON.stringify(list));} this.textContent='Saved'; document.getElementById('msg').textContent='Guardado en: sethit_saved_'+_bandSlug()+' · Total: '+getSaved().length; update();};
+document.getElementById('savedBtn').onclick=function(){alert('Saved: '+getSaved().length+' - '+JSON.stringify(getSaved()));};
+update();
+</script></body></html>
