@@ -1170,9 +1170,11 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
   var meta = getMeta();
-  if(!meta.date) meta.date = '2026-12-03';
-  if(!meta.time) meta.time = '19:00';
-  if(!meta.venue) meta.venue = 'Studio Fede';
+  var _bnM=''; try{ _bnM=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){}
+  var _isNewM=false; try{ _isNewM=location.search.indexOf('new=1')>=0 || sessionStorage.getItem('sethit_band_new')==='1'; }catch(e){}
+  var _isEchoesM = !_bnM || _bnM==='echoes of prog';
+  if(_isNewM || !_isEchoesM){ if(!meta.date) meta.date=''; if(!meta.time) meta.time=''; if(!meta.venue) meta.venue=''; }
+  else { if(!meta.date) meta.date = '2026-12-03'; if(!meta.time) meta.time = '19:00'; if(!meta.venue) meta.venue = 'Studio Fede'; }
   var datePill = document.getElementById('rehDatePill');
   var timePill = document.getElementById('rehTimePill');
   var dateInput = document.getElementById('rehDateInput');
@@ -1183,10 +1185,10 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function fmtDate(iso){ try{ var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }catch(e){ return iso; } }
   function fmtTime(hm){ try{ var h = parseInt(hm.split(':')[0],10)||0, m = hm.split(':')[1]||'00'; var ap = h>=12?'p.m.':'a.m.'; var h12 = h%12||12; return h12 + ':' + m + ' ' + ap; }catch(e){ return hm; } }
   function renderMeta(){
-    datePill.textContent = fmtDate(meta.date);
-    timePill.textContent = fmtTime(meta.time);
-    venueInput.value = meta.venue;
-    summary.textContent = fmtDate(meta.date) + ' · ' + (meta.venue || 'Studio Fede') + (meta.cancelled ? ' · Can\'t make it' : '');
+    datePill.textContent = meta.date ? fmtDate(meta.date) : 'Set date';
+    timePill.textContent = meta.time ? fmtTime(meta.time) : 'Set time';
+    venueInput.value = meta.venue || '';
+    summary.textContent = (meta.date ? fmtDate(meta.date) : 'Set date') + ' · ' + (meta.venue || 'Set venue') + (meta.cancelled ? ' · Can\'t make it' : '');
     summary.style.color = meta.cancelled ? '#ff3b30' : '';
     dateInput.value = meta.date; timeInput.value = meta.time;
   }
@@ -1194,7 +1196,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   timePill.onclick = function(){ timeInput.showPicker ? timeInput.showPicker() : timeInput.click(); };
   dateInput.onchange = function(){ if(dateInput.value){ meta.date = dateInput.value; setMeta(meta); renderMeta(); } };
   timeInput.onchange = function(){ if(timeInput.value){ meta.time = timeInput.value; setMeta(meta); renderMeta(); } };
-  venueInput.onchange = function(){ meta.venue = venueInput.value.trim() || 'Studio Fede'; setMeta(meta); renderMeta(); };
+  venueInput.onchange = function(){ meta.venue = venueInput.value.trim() || ((_isNewM || !_isEchoesM) ? '' : 'Studio Fede'); setMeta(meta); renderMeta(); };
   venueInput.onblur = venueInput.onchange;
   function statusBtn(song, label, color, active){
     var op = active ? 1 : 0.35, glow = active ? 'box-shadow:0 0 12px '+color+';' : '';
@@ -1339,7 +1341,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   }
   searchInput.oninput = render;
   document.getElementById('rehSaveBtn').onclick = function(){
-    meta.venue = venueInput.value.trim() || 'Studio Fede'; setMeta(meta); setReh(reh); renderMeta();
+    meta.venue = venueInput.value.trim() || ((_isNewM || !_isEchoesM) ? '' : 'Studio Fede'); setMeta(meta); setReh(reh); renderMeta();
     var btn = document.getElementById('rehSaveBtn'); var old = btn.textContent; btn.textContent = 'Saved';
     setTimeout(function(){ btn.textContent = old; }, 1500);
     var menu = document.getElementById('rehSaveMenu');
@@ -1742,7 +1744,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   function fmtTime(t){var p=(t||'21:00').split(':'); var h=+p[0], m=p[1]||'00'; var ap=h>=12?'PM':'AM'; var h12=h%12||12; return h12+':'+m+' '+ap;}
   function fmt(iso){var p=iso.split('-'); if(p.length!==3)return null; var d=new Date(+p[0],+p[1]-1,+p[2]); if(isNaN(d))return null; var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate();}
   function apply(g){if(!g)return; if(g.venue)venueEl.textContent=g.venue; if(g.date){var f=fmt(g.date); if(f)dateEl.textContent=f; dInput.value=g.date;} if(g.venue)vInput.value=g.venue; if(g.address!==undefined)aInput.value=g.address; if(g.starts){sInput.value=g.starts; startsEl.textContent=fmtTime(g.starts);}}
-  try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved)apply(saved);}catch(e){}
+  try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved)apply(saved); else { var _bnG=''; try{ _bnG=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isNewG=false; try{ _isNewG=location.search.indexOf('new=1')>=0 || sessionStorage.getItem('sethit_band_new')==='1'; }catch(e){} if(_isNewG || (_bnG && _bnG!=='echoes of prog')){ venueEl.textContent='Set venue'; dateEl.textContent='Set date'; startsEl.textContent='Set time'; vInput.value=''; dInput.value=''; sInput.value=''; } }}catch(e){}
   function openGig(){
     vInput.value=venueEl.textContent;
     var cur=venueEl.textContent; try{var s=JSON.parse(localStorage.getItem(GKEY)); if(s&&s.date)dInput.value=s.date;}catch(e){}
@@ -1756,9 +1758,10 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   document.getElementById('gigCancel').addEventListener('click',closeGig);
   back.addEventListener('click',closeGig);
   document.getElementById('gigSave').addEventListener('click',function(){
-    var v=vInput.value.trim()||'Saturday Bar';
-    var iso=dInput.value||'2026-07-25';
-    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||'21:00'};
+    var _bnG2=''; try{ _bnG2=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isNewG2=false; try{ _isNewG2=location.search.indexOf('new=1')>=0 || sessionStorage.getItem('sethit_band_new')==='1'; }catch(e){}
+    var v=vInput.value.trim()||((_isNewG2 || (_bnG2 && _bnG2!=='echoes of prog')) ? '' : 'Saturday Bar');
+    var iso=dInput.value||((_isNewG2 || (_bnG2 && _bnG2!=='echoes of prog')) ? '' : '2026-07-25');
+    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||(((_isNewG2 || (_bnG2 && _bnG2!=='echoes of prog')) ? '' : '21:00'))};
     try{localStorage.setItem(GKEY,JSON.stringify(g));}catch(e){}
     apply(g); closeGig();
   });
