@@ -584,10 +584,10 @@ body.song-open #songView{display:block}
   <div class="top"><h1>Setlist</h1><p class="sub">19 songs · Tap a song to open its sheet</p></div>
   <div class="gig">
     <span class="label">GIG · SHOW INFO</span><span class="saved">Saved</span>
-    <div class="venue" id="gigVenueRow"><span class="pin" id="gigPin" title="Open in Maps">📍</span><b id="gigVenue">Saturday Bar</b></div>
+    <div class="venue" id="gigVenueRow"><span class="pin" id="gigPin" title="Open in Maps">📍</span><b id="gigVenue">Set venue</b></div>
     
-    <div class="date" id="gigDateRow"><span id="gigDate">Sat, Jul 25</span></div>
-    <span class="pill"><span id="gigDur">2 h 18 min</span> • Starts <span id="gigStarts">9:00 PM</span></span>
+    <div class="date" id="gigDateRow"><span id="gigDate">Set date</span></div>
+    <span class="pill"><span id="gigDur">0 min</span> • Starts <span id="gigStarts">Set time</span></span>
   </div>
   <div class="sets" id="setTabs"><span class="plus" id="addSetBtn">+</span></div>
   <p class="hint">⠿ Drag to reorder · Double tap a song to open its page</p>
@@ -1455,7 +1455,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   refreshMaster();
   function purgeSets(){ if(!Object.keys(byId).length) return; Object.keys(state.sets).forEach(function(k){ state.sets[k]=(state.sets[k]||[]).filter(function(id){ return !!byId[String(id)]; }); }); }
   var state={cur:1,sets:{1:[],2:[]},notes:{}};
-  try{var saved=JSON.parse(localStorage.getItem(KEY)); if(saved&&saved.sets){state.sets=saved.sets; state.cur=saved.cur||1;}}catch(e){}
+  try{var saved=JSON.parse(localStorage.getItem(KEY)); if(saved&&saved.sets){state.sets=saved.sets; state.cur=saved.cur||1; var _bnS=''; try{ _bnS=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isEchoesS=_bnS==='' || _bnS==='echoes of prog'; if(!_isEchoesS && !saved._userSet){ var _tot=0; Object.keys(state.sets||{}).forEach(function(k){ _tot+=(state.sets[k]||[]).length; }); if(_tot===0){ state.cur=1; } } }}catch(e){}
   try{var pn=JSON.parse(localStorage.getItem('sethit-personal-notes')||'null'); if(pn&&typeof pn==='object') state.notes=pn; else if(saved&&saved.notes){state.notes=saved.notes;}}catch(e){ if(saved&&saved.notes) state.notes=saved.notes; } if(!state.notes) state.notes={};
   try{var bk=JSON.parse(localStorage.getItem('sethit-setlist-backup-v1')||'null'); if((!saved||!saved.sets)&&bk&&bk.sets){var hasBk=false; Object.keys(bk.sets).forEach(function(k){ if((bk.sets[k]||[]).length) hasBk=true; }); if(hasBk){state.sets=bk.sets; state.cur=bk.cur||1;}}}catch(e){}
   // v60: auto-notification when the setlist actually changes. save() runs on
@@ -1747,8 +1747,8 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   var startsEl=document.getElementById('gigStarts');
   function fmtTime(t){var p=(t||'21:00').split(':'); var h=+p[0], m=p[1]||'00'; var ap=h>=12?'PM':'AM'; var h12=h%12||12; return h12+':'+m+' '+ap;}
   function fmt(iso){var p=iso.split('-'); if(p.length!==3)return null; var d=new Date(+p[0],+p[1]-1,+p[2]); if(isNaN(d))return null; var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate();}
-  function apply(g){if(!g)return; if(g.venue)venueEl.textContent=g.venue; if(g.date){var f=fmt(g.date); if(f)dateEl.textContent=f; dInput.value=g.date;} if(g.venue)vInput.value=g.venue; if(g.address!==undefined)aInput.value=g.address; if(g.starts){sInput.value=g.starts; startsEl.textContent=fmtTime(g.starts);}}
-  try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved){ var _bnG0=''; try{ _bnG0=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isEchoesG0=_bnG0==='' || _bnG0==='echoes of prog'; if(!_isEchoesG0 && saved.venue==='Saturday Bar' && saved.date==='2026-07-25'){ saved={venue:'',date:'',address:'',starts:''}; try{ localStorage.setItem(GKEY, JSON.stringify(saved)); }catch(e){} } apply(saved); }}catch(e){}
+  function apply(g){if(!g)return; venueEl.textContent=g.venue||'Set venue'; if(g.date){var f=fmt(g.date); if(f)dateEl.textContent=f; dInput.value=g.date;} else { dateEl.textContent='Set date'; dInput.value=''; } vInput.value=g.venue||''; if(g.address!==undefined)aInput.value=g.address; if(g.starts){sInput.value=g.starts; startsEl.textContent=fmtTime(g.starts);} else { sInput.value=''; startsEl.textContent='Set time'; }}
+  try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved){ var _bnG0=''; try{ _bnG0=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isEchoesG0=_bnG0==='' || _bnG0==='echoes of prog'; if(!_isEchoesG0 && !saved._userSet){ saved={venue:'',date:'',address:'',starts:'',_userSet:false}; try{ localStorage.setItem(GKEY, JSON.stringify(saved)); }catch(e){} } apply(saved); }}catch(e){}
   function openGig(){
     vInput.value=venueEl.textContent;
     var cur=venueEl.textContent; try{var s=JSON.parse(localStorage.getItem(GKEY)); if(s&&s.date)dInput.value=s.date;}catch(e){}
@@ -1766,7 +1766,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
     var _isEchoesG=_bnG==='' || _bnG==='echoes of prog';
     var v=vInput.value.trim()||(_isEchoesG?'Saturday Bar':'');
     var iso=dInput.value||(_isEchoesG?'2026-07-25':'');
-    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||(_isEchoesG?'21:00':'')};
+    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||(_isEchoesG?'21:00':''),_userSet:true};
     try{localStorage.setItem(GKEY,JSON.stringify(g));}catch(e){}
     apply(g); closeGig();
   });
