@@ -981,7 +981,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
 <script>
 var GENRES = ["All","Rock","Hard Rock","Pop","Prog Rock","Metal","Heavy Metal","Alternative","Blues","Jazz","Classical","Country","Electronic","Hip-Hop","Latin","R&B","Folk","Punk","Indie","Grunge","Reggae","Soul","Funk"];
 var selectedGenre = "All";
-var lastQuery = "", lastOffset = 0;
+var lastQuery = "", lastOffset = 0; var genreCacheKey="", genreCacheItems=[];
 var input = document.querySelector('.pill input');
 var genreList = document.getElementById('genreList');
 var genreBtn = document.getElementById('genreBtn');
@@ -1102,6 +1102,11 @@ function doSearch(){
   if(mode==='text'){ var w=q.split(/\s+/); if(w.length>=2){ terms.push(w.slice().reverse().join(' ')); terms.push(w[w.length-1]); terms.push(w[0]); } terms=terms.filter(function(v,i){ return terms.indexOf(v)===i; }); }
   var attempt=0;
   (function fetchOne(){
+  if(mode==='genre' && lastOffset>0 && genreCacheKey===selectedGenre && genreCacheItems.length){
+    if(genreCacheItems.length<=40){ var _rot=genreCacheItems.slice(); var _sh=11; handleSearchResults({results:_rot.slice(_sh).concat(_rot.slice(0,_sh)), _supabase:true}); }
+    else { handleSearchResults({results:genreCacheItems.slice(), _supabase:true}); }
+    return;
+  }
   searchSupabase(terms[attempt], mode).then(function(sbItems){
     if(sbItems && sbItems.length){ handleSearchResults({results: sbItems, _supabase:true}); return; }
     var cb='it'+Math.random().toString(36).slice(2);
@@ -1110,6 +1115,7 @@ function doSearch(){
   function handleSearchResults(d){
     if(d===null){ resultsEl.innerHTML='<p class="res-head">Couldn\'t connect to iTunes from this browser. Open this page in Safari, not inside another app.</p>'; return; }
     var items=(d && d.results)||[];
+    if(mode==='genre' && lastOffset===0 && items.length){ genreCacheKey=selectedGenre; genreCacheItems=items.slice(); }
     if(mode==='genre' && selectedGenre!=='All'){ var exact=items.filter(function(r){ return (r.primaryGenreName||'')===selectedGenre; }); if(exact.length>=5){ items=exact; } else if(exact.length>0){ items=exact.concat(items.filter(function(r){ return (r.primaryGenreName||'')!==selectedGenre; })); } }
     if(items.length && lastOffset>=items.length) lastOffset=lastOffset % items.length;
     if(mode==='genre' && items.length>1 && items.every(function(r){ return !!r._rank; })){ items=items.slice().sort(function(a,b){ return (b._rank||0)-(a._rank||0); }); }
