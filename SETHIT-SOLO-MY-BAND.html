@@ -986,7 +986,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     var v=(inp.value||'').trim()||'My Band'; try{ _set('sethit_band_name',v); }catch(e){} try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
     var lbl=document.getElementById('bandName'); if(lbl) lbl.textContent=v;
     hidePrompt();
-    location.href = location.pathname + '?v=10';
+    location.href = location.pathname + '?v=4';
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
@@ -997,7 +997,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
 })();
 </script>
 <script>
-/* FIX SAVE: _bandSlug global para que Search pueda guardar. Sin esto Save se cae y no cambia a Saved. */
+/* FIX SAVE: _bandSlug global para que Search pueda guardar. */
 var _bandSlug = function(){ try{ var b=(localStorage.getItem('sethit_band_name')||'My Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'my-band'; return b; }catch(e){ return 'my-band'; } };
 </script>
 <script>
