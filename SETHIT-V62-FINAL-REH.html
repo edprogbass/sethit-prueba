@@ -548,7 +548,7 @@ body.song-open #songView{display:block}
 
 
 <main id="page-search">
-<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">Echoes of Prog</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
+<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">My Band</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
 <div class="search">
 <div class="pill"><span>🔍</span><input placeholder="Type song or artist or search Genre"></div>
 <div class="genre-row"><button class="genre-btn" id="genreBtn">Genre ▾</button><button class="search-btn" id="searchBtn">Search</button><button class="clear-btn" id="clearBtn">Clear</button><button class="clear-btn" id="savedBtn">Saved</button><button class="clear-btn" id="originalBtn">Original</button><button class="clear-btn" id="downloadBtn">Download</button></div>
@@ -3176,9 +3176,9 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   function downloadFromCloud(auto, btn){
     if(btn){ btn.textContent='Downloading...'; btn.disabled=true; }
     fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){
-      var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()==='echoes of prog'; });
+      var _bn=''; try{ _bn=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} if(!_bn){ if(btn){ btn.textContent='Download'; btn.disabled=false; } return; } var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===_bn; });
       if(!rows.length){
-        if(!auto) alert('Cloud is empty for Echoes of Prog');
+        if(!auto) alert('Cloud is empty for this band');
         if(btn){ btn.textContent='Download'; btn.disabled=false; }
         return;
       }
@@ -3189,7 +3189,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
         var toDel=[];
         for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && k!=='sethit_band_name') toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        localStorage.setItem('sethit_band_name','Echoes of Prog');
+        /* TEST-FILE: no cambiar la banda a Echoes al descargar */
         rows.forEach(function(row){ if(row&&row.key) try{ localStorage.setItem(row.key,row.value); }catch(e){} });
       }catch(e){}
       if(auto){
@@ -3209,12 +3209,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   if(btn) btn.addEventListener('click', function(){ downloadFromCloud(false, btn); });
   // AUTO: al abrir, si lo local es solo ejemplo/vacío, baja solo de la nube. No es por los anuncios, era la llave cortada.
   // Esperar 1.2s a que cargue la app, y solo una vez por sesión para no hacer loop
-  setTimeout(function(){
-    try{ if(sessionStorage.getItem('sethit_auto_done')) return; }catch(e){}
-    if(localIsSeedOrEmpty()){
-      downloadFromCloud(true, null);
-    }
-  }, 1200);
+  /* TEST-FILE: auto-download de Echoes DESACTIVADO. Antes, si lo local estaba vacio, bajaba Echoes de la nube, ponia la banda en Echoes y recargaba. Por eso se iba directo a Echoes. */
 })();
 </script>
 <button onclick="window.__forceAll()" style="display:none;position:fixed;bottom:10px;right:10px;z-index:99999;background:#e8384f;color:#fff;border:0;padding:14px 16px;border-radius:12px;font-weight:800;font-size:14px">FORZAR SUBIR TODO</button><script>window.__forceAll=function(){ if(typeof window.SETHIT_FORCE_ALL==="function"){ return window.SETHIT_FORCE_ALL(); } alert("Forzado interno no listo, recarga la pagina"); }</script>
@@ -3268,7 +3263,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 (function(){
   var URL='https://dhykikjgcklbsvagpncg.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
-  var BAND='Echoes of Prog';
+  function BAND(){ try{ return localStorage.getItem('sethit_band_name')||''; }catch(e){ return ''; } } /* TEST-FILE: banda actual, no Echoes fijo */
   var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
   var pill=document.createElement('div');
   pill.id='autoSyncPill';
