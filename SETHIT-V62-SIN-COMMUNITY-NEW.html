@@ -1547,9 +1547,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
     if(type==='energy'){base.sort(function(a,b){return byId[a].ene-byId[b].ene;});}
     state.sets[state.cur]=base; e.active=type; updateRecoButtons(); render();
   }
-  function render(){
-    refreshMaster();
-    list.innerHTML='';
+  function render(){     refreshMaster();     try{ var _bnR=''; try{ _bnR=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isEchoesR=_bnR==='' || _bnR==='echoes of prog'; if(!_isEchoesR){ var _vis=0; Object.keys(state.sets||{}).forEach(function(k){ (state.sets[k]||[]).forEach(function(id){ if(byId[String(id)]) _vis++; }); }); if(_vis===0) state.cur=1; } }catch(e){}     list.innerHTML='';
     var ids=state.sets[state.cur]||[];
     if(!ids.length){list.appendChild(emptyEl);}
     ids.forEach(function(id,i){var s=byId[String(id)]; if(!s)return; list.appendChild(buildRow(s,i));});
