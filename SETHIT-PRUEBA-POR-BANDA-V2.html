@@ -1166,11 +1166,16 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   var selectedLibId = null;
   function setSaved(list){ try{ localStorage.setItem('sethit_saved_' + _bandSlug(), JSON.stringify(list)); }catch(e){} }
   if(!reh){
-    reh = [
-      {id:'seed-blackest', title:'Blackest Eyes', artist:'Porcupine Tree', status:'Ready', version:'Porcupine Tree - Blackest Eyes', versionLink:'https://www.youtube.com/results?search_query=Porcupine+Tree+Blackest+Eyes'},
-      {id:'seed-heart', title:'Heart Of The Sunrise', artist:'Yes', status:'Learning', version:'', versionLink:''},
-      {id:'seed-memoriam', title:'In Memoriam', artist:'Haken', status:'Not Started', version:'', versionLink:''}
-    ];
+    var _b = (localStorage.getItem('sethit_band_name')||'').trim().toLowerCase();
+    if(_b === 'echoes of prog' || _b === ''){
+      reh = [
+        {id:'seed-blackest', title:'Blackest Eyes', artist:'Porcupine Tree', status:'Ready', version:'Porcupine Tree - Blackest Eyes', versionLink:'https://www.youtube.com/results?search_query=Porcupine+Tree+Blackest+Eyes'},
+        {id:'seed-heart', title:'Heart Of The Sunrise', artist:'Yes', status:'Learning', version:'', versionLink:''},
+        {id:'seed-memoriam', title:'In Memoriam', artist:'Haken', status:'Not Started', version:'', versionLink:''}
+      ];
+    } else {
+      reh = [];
+    }
     setReh(reh);
   }
   reh.forEach(function(s){ addToLib(s); });
@@ -1245,11 +1250,16 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var merged = {}; getSaved().concat(getLib()).forEach(function(s){ if(s && s.id!==undefined && s.id!==null) merged[String(s.id)] = {id:s.id, trackName:s.trackName, artistName:s.artistName}; });
     var avail = Object.keys(merged).map(function(k){ return merged[k]; }).filter(function(s){ return !inReh[String(s.id)] && (!q || (s.trackName+' '+s.artistName).toLowerCase().indexOf(q)>-1); });
     if(!avail.length && Object.keys(merged).length===0){
-      avail = [
-        {id:'seed-blackest', trackName:'Blackest Eyes', artistName:'Porcupine Tree'},
-        {id:'seed-heart', trackName:'Heart Of The Sunrise', artistName:'Yes'},
-        {id:'seed-memoriam', trackName:'In Memoriam', artistName:'Haken'}
-      ];
+      var _b2 = (localStorage.getItem('sethit_band_name')||'').trim().toLowerCase();
+      if(_b2 === 'echoes of prog' || _b2 === ''){
+        avail = [
+          {id:'seed-blackest', trackName:'Blackest Eyes', artistName:'Porcupine Tree'},
+          {id:'seed-heart', trackName:'Heart Of The Sunrise', artistName:'Yes'},
+          {id:'seed-memoriam', trackName:'In Memoriam', artistName:'Haken'}
+        ];
+      } else {
+        avail = [];
+      }
     }
     if(selectedLibId && !avail.some(function(x){ return String(x.id)===String(selectedLibId); })) selectedLibId = null;
     var delBtn0 = document.getElementById('rehDelBtn'); if(delBtn0) delBtn0.disabled = !selectedLibId;
