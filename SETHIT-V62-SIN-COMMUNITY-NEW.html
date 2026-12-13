@@ -1088,7 +1088,7 @@ function searchSupabase(term, mode){
   }
   return post().then(function(items){
     if(items && items.length) return items;
-    return fetch(url+'?q='+encodeURIComponent(term)+'&genre='+encodeURIComponent(selectedGenre)+'&limit=100&mode='+encodeURIComponent(mode||'text')+'',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){ return r.json(); }).then(normSupabaseItems).catch(function(){ return null; });
+    return fetch(url+'?q='+encodeURIComponent(term)+'&genre='+encodeURIComponent(selectedGenre)+'&limit=100&mode='+encodeURIComponent(mode||'text')+'&offset='+(typeof lastOffset==='number'?lastOffset:0),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){ return r.json(); }).then(normSupabaseItems).catch(function(){ return null; });
   });
 }
 function doSearch(){
@@ -1102,7 +1102,6 @@ function doSearch(){
   if(mode==='text'){ var w=q.split(/\s+/); if(w.length>=2){ terms.push(w.slice().reverse().join(' ')); terms.push(w[w.length-1]); terms.push(w[0]); } terms=terms.filter(function(v,i){ return terms.indexOf(v)===i; }); }
   var attempt=0;
   (function fetchOne(){
-  if(lastOffset>0){ var cb0='it'+Math.random().toString(36).slice(2); jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=200&term='+encodeURIComponent(terms[attempt]), cb0).then(handleSearchResults); return; }
   searchSupabase(terms[attempt], mode).then(function(sbItems){
     if(sbItems && sbItems.length){ handleSearchResults({results: sbItems, _supabase:true}); return; }
     var cb='it'+Math.random().toString(36).slice(2);
