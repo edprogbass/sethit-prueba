@@ -1081,14 +1081,15 @@ function normSupabaseItems(d){
     return { trackId: x.trackId||x.track_id||x.id||'', collectionId: x.collectionId||'', trackName: x.title||x.trackName||x.name||'', artistName: art, primaryGenreName: x.primaryGenreName||x.genre||(selectedGenre==='All'?'':selectedGenre), artworkUrl100: x.artworkUrl100||x.cover||x.artwork||x.image||'', previewUrl: x.previewUrl||x.preview||'', _rank: x._rank||x.rank||0, trackTimeMillis: x.trackTimeMillis||x.durationMs||(x.duration?(x.duration>1000?x.duration:x.duration*1000):0)||0, collectionName: x.collectionName||x.album||'', releaseDate: x.releaseDate||'' };
   }).filter(function(r){ return r.trackName; });
 }
-function searchSupabase(term, mode){
+function searchSupabase(term, mode, offsetOverride){
+  var _off=(typeof offsetOverride==='number'?offsetOverride:(typeof lastOffset==='number'?lastOffset:0));
   var url=SUPABASE_URL+'/functions/v1/buscar-catalogo';
   function post(){
-    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify({query:term,q:term,genre:selectedGenre,mode:mode||'text',limit:100,offset:(typeof lastOffset==='number'?lastOffset:0)})}).then(function(r){ return r.json(); }).then(normSupabaseItems).catch(function(){ return null; });
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify({query:term,q:term,genre:selectedGenre,mode:mode||'text',limit:100,offset:_off})}).then(function(r){ return r.json(); }).then(normSupabaseItems).catch(function(){ return null; });
   }
   return post().then(function(items){
     if(items && items.length) return items;
-    return fetch(url+'?q='+encodeURIComponent(term)+'&genre='+encodeURIComponent(selectedGenre)+'&limit=100&mode='+encodeURIComponent(mode||'text')+'&offset='+(typeof lastOffset==='number'?lastOffset:0),{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){ return r.json(); }).then(normSupabaseItems).catch(function(){ return null; });
+    return fetch(url+'?q='+encodeURIComponent(term)+'&genre='+encodeURIComponent(selectedGenre)+'&limit=100&mode='+encodeURIComponent(mode||'text')+'&offset='+_off,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}}).then(function(r){ return r.json(); }).then(normSupabaseItems).catch(function(){ return null; });
   });
 }
 function doSearch(){
@@ -1103,8 +1104,15 @@ function doSearch(){
   var attempt=0;
   (function fetchOne(){
   if(mode==='genre' && lastOffset>0 && genreCacheKey===selectedGenre && genreCacheItems.length){
-    if(genreCacheItems.length<=40){ var _rot=genreCacheItems.slice(); var _sh=11; handleSearchResults({results:_rot.slice(_sh).concat(_rot.slice(0,_sh)), _supabase:true}); }
-    else { handleSearchResults({results:genreCacheItems.slice(), _supabase:true}); }
+    var _press=Math.round(lastOffset/40);
+    var _alts=[selectedGenre+' hits','classic '+selectedGenre,'best '+selectedGenre+' songs',selectedGenre+' music'];
+    var _alt=_alts[(_press-1)%_alts.length];
+    searchSupabase(_alt, mode, 0).then(function(_altItems){
+      var _seen={}; genreCacheItems.forEach(function(r){ _seen[(r.trackName+'|'+r.artistName).toLowerCase()]=1; });
+      var _fresh=(_altItems||[]).filter(function(r){ return !_seen[(r.trackName+'|'+r.artistName).toLowerCase()]; });
+      if(_fresh.length){ genreCacheItems=genreCacheItems.concat(_fresh); handleSearchResults({results:_fresh, _supabase:true}); return; }
+      var _rot=genreCacheItems.slice(); var _sh=11; handleSearchResults({results:_rot.slice(_sh).concat(_rot.slice(0,_sh)), _supabase:true});
+    }).catch(function(){ var _rot2=genreCacheItems.slice(); var _sh2=11; handleSearchResults({results:_rot2.slice(_sh2).concat(_rot2.slice(0,_sh2)), _supabase:true}); });
     return;
   }
   searchSupabase(terms[attempt], mode).then(function(sbItems){
@@ -1124,7 +1132,7 @@ function doSearch(){
     var promises=slice.map(function(r){ return (r._rank)?Promise.resolve(r):deezerRank(r.trackName, r.artistName).then(function(rank){ r._rank=rank; return r; }); });
     Promise.all(promises).then(function(ranked){
       if(mode==='genre'){ ranked.sort(function(a,b){ return (b._rank||0)-(a._rank||0); }); }
-      var head=mode==='text' ? 'Results for "'+q+'" — showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different' : 'Genre: '+selectedGenre+' — by Deezer rank · showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different'+(d._supabase?' \u00b7 Supabase':'');
+      var head=mode==='text' ? 'Results for "'+q+'" — showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for more' : 'Genre: '+selectedGenre+' — by Deezer rank · showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for more'+(d._supabase?' \u00b7 Supabase':'');
       var html='<p class="res-head">'+head+'</p>';
       window._lastResults=ranked;
       ranked.forEach(function(r, idx){ var img=(r.artworkUrl100||'').replace('100x100bb','120x120bb'); html+='<article class="res-card"><img class="res-cover" src="'+img+'"><div style="flex:1;min-width:0"><p class="res-title">'+escapeHtml(r.trackName)+'</p><p class="res-meta">'+escapeHtml(r.artistName)+' · '+escapeHtml(r.primaryGenreName||'')+'</p><p class="res-rank">Deezer rank '+(r._rank||0)+'</p></div><div class="res-actions"><button class="res-play" data-preview="'+escapeHtml(r.previewUrl||'')+'">Sample</button><button class="res-add" data-save="'+idx+'">Save</button></div></article>'; });
