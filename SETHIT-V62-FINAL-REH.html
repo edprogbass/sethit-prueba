@@ -7,10 +7,27 @@
   if(q.indexOf('new=1')>=0){
     var m = q.match(/[?&]band=([^&]*)/);
     var band = m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : '';
+    var mm = q.match(/[?&]members=([^&]*)/);
+    var members = mm ? decodeURIComponent(mm[1].replace(/\+/g,' ')) : '';
+    var im = q.match(/[?&]instruments=([^&]*)/);
+    var nm2 = q.match(/[?&]myname=([^&]*)/);
+    var myname = nm2 ? decodeURIComponent(nm2[1].replace(/\+/g,' ')) : '';
+    var mi2 = q.match(/[?&]myinstrument=([^&]*)/);
+    var on2 = q.match(/[?&]other_names=([^&]*)/);
+    var other_names = on2 ? decodeURIComponent(on2[1].replace(/\+/g,' ')) : '';
+    var oi2 = q.match(/[?&]other_instruments=([^&]*)/);
+    var other_instruments = oi2 ? decodeURIComponent(oi2[1].replace(/\+/g,' ')) : '';
+    var myinstrument = mi2 ? decodeURIComponent(mi2[1].replace(/\+/g,' ')) : '';
+    var instr = im ? decodeURIComponent(im[1].replace(/\+/g,' ')) : '';
     var keys=[]; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0) keys.push(k); }
     keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     try{ sessionStorage.removeItem('sethit_band_new'); }catch(e){}
     if(band){ try{ localStorage.setItem('sethit_band_name', band); }catch(e){} }
+    if(members){ try{ localStorage.setItem('sethit_band_members', members); }catch(e){} }
+    if(myname){ try{ localStorage.setItem('sethit_my_name', myname); }catch(e){} }
+    if(myinstrument){ try{ localStorage.setItem('sethit_my_instrument', myinstrument); }catch(e){} }
+    if(other_names!==''||other_instruments!==''){ try{ localStorage.setItem('sethit_other_members', JSON.stringify({names: other_names?other_names.split(','):[], instruments: other_instruments?other_instruments.split(','):[]})); }catch(e){} }
+    if(instr){ try{ var _arr=instr.split(',').map(function(s){ return s.trim(); }).filter(function(s){ return s; }); if(_arr.length) localStorage.setItem('sethit_band_instruments', JSON.stringify(_arr)); }catch(e){} }
     try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
   }
 }catch(e){} })();
@@ -712,10 +729,10 @@ body.song-open #songView{display:block}
     <div id="mon-you" style="background:#14141d;border:1px solid #2a2a3d;border-radius:18px;padding:12px;margin-bottom:14px">
     <p class="txt12" style="margin:0 0 8px">You - this links the first Help row and Quick Mix to your instrument.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input id="mon-my-name" value="Eddy" placeholder="Your name" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800">
+      <input id="mon-my-name" value="" placeholder="Your name" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800">
       <select id="mon-my-instrument" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800"><option value="Bass">Bass</option><option value="Guitar">Guitar</option><option value="Voice">Voice</option><option value="Keys">Keys</option><option value="Drums">Drums</option></select>
     </div>
-    <p class="txt12" style="margin:12px 0 6px">Band instruments - Quick Mix shows these, without yours. Click + General always at the end.</p>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span class="txt12" style="margin:0">Band members:</span><input id="mon-band-members" type="number" min="1" max="10" value="5" style="width:70px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:10px;padding:8px;font-weight:800"></div><p class="txt12" style="margin:12px 0 6px">Band instruments - Quick Mix shows these, without yours. Click + General always at the end.</p>
     <div id="mon-band-instr" style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Voice" checked> Voice</label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Guitar" checked> Guitar</label>
@@ -2289,8 +2306,8 @@ var S = {
   mode: 'musician',
   showCode: 'MON-4821',
   engineerConnected: true,
-  sender: { id: 'eddy', name: 'Eddy', role: 'Bass' },
-  openHelpId: 'eddy',
+  sender: { id: 'me', name: 'You', role: 'Bass' },
+  openHelpId: 'me',
   openSongId: 'blackest-eyes',
   openEngSongId: null, // cancion abierta en la copia del ingeniero
   engNotes: {}, // notas del ingeniero por cancion: solo suyas, no tocan las de la banda
@@ -2369,10 +2386,11 @@ function renderHelp() {
 /* ---------- DIBUJAR: QUICK MIX ---------- */
 /* MONITOR LINK: tu nombre/instrumento + instrumentos de la banda. Click + General siempre al final. */
 var MON_INST_MAP={Voice:{channel:'voz',label:'Voice'},Guitar:{channel:'guitarra',label:'Guitar'},Bass:{channel:'bajo',label:'Bass'},Drums:{channel:'bateria',label:'Drums'},Keys:{channel:'teclado',label:'Keys'}};
-function monPrefs(){ try{ var n=localStorage.getItem('sethit_my_name')||'Eddy'; var ins=localStorage.getItem('sethit_my_instrument')||'Bass'; var band=[]; try{ band=JSON.parse(localStorage.getItem('sethit_band_instruments')||''); }catch(e){ band=null; } if(!band||!band.length) band=['Voice','Guitar','Bass','Drums','Keys']; return {name:n,instrument:ins,band:band}; }catch(e){ return {name:'Eddy',instrument:'Bass',band:['Voice','Guitar','Bass','Drums','Keys']}; } }
-function monApplyPrefs(){ var pr=monPrefs(); S.sender={id:'me',name:pr.name,role:pr.instrument}; S.openHelpId='me'; var myCh=(MON_INST_MAP[pr.instrument]||MON_INST_MAP.Bass).channel; S.members=[{id:'me',helpName:pr.name,instrument:pr.instrument,channel:myCh,channelLabel:pr.instrument,mixLabel:'Request Mix for '+pr.instrument+' only.'}]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(!mm) return; S.members.push({id:'band-'+mm.channel,helpName:inst,instrument:inst,channel:mm.channel,channelLabel:inst,mixLabel:'Request Mix for '+inst+' only.'}); }); S.quickMix=[]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(mm) S.quickMix.push({channel:mm.channel,label:mm.label}); }); S.quickMix.push({channel:'click',label:'Click'},{channel:'general',label:'General'}); var nm=document.getElementById('mon-sender-name'); if(nm) nm.textContent=pr.name; var ni=document.getElementById('mon-sender-inst'); if(ni) ni.textContent=pr.instrument; var inp=document.getElementById('mon-my-name'); if(inp&&document.activeElement!==inp) inp.value=pr.name; var sel=document.getElementById('mon-my-instrument'); if(sel) sel.value=pr.instrument; var boxes=document.querySelectorAll('#mon-band-instr input[type="checkbox"]'); boxes.forEach(function(b){ b.checked=pr.band.indexOf(b.value)>=0; }); }
-function monSavePrefs(){ try{ var n=(document.getElementById('mon-my-name').value||'').trim()||'Eddy'; var ins=document.getElementById('mon-my-instrument').value||'Bass'; var band=[]; document.querySelectorAll('#mon-band-instr input[type="checkbox"]:checked').forEach(function(b){ band.push(b.value); }); if(!band.length) band=[ins]; localStorage.setItem('sethit_my_name',n); localStorage.setItem('sethit_my_instrument',ins); localStorage.setItem('sethit_band_instruments',JSON.stringify(band)); }catch(e){} monApplyPrefs(); if(typeof renderHelp==='function') renderHelp(); if(typeof renderQuickMix==='function') renderQuickMix(); }
-try{ monApplyPrefs(); document.addEventListener('change',function(e){ if(e.target&&(e.target.id==='mon-my-name'||e.target.id==='mon-my-instrument'||(e.target.closest&&e.target.closest('#mon-band-instr')))) monSavePrefs(); }); document.addEventListener('input',function(e){ if(e.target&&e.target.id==='mon-my-name') monSavePrefs(); }); }catch(e){}
+function monPrefs(){ try{ var mem=localStorage.getItem('sethit_band_members')||'5'; var n=localStorage.getItem('sethit_my_name')||'You'; var ins=localStorage.getItem('sethit_my_instrument')||'Bass'; var band=[]; try{ band=JSON.parse(localStorage.getItem('sethit_band_instruments')||''); }catch(e){ band=null; } if(!band||!band.length) band=['Voice','Guitar','Bass','Drums','Keys']; return {name:n,instrument:ins,band:band,members:mem}; }catch(e){ return {name:'You',instrument:'Bass',band:['Voice','Guitar','Bass','Drums','Keys'],members:'5'}; } }
+function monApplyPrefs(){ var pr=monPrefs(); S.sender={id:'me',name:pr.name,role:pr.instrument}; S.openHelpId='me'; var myCh=(MON_INST_MAP[pr.instrument]||MON_INST_MAP.Bass).channel; S.members=[{id:'me',helpName:pr.name,instrument:pr.instrument,channel:myCh,channelLabel:pr.instrument,mixLabel:'Request Mix for '+pr.instrument+' only.'}]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(!mm) return; S.members.push({id:'band-'+mm.channel,helpName:inst,instrument:inst,channel:mm.channel,channelLabel:inst,mixLabel:'Request Mix for '+inst+' only.'}); }); S.quickMix=[]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(mm) S.quickMix.push({channel:mm.channel,label:mm.label}); }); S.quickMix.push({channel:'click',label:'Click'},{channel:'general',label:'General'}); var nm=document.getElementById('mon-sender-name'); if(nm) nm.textContent=pr.name; var ni=document.getElementById('mon-sender-inst'); if(ni) ni.textContent=pr.instrument; var inp=document.getElementById('mon-my-name'); if(inp&&document.activeElement!==inp) inp.value=pr.name; var sel=document.getElementById('mon-my-instrument'); if(sel) sel.value=pr.instrument; var mb=document.getElementById('mon-band-members'); if(mb) mb.value=pr.members||'5';
+  var boxes=document.querySelectorAll('#mon-band-instr input[type="checkbox"]'); boxes.forEach(function(b){ b.checked=pr.band.indexOf(b.value)>=0; }); }
+function monSavePrefs(){ try{ var n=(document.getElementById('mon-my-name').value||'').trim()||'You'; var ins=document.getElementById('mon-my-instrument').value||'Bass'; var band=[]; document.querySelectorAll('#mon-band-instr input[type="checkbox"]:checked').forEach(function(b){ band.push(b.value); }); var mb2=document.getElementById('mon-band-members'); if(mb2&&mb2.value) try{ localStorage.setItem('sethit_band_members', mb2.value); }catch(e){} if(!band.length) band=[ins]; localStorage.setItem('sethit_my_name',n); localStorage.setItem('sethit_my_instrument',ins); localStorage.setItem('sethit_band_instruments',JSON.stringify(band)); }catch(e){} monApplyPrefs(); if(typeof renderHelp==='function') renderHelp(); if(typeof renderQuickMix==='function') renderQuickMix(); }
+try{ monApplyPrefs(); document.addEventListener('change',function(e){ if(e.target&&(e.target.id==='mon-my-name'||e.target.id==='mon-my-instrument'||e.target.id==='mon-band-members'||(e.target.closest&&e.target.closest('#mon-band-instr')))) monSavePrefs(); }); document.addEventListener('input',function(e){ if(e.target&&e.target.id==='mon-my-name') monSavePrefs(); }); }catch(e){}
 function renderQuickMix() {
   var myChannel = S.members.filter(function (m) { return m.id === S.sender.id; })[0].channel;
   $('#quickmix').innerHTML = S.quickMix.filter(function (q) { return q.channel !== myChannel; }).map(function (q) { // abajo: los otros + Click + General al final
