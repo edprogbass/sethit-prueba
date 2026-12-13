@@ -548,7 +548,7 @@ try{ if(location.search.indexOf('myband=1')>=0 && sessionStorage.getItem('sethit
 
 
 <main id="page-search">
-<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">My Band</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
+<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">Your Band</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
 <div class="search">
 <div class="pill"><span>🔍</span><input placeholder="Type song or artist or search Genre"></div>
 <div class="genre-row"><button class="genre-btn" id="genreBtn">Genre ▾</button><button class="search-btn" id="searchBtn">Search</button><button class="clear-btn" id="clearBtn">Clear</button><button class="clear-btn" id="savedBtn">Saved</button><button class="clear-btn" id="originalBtn">Original</button><button class="clear-btn" id="downloadBtn">Download</button></div>
@@ -809,7 +809,7 @@ try{ if(location.search.indexOf('myband=1')>=0 && sessionStorage.getItem('sethit
 </div>
 <!-- v62: alta de banda nueva + cambio de banda con el lapiz --><div id="bandPrompt" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px">
   <div style="background:#14141d;border:1px solid #2a2a3d;border-radius:16px;padding:22px;width:100%;max-width:360px">
-    <h3 style="margin:0 0 8px;color:#fff;font-size:18px">My Band</h3>
+    <h3 style="margin:0 0 8px;color:#fff;font-size:18px">Your Band</h3>
     <p style="margin:0 0 14px;color:#a9a7b8;font-size:14px;line-height:1.4">Type your band name here. Your songs, rehearsals and setlists save under that name. Each band sees only its own.</p>
     <input id="bandPromptInput" type="text" style="width:100%;box-sizing:border-box;background:#0d0d14;border:1px solid #2a2a3d;border-radius:10px;padding:12px;color:#fff;font-size:16px;font-weight:600;outline:none" placeholder="Band name">
     <button id="bandPromptGo" type="button" style="width:100%;margin-top:12px;background:#ef4444;border:none;border-radius:10px;padding:12px;color:#fff;font-size:15px;font-weight:700">Continue</button>
@@ -978,15 +978,15 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     setTimeout(function(){ try{ inp.focus(); inp.select(); }catch(e){} },50);
   }
   function hidePrompt(){ var p=document.getElementById('bandPrompt'); if(p) p.style.display='none'; }
-  /* PRUEBA My Band de inicio: si link trae ?myband=1, borrar banda guardada y mostrar My Band */
-  try{ if(location.search.indexOf('myband=1')>=0 && sessionStorage.getItem('sethit_band_new')!=='1'){ localStorage.removeItem('sethit_band_name'); setTimeout(function(){ showPrompt(); }, 300); } else if(!(localStorage.getItem('sethit_band_name')||'').trim()){ var _lbl=document.getElementById('bandName'); if(_lbl) _lbl.textContent='My Band'; setTimeout(function(){ showPrompt(); }, 300); } }catch(e){}
+  /* PRUEBA Your Band de inicio: si link trae ?myband=1, borrar banda guardada y mostrar Your Band */
+  try{ if(location.search.indexOf('myband=1')>=0 && sessionStorage.getItem('sethit_band_new')!=='1'){ localStorage.removeItem('sethit_band_name'); setTimeout(function(){ showPrompt(); }, 300); } else if(!(localStorage.getItem('sethit_band_name')||'').trim()){ var _lbl=document.getElementById('bandName'); if(_lbl) _lbl.textContent='Your Band'; setTimeout(function(){ showPrompt(); }, 300); } }catch(e){}
   var go=document.getElementById('bandPromptGo');
   if(go) go.addEventListener('click',function(){
     var inp=document.getElementById('bandPromptInput');
-    var v=(inp.value||'').trim()||'My Band'; try{ _set('sethit_band_name',v); }catch(e){} try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
+    var v=(inp.value||'').trim()||'Your Band'; try{ _set('sethit_band_name',v); }catch(e){} try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
     var lbl=document.getElementById('bandName'); if(lbl) lbl.textContent=v;
     hidePrompt();
-    location.href = location.pathname + '?v=4';
+    location.href = location.pathname + '?v=5';
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
@@ -998,7 +998,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
 </script>
 <script>
 /* FIX SAVE: _bandSlug global para que Search pueda guardar. */
-var _bandSlug = function(){ try{ var b=(localStorage.getItem('sethit_band_name')||'My Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'my-band'; return b; }catch(e){ return 'my-band'; } };
+var _bandSlug = function(){ try{ var b=(localStorage.getItem('sethit_band_name')||'Your Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'your-band'; return b; }catch(e){ return 'your-band'; } };
 </script>
 <script>
 var GENRES = ["All","Rock","Hard Rock","Pop","Prog Rock","Metal","Heavy Metal","Alternative","Blues","Jazz","Classical","Country","Electronic","Hip-Hop","Latin","R&B","Folk","Punk","Indie","Grunge","Reggae","Soul","Funk"];
@@ -1044,7 +1044,7 @@ function showSearchAgain(){ showingSaved=false; savedBtn.className='clear-btn'; 
 function wireSampleAndRemove(){
   Array.prototype.forEach.call(resultsEl.querySelectorAll('.res-play'), function(btn){ btn.onclick=function(){ var url=btn.getAttribute('data-preview'); if(!url) return; if(!window._shAudio){ window._shAudio=new Audio(); window._shAudio.preload='none'; } var a=window._shAudio; if(!a.paused && a.src===url){ a.pause(); btn.textContent='Sample'; return; } Array.prototype.forEach.call(resultsEl.querySelectorAll('.res-play'), function(b){ b.textContent='Sample'; }); a.src=url; a.play().catch(function(){}); btn.textContent='Playing'; a.onended=function(){ btn.textContent='Sample'; }; a.onpause=function(){ if(btn.textContent==='Playing') btn.textContent='Sample'; }; }; });
   Array.prototype.forEach.call(resultsEl.querySelectorAll('[data-remove]'), function(btn){ btn.onclick=function(){ removeSaved(btn.getAttribute('data-remove')); }; });
-  Array.prototype.forEach.call(resultsEl.querySelectorAll('[data-save]'), function(btn){ btn.onclick=function(){ var r=window._lastResults[Number(btn.getAttribute('data-save'))]; if(r){ saveSearchSong(r); btn.textContent='Saved'; } }; });
+  Array.prototype.forEach.call(resultsEl.querySelectorAll('[data-save]'), function(btn){ btn.onclick=function(){ var r=window._lastResults[Number(btn.getAttribute('data-save'))]; if(r){ saveSearchSong(r); btn.textContent='Saved'; try{ lastSearchHtml=resultsEl.innerHTML; }catch(e){} } }; });
 }
 savedBtn.onclick=function(){ if(showingSaved){ showSearchAgain(); } else { lastSearchHtml=resultsEl.innerHTML; renderSaved(); } };
 GENRES.forEach(function(g){ var b=document.createElement('button'); b.textContent=g; if(g===selectedGenre) b.className='active'; b.onclick=function(){ selectedGenre=g; genreBtn.textContent=(g==='All'?'Genre':g)+' ▾'; Array.prototype.forEach.call(genreList.children, function(c){ c.className=(c.textContent===g?'active':''); }); genreList.className='genre-list'; if(input.value.trim()===''){ lastOffset=0; lastQuery=''; doSearch(); } }; genreList.appendChild(b); });
@@ -1141,7 +1141,7 @@ function doSearch(){
       var head=mode==='text' ? 'Results for "'+q+'" — showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different' : 'Genre: '+selectedGenre+' — by Deezer rank · showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different'+(d._supabase?' \u00b7 Supabase':'');
       var html='<p class="res-head">'+head+'</p>';
       window._lastResults=ranked;
-      ranked.forEach(function(r, idx){ var img=(r.artworkUrl100||'').replace('100x100bb','120x120bb'); html+='<article class="res-card"><img class="res-cover" src="'+img+'"><div style="flex:1;min-width:0"><p class="res-title">'+escapeHtml(r.trackName)+'</p><p class="res-meta">'+escapeHtml(r.artistName)+' · '+escapeHtml(r.primaryGenreName||'')+'</p><p class="res-rank">Deezer rank '+(r._rank||0)+'</p></div><div class="res-actions"><button class="res-play" data-preview="'+escapeHtml(r.previewUrl||'')+'">Sample</button><button class="res-add" data-save="'+idx+'">Save</button></div></article>'; });
+      ranked.forEach(function(r, idx){ var img=(r.artworkUrl100||'').replace('100x100bb','120x120bb'); var _isSaved=false; try{ _isSaved=getSaved().some(function(s){ return String(s.id)===String(songId(r)); }); }catch(e){} html+='<article class="res-card"><img class="res-cover" src="'+img+'"><div style="flex:1;min-width:0"><p class="res-title">'+escapeHtml(r.trackName)+'</p><p class="res-meta">'+escapeHtml(r.artistName)+' · '+escapeHtml(r.primaryGenreName||'')+'</p><p class="res-rank">Deezer rank '+(r._rank||0)+'</p></div><div class="res-actions"><button class="res-play" data-preview="'+escapeHtml(r.previewUrl||'')+'">Sample</button><button class="res-add" data-save="'+idx+'">'+(_isSaved?'Saved':'Save')+'</button></div></article>'; });
       resultsEl.innerHTML=html;
       if(!showingSaved){ lastSearchHtml=html; }
       wireSampleAndRemove();
@@ -1151,7 +1151,7 @@ function doSearch(){
 }
 function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 // Band name editable
-(function(){ var nameEl=document.getElementById('bandName'); var btn=document.getElementById('bandEditBtn'); if(!nameEl) return; try{ var saved=localStorage.getItem('sethit_band_name'); if(saved) nameEl.textContent=saved; }catch(e){} function startEdit(){ var cur=nameEl.textContent; var input=document.createElement('input'); input.className='band-input'; input.value=cur; input.maxLength=40; input.setAttribute('aria-label','Band name'); nameEl.replaceWith(input); input.focus(); input.select(); function finish(){ var v=input.value.trim()||'My Band'; var old=''; try{ old=localStorage.getItem('sethit_band_name')||''; }catch(e){} try{ localStorage.setItem('sethit_band_name', v); }catch(e){} if(v!==old){ try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){} /* FIX JAMBI: cambiar nombre de banda NUNCA borra canciones. Antes borraba todo. */ try{ var div2=document.createElement('div'); div2.className='band-name'; div2.id='bandName'; div2.textContent=v; div2.onclick=startEdit; input.replaceWith(div2); nameEl=div2; }catch(e){} try{ if(typeof bootCloud==='function'){ } }catch(e){} return; } var div=document.createElement('div'); div.className='band-name'; div.id='bandName'; div.textContent=v; div.onclick=startEdit; input.replaceWith(div); nameEl=div; } input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ finish(); } if(e.key==='Escape'){ finish(); } }); input.addEventListener('blur', function(){ finish(); }); } nameEl.onclick=startEdit; if(btn) btn.onclick=startEdit; })();
+(function(){ var nameEl=document.getElementById('bandName'); var btn=document.getElementById('bandEditBtn'); if(!nameEl) return; try{ var saved=localStorage.getItem('sethit_band_name'); if(saved) nameEl.textContent=saved; }catch(e){} function startEdit(){ var cur=nameEl.textContent; var input=document.createElement('input'); input.className='band-input'; input.value=cur; input.maxLength=40; input.setAttribute('aria-label','Band name'); nameEl.replaceWith(input); input.focus(); input.select(); function finish(){ var v=input.value.trim()||'Your Band'; var old=''; try{ old=localStorage.getItem('sethit_band_name')||''; }catch(e){} try{ localStorage.setItem('sethit_band_name', v); }catch(e){} if(v!==old){ try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){} /* FIX JAMBI: cambiar nombre de banda NUNCA borra canciones. Antes borraba todo. */ try{ var div2=document.createElement('div'); div2.className='band-name'; div2.id='bandName'; div2.textContent=v; div2.onclick=startEdit; input.replaceWith(div2); nameEl=div2; }catch(e){} try{ if(typeof bootCloud==='function'){ } }catch(e){} return; } var div=document.createElement('div'); div.className='band-name'; div.id='bandName'; div.textContent=v; div.onclick=startEdit; input.replaceWith(div); nameEl=div; } input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ finish(); } if(e.key==='Escape'){ finish(); } }); input.addEventListener('blur', function(){ finish(); }); } nameEl.onclick=startEdit; if(btn) btn.onclick=startEdit; })();
 
 </script>
 <script>
@@ -1458,7 +1458,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
 
 <script>
 (function(){
-  var _bandSlug=function(){ try{ var b=(localStorage.getItem('sethit_band_name')||'My Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'my-band'; return b; }catch(e){ return 'my-band'; } };
+  var _bandSlug=function(){ try{ var b=(localStorage.getItem('sethit_band_name')||'Your Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'your-band'; return b; }catch(e){ return 'your-band'; } };
   var KEY='sethit-setlist-v1-'+_bandSlug();
   var BACKUP_KEY='sethit-setlist-backup-v1-'+_bandSlug();
   try{ if(!localStorage.getItem(KEY)){ var _leg=localStorage.getItem('sethit-setlist-v1'); if(_leg){ var _cb=(localStorage.getItem('sethit_band_name')||'').trim(); if(false){ localStorage.setItem(KEY,_leg); } } } }catch(e){}
@@ -3288,7 +3288,7 @@ window.SETHIT_FORCE_ALL=function(){
   alert(info);
   var url='https://dhykikjgcklbsvagpncg.supabase.co';
   var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
-  var band=(localStorage.getItem('sethit_band_name')||'My Band');
+  var band=(localStorage.getItem('sethit_band_name')||'Your Band');
   keys.forEach(function(k){ var body=JSON.stringify({band:band,key:k,value:String(localStorage.getItem(k)),updated_at:new Date().toISOString()}); fetch(url+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:{'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'return=representation,resolution=merge-duplicates'},body:body,keepalive:true}).catch(function(){}); });
   return keys.length;
 };
@@ -3301,7 +3301,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 (function(){
   var URL='https://dhykikjgcklbsvagpncg.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
-  var BAND=(localStorage.getItem('sethit_band_name')||'My Band');
+  var BAND=(localStorage.getItem('sethit_band_name')||'Your Band');
   var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
   var pill=document.createElement('div');
   pill.id='autoSyncPill';
@@ -3422,8 +3422,8 @@ function loadJSON(k, def){ try{ var v=JSON.parse(localStorage.getItem(k)||''); r
 function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function curBand(){ try{ return (localStorage.getItem('sethit_band_name')||'').trim(); }catch(e){ return ''; } }
-function curListKey(){ return 'sethit_my_setlists_'+(curBand().toLowerCase()||'my-band'); }
-function curListCurrentKey(){ return 'sethit_current_setlist_'+(curBand().toLowerCase()||'my-band'); }
+function curListKey(){ return 'sethit_my_setlists_'+(curBand().toLowerCase()||'your-band'); }
+function curListCurrentKey(){ return 'sethit_current_setlist_'+(curBand().toLowerCase()||'your-band'); }
 // --- My Bands ---
 function getBands(){ var b=loadJSON('sethit_my_bands', []); var c=curBand(); if(c && b.indexOf(c)===-1){ b.unshift(c); saveJSON('sethit_my_bands', b); } return b; }
 function renderBands(){
