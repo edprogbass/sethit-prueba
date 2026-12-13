@@ -561,7 +561,7 @@ try{ if(location.search.indexOf('myband=1')>=0 && !sessionStorage.getItem('sethi
 <div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;width:100%;height:100%;cursor:pointer"></span><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;width:100%;height:100%;cursor:pointer"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="Studio Fede" placeholder="Studio Fede"><p class="summary" id="rehSummary">Thu, Dec 3 · Studio Fede</p></div></div>
 <div style="min-width:0;width:100%">
 <label style="display:flex;align-items:center;gap:8px;background:#0a0a0f;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 14px;margin-bottom:10px"><span style="color:#a9a7b8">🔍</span><input id="rehSearch" placeholder="Search rehearsal songs..." style="background:transparent;outline:none;width:100%;min-height:36px;font-size:15px;font-weight:600;color:#fff;border:none"></label>
-<div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">0 of 0 Ready · 0 Learning · 0 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">0%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:0%"></div></div><p style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as Eddy</p></div>
+<div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">0 of 0 Ready · 0 Learning · 0 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">0%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:0%"></div></div><p style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as You</p></div>
 <h2 style="font-size:20px;font-weight:900;line-height:1.2;margin:16px 0 10px;color:#fff">Songs for this rehearsal (<span id="rehCount">0</span>)</h2>
 <div id="rehSongs" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
 
@@ -715,7 +715,7 @@ try{ if(location.search.indexOf('myband=1')>=0 && !sessionStorage.getItem('sethi
     <div class="helplist" id="helplist"></div>
 
     <h2 class="f900" style="margin-top:24px">Quick Mix</h2>
-    <p class="txt13">Sending as <b style="color:#fff">Eddy</b> &middot; Bass.</p>
+    <p class="txt13">Sending as <b style="color:#fff">You</b> &middot; <span id="monMyInst">Bass</span>.</p>
 
     <div class="qmlist" id="quickmix"></div>
 
@@ -1040,7 +1040,7 @@ function showSearchAgain(){ showingSaved=false; savedBtn.className='clear-btn'; 
 function wireSampleAndRemove(){
   Array.prototype.forEach.call(resultsEl.querySelectorAll('.res-play'), function(btn){ btn.onclick=function(){ var url=btn.getAttribute('data-preview'); if(!url) return; if(!window._shAudio){ window._shAudio=new Audio(); window._shAudio.preload='none'; } var a=window._shAudio; if(!a.paused && a.src===url){ a.pause(); btn.textContent='Sample'; return; } Array.prototype.forEach.call(resultsEl.querySelectorAll('.res-play'), function(b){ b.textContent='Sample'; }); a.src=url; a.play().catch(function(){}); btn.textContent='Playing'; a.onended=function(){ btn.textContent='Sample'; }; a.onpause=function(){ if(btn.textContent==='Playing') btn.textContent='Sample'; }; }; });
   Array.prototype.forEach.call(resultsEl.querySelectorAll('[data-remove]'), function(btn){ btn.onclick=function(){ removeSaved(btn.getAttribute('data-remove')); }; });
-  Array.prototype.forEach.call(resultsEl.querySelectorAll('[data-save]'), function(btn){ btn.onclick=function(){ var r=window._lastResults[Number(btn.getAttribute('data-save'))]; if(r){ saveSong(r); btn.textContent='Saved'; } }; });
+  Array.prototype.forEach.call(resultsEl.querySelectorAll('[data-save]'), function(btn){ btn.onclick=function(){ var r=window._lastResults && window._lastResults[Number(btn.getAttribute('data-save'))]; if(!r){ var card=btn.closest('.res-card'); var t=card?card.querySelector('.res-title'):null; var m=card?card.querySelector('.res-meta'):null; if(t) r={trackName:t.textContent, artistName:m?m.textContent.split(' · ')[0]:'', primaryGenreName:'', artworkUrl100:'', previewUrl:''}; } if(r){ saveSong(r); btn.textContent='Saved'; } else { btn.textContent='Try again'; } }; });
 }
 savedBtn.onclick=function(){ if(showingSaved){ showSearchAgain(); } else { lastSearchHtml=resultsEl.innerHTML; renderSaved(); } };
 GENRES.forEach(function(g){ var b=document.createElement('button'); b.textContent=g; if(g===selectedGenre) b.className='active'; b.onclick=function(){ selectedGenre=g; genreBtn.textContent=(g==='All'?'Genre':g)+' ▾'; Array.prototype.forEach.call(genreList.children, function(c){ c.className=(c.textContent===g?'active':''); }); genreList.className='genre-list'; if(input.value.trim()===''){ lastOffset=0; lastQuery=''; doSearch(); } }; genreList.appendChild(b); });
@@ -1237,7 +1237,12 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     } else {
       v = '<button type="button" class="reh-version" data-addlink="'+esc(song.id)+'" style="font-family:\'Space Grotesk\',system-ui,sans-serif;font-weight:700;display:flex;align-items:center;color:#9CA3AF;font-size:14px;margin-top:12px;gap:6px;background:none;border:none;cursor:pointer">▶ + Add version link</button>';
     }
-    return '';
+    var st = song.status||'Not Started';
+    function stBtn(label,color){
+      var on = st===label;
+      return '<button type="button" class="reh-status'+(on?' on':'')+'" data-status="'+label+'" data-id="'+esc(song.id)+'" style="border-color:'+(on?color:'#2A2A3D')+';border-width:'+(on?'2px':'1px')+'"><span class="reh-dot" style="background:'+color+';opacity:'+(on?'1':'0.4')+'"></span><span style="font-family:\'Space Grotesk\',system-ui,sans-serif;font-size:13px;line-height:1;font-weight:700">'+label+'</span></button>';
+    }
+    return '<article class="reh-lib" style="flex-direction:column;align-items:stretch;gap:10px"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><p style="font-family:\'Space Grotesk\',system-ui,sans-serif;font-size:17px;font-weight:700;color:#fff;margin:0">'+esc(song.title)+'</p><p style="font-size:14px;color:#A9A7B8;margin:2px 0 0">'+esc(song.artist)+'</p></div><button type="button" data-reh-open="'+esc(song.id)+'" style="flex:none;background:#ff3b30;color:#fff;border:none;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">Settings</button><button type="button" data-remove="'+esc(song.id)+'" style="flex:none;background:#262638;color:#fff;border:none;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer">Remove</button></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+stBtn('Not Started','#8A8A9E')+stBtn('Learning','#FACC15')+stBtn('Ready','#22C55E')+'</div>'+v+'</article>';
   }
   function libCard(s){
     var st = getStatusMap()[String(s.id)];
@@ -1327,6 +1332,13 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
       render();
     };
 
+    document.querySelectorAll('[data-reh-open]').forEach(function(b){
+      b.onclick = function(){
+        var song = reh.find(function(s){ return String(s.id)===b.getAttribute('data-reh-open'); });
+        if(!song || !window.openSongPage) return;
+        window.openSongPage(song.id, {title: song.title, band: song.artist, pos: 1, total: reh.length, bpm: 0, meterNum: 4, meterDen: 4, album: '', year: ''});
+      };
+    });
     document.querySelectorAll('[data-status]').forEach(function(b){
       b.onclick = function(){
         var song = reh.find(function(s){ return String(s.id)===b.getAttribute('data-id'); });
@@ -2300,14 +2312,14 @@ var S = {
   mode: 'musician',
   showCode: 'MON-4821',
   engineerConnected: true,
-  sender: { id: 'eddy', name: 'Eddy', role: 'Bass' },
+  sender: { id: 'eddy', name: 'You', role: 'Bass' },
   openHelpId: 'eddy',
   openSongId: 'blackest-eyes',
   openEngSongId: null, // cancion abierta en la copia del ingeniero
   engNotes: {}, // notas del ingeniero por cancion: solo suyas, no tocan las de la banda
   currentSongIndex: 0,
   members: [
-    { id: 'eddy', helpName: 'Eddy', instrument: 'Bass', channel: 'bajo', channelLabel: 'Bass', mixLabel: 'Request Mix for Bass only.' },
+    { id: 'eddy', helpName: 'You', instrument: 'Bass', channel: 'bajo', channelLabel: 'Bass', mixLabel: 'Request Mix for Bass only.' },
     { id: 'voz', helpName: 'Voz', instrument: 'Voz', channel: 'voz', channelLabel: 'Voice', mixLabel: 'Request Mix for Voz only.' },
     { id: 'guitarra', helpName: 'Guitarra', instrument: 'Guitarra', channel: 'guitarra', channelLabel: 'Guitar', mixLabel: 'Request Mix for Guitarra only.' },
     { id: 'teclado', helpName: 'Teclado', instrument: 'Teclado', channel: 'teclado', channelLabel: 'Keys', mixLabel: 'Request Mix for Teclado only.' },
@@ -2352,6 +2364,13 @@ function statusText(st) {
   return st === 'sent' ? 'Sent' : st === 'acknowledged' ? 'Acknowledged' : st;
 }
 
+/* V3 FIX Monitor: instrumento de Settings, nombre You */
+try{
+  var _inst = localStorage.getItem('sethit_instrument') || 'Bass';
+  if(_inst==='Other'){ _inst = localStorage.getItem('sethit_instrument_other') || 'Bass'; }
+  if(typeof S!=='undefined' && S.members && S.members[0]){ S.members[0].instrument=_inst; S.members[0].channelLabel=_inst; S.members[0].mixLabel='Request Mix for '+_inst+' only.'; S.sender.role=_inst; }
+  var _mi=document.getElementById('monMyInst'); if(_mi) _mi.textContent=_inst;
+}catch(e){}
 /* ---------- DIBUJAR: HELP ---------- */
 function renderHelp() {
   $('#helplist').innerHTML = S.members.filter(function (m) { return m.id === S.sender.id; }).map(function (m) { // arriba: solo tu Help
