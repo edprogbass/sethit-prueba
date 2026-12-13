@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SetHit - Your Band</title>
+<style>body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:28px;text-align:center}h1{font-size:42px;margin:8px 0 4px}h1 span{color:#e11} p{color:#bbb;max-width:480px;margin:12px auto 24px;line-height:1.5} input{width:100%;max-width:380px;padding:14px 16px;font-size:18px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box} button{margin-top:14px;width:100%;max-width:380px;padding:14px;font-size:18px;font-weight:700;background:#e11;color:#fff;border:0;border-radius:10px;cursor:pointer} small{color:#777;display:block;margin-top:16px;line-height:1.5}</style>
+</head><body>
+<h1>Set<span>Hit</span></h1>
+<p>Not just another setlist app.<br>Write your band name and open your clean space. No Echoes songs, no saved songs.</p>
+<input id="band" placeholder="Your band name" autocomplete="off">
+<br><button id="go">Open my band</button>
+<small>Your Echoes link stays the same.<br>This page only opens a clean space for a new band.</small>
+<script>
+document.getElementById('go').onclick=function(){
+  var b=(document.getElementById('band').value||'').trim();
+  if(!b){ document.getElementById('band').focus(); return; }
+  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?new=1&band='+encodeURIComponent(b);
+};
+document.getElementById('band').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('go').click(); });
+</script></body></html>
