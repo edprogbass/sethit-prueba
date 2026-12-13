@@ -709,13 +709,29 @@ body.song-open #songView{display:block}
 
   <!-- ============ MUSICIAN ============ -->
   <div class="sec" data-view="musician">
-    <h2 class="f900">Help</h2>
+    <div id="mon-you" style="background:#14141d;border:1px solid #2a2a3d;border-radius:18px;padding:12px;margin-bottom:14px">
+    <p class="txt12" style="margin:0 0 8px">You - this links the first Help row and Quick Mix to your instrument.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="mon-my-name" value="Eddy" placeholder="Your name" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800">
+      <select id="mon-my-instrument" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800"><option value="Bass">Bass</option><option value="Guitar">Guitar</option><option value="Voice">Voice</option><option value="Keys">Keys</option><option value="Drums">Drums</option></select>
+    </div>
+    <p class="txt12" style="margin:12px 0 6px">Band instruments - Quick Mix shows these, without yours. Click + General always at the end.</p>
+    <div id="mon-band-instr" style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Voice" checked> Voice</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Guitar" checked> Guitar</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Bass" checked> Bass</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Drums" checked> Drums</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Keys" checked> Keys</label>
+    </div>
+    <p class="txt12" style="margin:8px 0 0">Click + General are always at the end by default.</p>
+  </div>
+  <h2 class="f900">Help</h2>
     <p class="txt12">Tap a HELP button to open that musician&rsquo;s options. A HELP button turns white when that musician has an active request.</p>
 
     <div class="helplist" id="helplist"></div>
 
     <h2 class="f900" style="margin-top:24px">Quick Mix</h2>
-    <p class="txt13">Sending as <b style="color:#fff">Eddy</b> &middot; Bass.</p>
+    <p class="txt13">Sending as <b style="color:#fff" id="mon-sender-name">Eddy</b> &middot; <span id="mon-sender-inst">Bass</span>.</p>
 
     <div class="qmlist" id="quickmix"></div>
 
@@ -2351,14 +2367,20 @@ function renderHelp() {
 }
 
 /* ---------- DIBUJAR: QUICK MIX ---------- */
+/* MONITOR LINK: tu nombre/instrumento + instrumentos de la banda. Click + General siempre al final. */
+var MON_INST_MAP={Voice:{channel:'voz',label:'Voice'},Guitar:{channel:'guitarra',label:'Guitar'},Bass:{channel:'bajo',label:'Bass'},Drums:{channel:'bateria',label:'Drums'},Keys:{channel:'teclado',label:'Keys'}};
+function monPrefs(){ try{ var n=localStorage.getItem('sethit_my_name')||'Eddy'; var ins=localStorage.getItem('sethit_my_instrument')||'Bass'; var band=[]; try{ band=JSON.parse(localStorage.getItem('sethit_band_instruments')||''); }catch(e){ band=null; } if(!band||!band.length) band=['Voice','Guitar','Bass','Drums','Keys']; return {name:n,instrument:ins,band:band}; }catch(e){ return {name:'Eddy',instrument:'Bass',band:['Voice','Guitar','Bass','Drums','Keys']}; } }
+function monApplyPrefs(){ var pr=monPrefs(); S.sender={id:'me',name:pr.name,role:pr.instrument}; S.openHelpId='me'; var myCh=(MON_INST_MAP[pr.instrument]||MON_INST_MAP.Bass).channel; S.members=[{id:'me',helpName:pr.name,instrument:pr.instrument,channel:myCh,channelLabel:pr.instrument,mixLabel:'Request Mix for '+pr.instrument+' only.'}]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(!mm) return; S.members.push({id:'band-'+mm.channel,helpName:inst,instrument:inst,channel:mm.channel,channelLabel:inst,mixLabel:'Request Mix for '+inst+' only.'}); }); S.quickMix=[]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(mm) S.quickMix.push({channel:mm.channel,label:mm.label}); }); S.quickMix.push({channel:'click',label:'Click'},{channel:'general',label:'General'}); var nm=document.getElementById('mon-sender-name'); if(nm) nm.textContent=pr.name; var ni=document.getElementById('mon-sender-inst'); if(ni) ni.textContent=pr.instrument; var inp=document.getElementById('mon-my-name'); if(inp&&document.activeElement!==inp) inp.value=pr.name; var sel=document.getElementById('mon-my-instrument'); if(sel) sel.value=pr.instrument; var boxes=document.querySelectorAll('#mon-band-instr input[type="checkbox"]'); boxes.forEach(function(b){ b.checked=pr.band.indexOf(b.value)>=0; }); }
+function monSavePrefs(){ try{ var n=(document.getElementById('mon-my-name').value||'').trim()||'Eddy'; var ins=document.getElementById('mon-my-instrument').value||'Bass'; var band=[]; document.querySelectorAll('#mon-band-instr input[type="checkbox"]:checked').forEach(function(b){ band.push(b.value); }); if(!band.length) band=[ins]; localStorage.setItem('sethit_my_name',n); localStorage.setItem('sethit_my_instrument',ins); localStorage.setItem('sethit_band_instruments',JSON.stringify(band)); }catch(e){} monApplyPrefs(); if(typeof renderHelp==='function') renderHelp(); if(typeof renderQuickMix==='function') renderQuickMix(); }
+try{ monApplyPrefs(); document.addEventListener('change',function(e){ if(e.target&&(e.target.id==='mon-my-name'||e.target.id==='mon-my-instrument'||(e.target.closest&&e.target.closest('#mon-band-instr')))) monSavePrefs(); }); document.addEventListener('input',function(e){ if(e.target&&e.target.id==='mon-my-name') monSavePrefs(); }); }catch(e){}
 function renderQuickMix() {
   var myChannel = S.members.filter(function (m) { return m.id === S.sender.id; })[0].channel;
-  $('#quickmix').innerHTML = S.quickMix.filter(function (q) { return q.channel !== myChannel; }).map(function (q) { // abajo: los otros + Click + General
-    var plus = requestActive('eddy', q.channel, '+');
-    var minus = requestActive('eddy', q.channel, '\u2212');
+  $('#quickmix').innerHTML = S.quickMix.filter(function (q) { return q.channel !== myChannel; }).map(function (q) { // abajo: los otros + Click + General al final
+    var plus = requestActive(S.sender.id, q.channel, '+');
+    var minus = requestActive(S.sender.id, q.channel, '\u2212');
     return '<div class="qmrow"><span class="lbl f900">' + q.label + '</span><div class="pm">'
-      + '<button class="f900' + (plus ? ' on-green' : '') + '" data-action="request" data-member="eddy" data-channel="' + q.channel + '" data-direction="+">+</button>'
-      + '<button class="f900' + (minus ? ' on-red' : '') + '" data-action="request" data-member="eddy" data-channel="' + q.channel + '" data-direction="\u2212">&minus;</button>'
+      + '<button class="f900' + (plus ? ' on-green' : '') + '" data-action="request" data-member="'+S.sender.id+'" data-channel="' + q.channel + '" data-direction="+">+</button>'
+      + '<button class="f900' + (minus ? ' on-red' : '') + '" data-action="request" data-member="'+S.sender.id+'" data-channel="' + q.channel + '" data-direction="\u2212">&minus;</button>'
       + '</div></div>';
   }).join('');
 }
