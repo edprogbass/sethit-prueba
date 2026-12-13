@@ -997,6 +997,10 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
 })();
 </script>
 <script>
+/* FIX SAVE: _bandSlug global para que Search pueda guardar. Sin esto Save se cae y no cambia a Saved. */
+var _bandSlug = function(){ try{ var b=(localStorage.getItem('sethit_band_name')||'My Band').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'my-band'; return b; }catch(e){ return 'my-band'; } };
+</script>
+<script>
 var GENRES = ["All","Rock","Hard Rock","Pop","Prog Rock","Metal","Heavy Metal","Alternative","Blues","Jazz","Classical","Country","Electronic","Hip-Hop","Latin","R&B","Folk","Punk","Indie","Grunge","Reggae","Soul","Funk"];
 var selectedGenre = "All";
 var lastQuery = "", lastOffset = 0;
