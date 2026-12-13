@@ -986,7 +986,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     var v=(inp.value||'').trim()||'Your Band'; try{ _set('sethit_band_name',v); }catch(e){} try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
     var lbl=document.getElementById('bandName'); if(lbl) lbl.textContent=v;
     hidePrompt();
-    location.href = location.pathname + '?v=9';
+    location.href = location.pathname + '?v=10';
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
@@ -1137,8 +1137,10 @@ function doSearch(){
     if(lastOffset>=items.length) lastOffset=0;
     if(!items.length){ if(attempt < terms.length-1){ attempt++; fetchOne(); return; } resultsEl.innerHTML='<p class="res-head">No results. Try another song, artist or genre.</p>'; return; }
     var slice=items.slice(lastOffset, lastOffset+40);
+    window._lastResults=slice;
+    window._searchSeq=(window._searchSeq||0)+1; var _mySeq=window._searchSeq;
     var promises=slice.map(function(r){ return (r._rank)?Promise.resolve(r):deezerRank(r.trackName, r.artistName).then(function(rank){ r._rank=rank; return r; }); });
-    Promise.all(promises).then(function(ranked){
+    Promise.all(promises).then(function(ranked){ if(_mySeq!==window._searchSeq) return;
       if(mode==='genre'){ ranked.sort(function(a,b){ return (b._rank||0)-(a._rank||0); }); }
       var head=mode==='text' ? 'Results for "'+q+'" — showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different' : 'Genre: '+selectedGenre+' — by Deezer rank · showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different'+(d._supabase?' \u00b7 Supabase':'');
       var html='<p class="res-head">'+head+'</p>';
