@@ -986,7 +986,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     var v=(inp.value||'').trim()||'Your Band'; try{ _set('sethit_band_name',v); }catch(e){} try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
     var lbl=document.getElementById('bandName'); if(lbl) lbl.textContent=v;
     hidePrompt();
-    location.href = location.pathname + '?v=7';
+    location.href = location.pathname + '?v=9';
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
@@ -1011,9 +1011,9 @@ var resultsEl = document.getElementById('results');
 var savedBtn = document.getElementById('savedBtn');
 var showingSaved = false;
 var lastSearchHtml = '';
-function songId(r){ return r.trackId || r.collectionId || ((r.trackName||'')+'|'+(r.artistName||'')); }
+function songId(r){ var t=String(r.trackName||r.title||'').trim(); var a=String(r.artistName||r.artist||'').trim(); if(t||a) return t+'|'+a; return r.trackId || r.collectionId || ''; }
 function _normSong(s){ return String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,''); }
-function _sameSong(s, r){ try{ if(String(s.id)===String(songId(r))) return true; var a=_normSong(s.trackName||s.title||''); var b=_normSong(r.trackName||''); var c=_normSong(s.artistName||s.artist||''); var d=_normSong(r.artistName||''); if(a && a===b && c && c===d) return true; var sid=_normSong(s.id||''); if(sid && sid===_normSong((r.trackName||'')+'|'+(r.artistName||''))) return true; if(a && sid && sid.indexOf(a)>=0 && c && sid.indexOf(c)>=0) return true; return false; }catch(e){ return false; } }
+function _sameSong(s, r){ try{ var sid=String(s.id||'').trim(); var rid=String(songId(r)||'').trim(); if(sid && rid && sid.toLowerCase()===rid.toLowerCase()) return true; var a=String(s.trackName||s.title||'').trim().toLowerCase(); var b=String(r.trackName||r.title||'').trim().toLowerCase(); var c=String(s.artistName||s.artist||'').trim().toLowerCase(); var d=String(r.artistName||r.artist||'').trim().toLowerCase(); if(a && b && c && d && a===b && c===d) return true; return false; }catch(e){ return false; } }
 function getSaved(){ try{ var l = JSON.parse(localStorage.getItem('sethit_saved_' + _bandSlug())||'[]'); return l.filter(function(s){ return s && s.id!==undefined && s.id!==null && String(s.id)!=='undefined' && String(s.id)!==''; }); }catch(e){ return []; } }
 function setSaved(list){ localStorage.setItem('sethit_saved_' + _bandSlug(), JSON.stringify(list)); }
 function saveSearchSong(r){ var list=getSaved(); if(list.some(function(s){ return _sameSong(s, r); })) return; list.push({id:songId(r), trackName:r.trackName, artistName:r.artistName, genre:r.primaryGenreName||'', rank:r._rank||0, img:(r.artworkUrl100||'').replace('100x100bb','120x120bb'), preview:r.previewUrl||'', album:r.collectionName||'', year:(r.releaseDate||'').slice(0,4), trackTimeMillis:r.trackTimeMillis||0}); setSaved(list); }
@@ -1026,7 +1026,7 @@ function saveSearchSong(r){ var list=getSaved(); if(list.some(function(s){ retur
       var idx=0;
       (function next(){
         var batch=missing.slice(idx, idx+5); idx+=5;
-        if(!batch.length){ setSaved(list); return; }
+        if(!batch.length){ try{ var _cur=getSaved(); list.forEach(function(_e){ var _f=null; for(var _i=0; _i<_cur.length; _i++){ if(_sameSong(_cur[_i], {trackId:_e.id, trackName:_e.trackName, artistName:_e.artistName})){ _f=_cur[_i]; break; } } if(_f){ if(_e.album) _f.album=_e.album; if(_e.year) _f.year=_e.year; if(_e.trackTimeMillis) _f.trackTimeMillis=_e.trackTimeMillis; } else { _cur.push(_e); } }); setSaved(_cur); }catch(e){ setSaved(list); } return; }
         Promise.all(batch.map(function(s){
           var url;
           if(/^\d+$/.test(String(s.id))){ url='https://itunes.apple.com/lookup?id='+encodeURIComponent(s.id)+'&entity=song'; }
@@ -1035,7 +1035,7 @@ function saveSearchSong(r){ var list=getSaved(); if(list.some(function(s){ retur
             var r=(d && d.results && d.results[0]) || null;
             if(r){ if(!s.album) s.album=r.collectionName||''; if(!s.year) s.year=(r.releaseDate||'').slice(0,4); if(!s.trackTimeMillis) s.trackTimeMillis=r.trackTimeMillis||0; }
           }).catch(function(){});
-        })).then(function(){ setSaved(list); try{ if(window._sethitSetlistRender) window._sethitSetlistRender(); }catch(e){} if(idx<missing.length) next(); });
+        })).then(function(){ try{ var _cur2=getSaved(); list.forEach(function(_e){ var _f2=null; for(var _j=0; _j<_cur2.length; _j++){ if(_sameSong(_cur2[_j], {trackId:_e.id, trackName:_e.trackName, artistName:_e.artistName})){ _f2=_cur2[_j]; break; } } if(_f2){ if(_e.album) _f2.album=_e.album; if(_e.year) _f2.year=_e.year; if(_e.trackTimeMillis) _f2.trackTimeMillis=_e.trackTimeMillis; } else { _cur2.push(_e); } }); setSaved(_cur2); }catch(e){ setSaved(list); } try{ if(window._sethitSetlistRender) window._sethitSetlistRender(); }catch(e){} if(idx<missing.length) next(); });
       })();
     }catch(e){}
   }
