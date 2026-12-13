@@ -972,8 +972,8 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
-  /* FIX15-ECHOES: en privado no hay banda guardada. Para no quedarse en 0, entra directo como Echoes of Prog y baja de la nube. No muestra el cuadro. */
-  if(!bandName()){ try{ _set('sethit_band_name','Echoes of Prog'); }catch(e){} try{ var _lbl2=document.getElementById('bandName'); if(_lbl2) _lbl2.textContent='Echoes of Prog'; }catch(e){} }
+  /* TEST-FILE: no forzar Echoes. En privada sin banda, muestra el cuadro para escribir el nombre de la banda (The Seconds). El archivo de Echoes en Netlify no se toca. */
+  if(!bandName()){ try{ showPrompt(); }catch(e){} }
   window.SETHIT_FORCE_ALL=function(){ var ks=[]; try{ ks=cloudKeys(); }catch(e){ ks=[]; } alert('Intentando subir '+ks.length+' llaves...'); ks.forEach(function(k){ try{ var v=_get(k); if(v) upsertKey(k, function(){}); }catch(e){} }); return ks.length; };
   bootCloud();
 })();
@@ -1167,20 +1167,16 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   var selectedLibId = null;
   function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){} }
   var _bandNow=''; try{ _bandNow=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){}
-  var _isEchoesNow=_bandNow==='' || _bandNow==='echoes of prog';
+  var _isEchoesNow=false; /* TEST-FILE: nunca semillas, ni para Echoes ni vacio */
   if(!reh){
-    if(_isEchoesNow){ reh = [
-      {id:'seed-blackest', title:'Blackest Eyes', artist:'Porcupine Tree', status:'Ready', version:'Porcupine Tree - Blackest Eyes', versionLink:'https://www.youtube.com/results?search_query=Porcupine+Tree+Blackest+Eyes'},
-      {id:'seed-heart', title:'Heart Of The Sunrise', artist:'Yes', status:'Learning', version:'', versionLink:''},
-      {id:'seed-memoriam', title:'In Memoriam', artist:'Haken', status:'Not Started', version:'', versionLink:''}
-    ]; } else { reh = []; }
+    reh = [];
     setReh(reh);
-  } else if(!_isEchoesNow){
+  } else { /* TEST-FILE: siempre quita las 3 semillas aunque vengan guardadas */
     var _before=reh.length;
     reh=reh.filter(function(s){ return s && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(s.id))<0; });
     if(reh.length!==_before) setReh(reh);
   }
-  if(!_isEchoesNow){ var _lib0=getLib(); var _lib1=_lib0.filter(function(x){ return x && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(x.id))<0; }); if(_lib1.length!==_lib0.length) setLib(_lib1); }
+  if(true){ var _lib0=getLib(); var _lib1=_lib0.filter(function(x){ return x && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(x.id))<0; }); if(_lib1.length!==_lib0.length) setLib(_lib1); }
   reh.forEach(function(s){ addToLib(s); });
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
@@ -1260,13 +1256,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var inReh = {}; reh.forEach(function(s){ inReh[String(s.id)] = true; });
     var merged = {}; getSaved().concat(getLib()).forEach(function(s){ if(s && s.id!==undefined && s.id!==null) merged[String(s.id)] = {id:s.id, trackName:s.trackName, artistName:s.artistName}; });
     var avail = Object.keys(merged).map(function(k){ return merged[k]; }).filter(function(s){ return !inReh[String(s.id)] && (!q || (s.trackName+' '+s.artistName).toLowerCase().indexOf(q)>-1); });
-    if(!avail.length && Object.keys(merged).length===0 && _isEchoesNow){
-      avail = [
-        {id:'seed-blackest', trackName:'Blackest Eyes', artistName:'Porcupine Tree'},
-        {id:'seed-heart', trackName:'Heart Of The Sunrise', artistName:'Yes'},
-        {id:'seed-memoriam', trackName:'In Memoriam', artistName:'Haken'}
-      ];
-    }
+    /* TEST-FILE: si esta vacio, queda vacio, sin semillas */
     if(selectedLibId && !avail.some(function(x){ return String(x.id)===String(selectedLibId); })) selectedLibId = null;
     var delBtn0 = document.getElementById('rehDelBtn'); if(delBtn0) delBtn0.disabled = !selectedLibId;
     var availEl = document.getElementById('rehAvailable');
