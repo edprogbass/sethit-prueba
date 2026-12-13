@@ -3251,6 +3251,8 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   var URL='https://dhykikjgcklbsvagpncg.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
   var BAND='Echoes of Prog';
+  /* FIX: este auto-sync/auto-bajar era solo para Echoes. Si la banda es otra o viene ?new=1, no bajar ni subir nada como Echoes. */
+  try{ if(location.search.indexOf('new=1')>=0 || sessionStorage.getItem('sethit_band_new')==='1') return; var _bn=(localStorage.getItem('sethit_band_name')||'').trim(); if(_bn && _bn.toLowerCase()!=='echoes of prog') return; }catch(e){ return; }
   var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
   var pill=document.createElement('div');
   pill.id='autoSyncPill';
