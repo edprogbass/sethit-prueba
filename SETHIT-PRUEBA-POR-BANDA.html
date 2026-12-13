@@ -3566,4 +3566,31 @@ var obs=new MutationObserver(function(){
 });
 if(document.body) obs.observe(document.body, {childList:true, subtree:true, characterData:false});
 })();</script>
-</body></html>
+
+<script>
+/* PRUEBA POR BANDA: quitar ejemplo fijo cuando banda nueva esta vacia */
+(function(){
+  try{
+    var b = (localStorage.getItem('sethit_band_name')||'').trim().toLowerCase();
+    var isEchoes = b === 'echoes of prog' || b === '';
+    if(isEchoes) return;
+    // Si banda nueva y no tiene saved propio, limpiar ejemplo fijo
+    var slug = b.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'the-seconds';
+    var saved = localStorage.getItem('sethit_saved_' + slug);
+    var hasSaved = saved && saved !== '[]' && saved !== '{}';
+    if(!hasSaved){
+      var reh = document.getElementById('rehSongs');
+      if(reh) reh.innerHTML = '';
+      var cnt = document.getElementById('rehCount');
+      if(cnt) cnt.textContent = '0';
+      var pop = document.querySelector('.pop');
+      if(pop) pop.style.display = 'none';
+      // Tambien limpiar lista de setlist si es ejemplo
+      var sl = document.querySelector('.setlist-list');
+      if(sl) sl.innerHTML = '';
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
