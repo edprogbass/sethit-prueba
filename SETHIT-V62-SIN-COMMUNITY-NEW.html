@@ -617,13 +617,13 @@ body.song-open #songView{display:block}
 <div class="sheet" id="sheet"><h3>Add from Saved</h3><p>Tap a song to add it to this set.</p><div id="pickList"></div><button class="close" type="button" id="sheetClose">Close</button></div>
 <div class="sheet-back" id="gigBack"></div>
 <div class="sheet" id="gigSheet"><h3>Show info</h3><p>Change the venue and the date of this setlist.</p>
-<label>Venue</label><input id="gigVenueInput" type="text" value="Saturday Bar" maxlength="60">
-<label>Date</label><input id="gigDateInput" type="date" value="2026-07-25">
+<label>Venue</label><input id="gigVenueInput" type="text" value="" maxlength="60" placeholder="Set venue">
+<label>Date</label><input id="gigDateInput" type="date" value="">
 <label>Address (for Maps / Waze, optional)</label><input id="gigAddressInput" type="text" placeholder="Street, city" maxlength="120">
-<label>Starts</label><input id="gigStartsInput" type="time" value="21:00">
+<label>Starts</label><input id="gigStartsInput" type="time" value="">
 <button class="save" type="button" id="gigSave">Save</button><button class="close" type="button" id="gigCancel">Cancel</button></div>
 <div class="sheet-back" id="mapsBack"></div>
-<div class="sheet" id="mapsSheet"><h3>Open in Maps</h3><p id="mapsWhere">Saturday Bar</p>
+<div class="sheet" id="mapsSheet"><h3>Open in Maps</h3><p id="mapsWhere">Set venue</p>
 <button class="save" type="button" id="mapsGoogle">Google Maps</button><button class="save" type="button" id="mapsWaze">Waze</button><button class="close" type="button" id="mapsCancel">Cancel</button></div>
 <div class="sheet-back" id="delBack"></div>
 <div class="sheet" id="delSheet"><h3>Delete?</h3><p id="delMsg"></p>
@@ -1167,6 +1167,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     reh=reh.filter(function(s){ return s && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(s.id))<0; });
     if(reh.length!==_before) setReh(reh);
   }
+  if(!_isEchoesNow){ var _lib0=getLib(); var _lib1=_lib0.filter(function(x){ return x && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(x.id))<0; }); if(_lib1.length!==_lib0.length) setLib(_lib1); }
   reh.forEach(function(s){ addToLib(s); });
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
@@ -1246,7 +1247,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var inReh = {}; reh.forEach(function(s){ inReh[String(s.id)] = true; });
     var merged = {}; getSaved().concat(getLib()).forEach(function(s){ if(s && s.id!==undefined && s.id!==null) merged[String(s.id)] = {id:s.id, trackName:s.trackName, artistName:s.artistName}; });
     var avail = Object.keys(merged).map(function(k){ return merged[k]; }).filter(function(s){ return !inReh[String(s.id)] && (!q || (s.trackName+' '+s.artistName).toLowerCase().indexOf(q)>-1); });
-    if(!avail.length && Object.keys(merged).length===0){
+    if(!avail.length && Object.keys(merged).length===0 && _isEchoesNow){
       avail = [
         {id:'seed-blackest', trackName:'Blackest Eyes', artistName:'Porcupine Tree'},
         {id:'seed-heart', trackName:'Heart Of The Sunrise', artistName:'Yes'},
@@ -1747,7 +1748,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   function fmtTime(t){var p=(t||'21:00').split(':'); var h=+p[0], m=p[1]||'00'; var ap=h>=12?'PM':'AM'; var h12=h%12||12; return h12+':'+m+' '+ap;}
   function fmt(iso){var p=iso.split('-'); if(p.length!==3)return null; var d=new Date(+p[0],+p[1]-1,+p[2]); if(isNaN(d))return null; var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate();}
   function apply(g){if(!g)return; if(g.venue)venueEl.textContent=g.venue; if(g.date){var f=fmt(g.date); if(f)dateEl.textContent=f; dInput.value=g.date;} if(g.venue)vInput.value=g.venue; if(g.address!==undefined)aInput.value=g.address; if(g.starts){sInput.value=g.starts; startsEl.textContent=fmtTime(g.starts);}}
-  try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved)apply(saved);}catch(e){}
+  try{var saved=JSON.parse(localStorage.getItem(GKEY)); if(saved){ var _bnG0=''; try{ _bnG0=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isEchoesG0=_bnG0==='' || _bnG0==='echoes of prog'; if(!_isEchoesG0 && saved.venue==='Saturday Bar' && saved.date==='2026-07-25'){ saved={venue:'',date:'',address:'',starts:''}; try{ localStorage.setItem(GKEY, JSON.stringify(saved)); }catch(e){} } apply(saved); }}catch(e){}
   function openGig(){
     vInput.value=venueEl.textContent;
     var cur=venueEl.textContent; try{var s=JSON.parse(localStorage.getItem(GKEY)); if(s&&s.date)dInput.value=s.date;}catch(e){}
@@ -1761,9 +1762,11 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   document.getElementById('gigCancel').addEventListener('click',closeGig);
   back.addEventListener('click',closeGig);
   document.getElementById('gigSave').addEventListener('click',function(){
-    var v=vInput.value.trim()||'Saturday Bar';
-    var iso=dInput.value||'2026-07-25';
-    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||'21:00'};
+    var _bnG=''; try{ _bnG=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){}
+    var _isEchoesG=_bnG==='' || _bnG==='echoes of prog';
+    var v=vInput.value.trim()||(_isEchoesG?'Saturday Bar':'');
+    var iso=dInput.value||(_isEchoesG?'2026-07-25':'');
+    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||(_isEchoesG?'21:00':'')};
     try{localStorage.setItem(GKEY,JSON.stringify(g));}catch(e){}
     apply(g); closeGig();
   });
