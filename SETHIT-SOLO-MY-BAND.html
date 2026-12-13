@@ -986,7 +986,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     var v=(inp.value||'').trim()||'Your Band'; try{ _set('sethit_band_name',v); }catch(e){} try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
     var lbl=document.getElementById('bandName'); if(lbl) lbl.textContent=v;
     hidePrompt();
-    location.href = location.pathname + '?v=5';
+    location.href = location.pathname + '?v=6';
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
@@ -1014,7 +1014,7 @@ var lastSearchHtml = '';
 function songId(r){ return r.trackId || r.collectionId || ((r.trackName||'')+'|'+(r.artistName||'')); }
 function getSaved(){ try{ var l = JSON.parse(localStorage.getItem('sethit_saved_' + _bandSlug())||'[]'); return l.filter(function(s){ return s && s.id!==undefined && s.id!==null && String(s.id)!=='undefined' && String(s.id)!==''; }); }catch(e){ return []; } }
 function setSaved(list){ localStorage.setItem('sethit_saved_' + _bandSlug(), JSON.stringify(list)); }
-function saveSearchSong(r){ var list=getSaved(); if(list.some(function(s){ return String(s.id)===String(songId(r)); })) return; list.push({id:songId(r), trackName:r.trackName, artistName:r.artistName, genre:r.primaryGenreName||'', rank:r._rank||0, img:(r.artworkUrl100||'').replace('100x100bb','120x120bb'), preview:r.previewUrl||'', album:r.collectionName||'', year:(r.releaseDate||'').slice(0,4), trackTimeMillis:r.trackTimeMillis||0}); setSaved(list); }
+function saveSearchSong(r){ var list=getSaved(); if(list.some(function(s){ return String(s.id)===String(songId(r)) || ((s.trackName||'')===(r.trackName||'') && (s.artistName||'')===(r.artistName||'')); })) return; list.push({id:songId(r), trackName:r.trackName, artistName:r.artistName, genre:r.primaryGenreName||'', rank:r._rank||0, img:(r.artworkUrl100||'').replace('100x100bb','120x120bb'), preview:r.previewUrl||'', album:r.collectionName||'', year:(r.releaseDate||'').slice(0,4), trackTimeMillis:r.trackTimeMillis||0}); setSaved(list); }
   // Relleno de disco y ano para canciones guardadas antes de que se guardara ese dato
   function backfillAlbumYear(){
     try{
@@ -1141,7 +1141,7 @@ function doSearch(){
       var head=mode==='text' ? 'Results for "'+q+'" — showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different' : 'Genre: '+selectedGenre+' — by Deezer rank · showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different'+(d._supabase?' \u00b7 Supabase':'');
       var html='<p class="res-head">'+head+'</p>';
       window._lastResults=ranked;
-      ranked.forEach(function(r, idx){ var img=(r.artworkUrl100||'').replace('100x100bb','120x120bb'); var _isSaved=false; try{ _isSaved=getSaved().some(function(s){ return String(s.id)===String(songId(r)); }); }catch(e){} html+='<article class="res-card"><img class="res-cover" src="'+img+'"><div style="flex:1;min-width:0"><p class="res-title">'+escapeHtml(r.trackName)+'</p><p class="res-meta">'+escapeHtml(r.artistName)+' · '+escapeHtml(r.primaryGenreName||'')+'</p><p class="res-rank">Deezer rank '+(r._rank||0)+'</p></div><div class="res-actions"><button class="res-play" data-preview="'+escapeHtml(r.previewUrl||'')+'">Sample</button><button class="res-add" data-save="'+idx+'">'+(_isSaved?'Saved':'Save')+'</button></div></article>'; });
+      ranked.forEach(function(r, idx){ var img=(r.artworkUrl100||'').replace('100x100bb','120x120bb'); var _isSaved=false; try{ _isSaved=getSaved().some(function(s){ return String(s.id)===String(songId(r)) || ((s.trackName||s.title||'')===(r.trackName||'') && (s.artistName||s.artist||'')===(r.artistName||'')); }); }catch(e){} html+='<article class="res-card"><img class="res-cover" src="'+img+'"><div style="flex:1;min-width:0"><p class="res-title">'+escapeHtml(r.trackName)+'</p><p class="res-meta">'+escapeHtml(r.artistName)+' · '+escapeHtml(r.primaryGenreName||'')+'</p><p class="res-rank">Deezer rank '+(r._rank||0)+'</p></div><div class="res-actions"><button class="res-play" data-preview="'+escapeHtml(r.previewUrl||'')+'">Sample</button><button class="res-add" data-save="'+idx+'">'+(_isSaved?'Saved':'Save')+'</button></div></article>'; });
       resultsEl.innerHTML=html;
       if(!showingSaved){ lastSearchHtml=html; }
       wireSampleAndRemove();
