@@ -7,10 +7,27 @@
   if(q.indexOf('new=1')>=0){
     var m = q.match(/[?&]band=([^&]*)/);
     var band = m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : '';
+    var mm = q.match(/[?&]members=([^&]*)/);
+    var members = mm ? decodeURIComponent(mm[1].replace(/\+/g,' ')) : '';
+    var im = q.match(/[?&]instruments=([^&]*)/);
+    var nm2 = q.match(/[?&]myname=([^&]*)/);
+    var myname = nm2 ? decodeURIComponent(nm2[1].replace(/\+/g,' ')) : '';
+    var mi2 = q.match(/[?&]myinstrument=([^&]*)/);
+    var on2 = q.match(/[?&]other_names=([^&]*)/);
+    var other_names = on2 ? decodeURIComponent(on2[1].replace(/\+/g,' ')) : '';
+    var oi2 = q.match(/[?&]other_instruments=([^&]*)/);
+    var other_instruments = oi2 ? decodeURIComponent(oi2[1].replace(/\+/g,' ')) : '';
+    var myinstrument = mi2 ? decodeURIComponent(mi2[1].replace(/\+/g,' ')) : '';
+    var instr = im ? decodeURIComponent(im[1].replace(/\+/g,' ')) : '';
     var keys=[]; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0) keys.push(k); }
     keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     try{ sessionStorage.removeItem('sethit_band_new'); }catch(e){}
     if(band){ try{ localStorage.setItem('sethit_band_name', band); }catch(e){} }
+    if(members){ try{ localStorage.setItem('sethit_band_members', members); }catch(e){} }
+    if(myname){ try{ localStorage.setItem('sethit_my_name', myname); }catch(e){} }
+    if(myinstrument){ try{ localStorage.setItem('sethit_my_instrument', myinstrument); }catch(e){} }
+    if(other_names!==''||other_instruments!==''){ try{ localStorage.setItem('sethit_other_members', JSON.stringify({names: other_names?other_names.split(','):[], instruments: other_instruments?other_instruments.split(','):[]})); }catch(e){} }
+    if(instr){ try{ var _arr=instr.split(',').map(function(s){ return s.trim(); }).filter(function(s){ return s; }); if(_arr.length) localStorage.setItem('sethit_band_instruments', JSON.stringify(_arr)); }catch(e){} }
     try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
   }
 }catch(e){} })();
@@ -548,7 +565,7 @@ body.song-open #songView{display:block}
 
 
 <main id="page-search">
-<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">Echoes of Prog</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
+<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">My Band</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
 <div class="search">
 <div class="pill"><span>🔍</span><input placeholder="Type song or artist or search Genre"></div>
 <div class="genre-row"><button class="genre-btn" id="genreBtn">Genre ▾</button><button class="search-btn" id="searchBtn">Search</button><button class="clear-btn" id="clearBtn">Clear</button><button class="clear-btn" id="savedBtn">Saved</button><button class="clear-btn" id="originalBtn">Original</button><button class="clear-btn" id="downloadBtn">Download</button></div>
@@ -709,13 +726,29 @@ body.song-open #songView{display:block}
 
   <!-- ============ MUSICIAN ============ -->
   <div class="sec" data-view="musician">
-    <h2 class="f900">Help</h2>
+    <div id="mon-you" style="background:#14141d;border:1px solid #2a2a3d;border-radius:18px;padding:12px;margin-bottom:14px">
+    <p class="txt12" style="margin:0 0 8px">You - this links the first Help row and Quick Mix to your instrument.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="mon-my-name" value="" placeholder="Your name" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800">
+      <select id="mon-my-instrument" style="flex:1;min-width:110px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:12px;padding:10px;font-weight:800"><option value="Bass">Bass</option><option value="Guitar">Guitar</option><option value="Voice">Voice</option><option value="Keys">Keys</option><option value="Drums">Drums</option></select>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span class="txt12" style="margin:0">Band members:</span><input id="mon-band-members" type="number" min="1" max="10" value="5" style="width:70px;background:#000;color:#fff;border:1px solid #2a2a3d;border-radius:10px;padding:8px;font-weight:800"></div><p class="txt12" style="margin:12px 0 6px">Band instruments - Quick Mix shows these, without yours. Click + General always at the end.</p>
+    <div id="mon-band-instr" style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Voice" checked> Voice</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Guitar" checked> Guitar</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Bass" checked> Bass</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Drums" checked> Drums</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="Keys" checked> Keys</label>
+    </div>
+    <p class="txt12" style="margin:8px 0 0">Click + General are always at the end by default.</p>
+  </div>
+  <h2 class="f900">Help</h2>
     <p class="txt12">Tap a HELP button to open that musician&rsquo;s options. A HELP button turns white when that musician has an active request.</p>
 
     <div class="helplist" id="helplist"></div>
 
     <h2 class="f900" style="margin-top:24px">Quick Mix</h2>
-    <p class="txt13">Sending as <b style="color:#fff">Eddy</b> &middot; Bass.</p>
+    <p class="txt13">Sending as <b style="color:#fff" id="mon-sender-name">You</b> &middot; <span id="mon-sender-inst">Bass</span>.</p>
 
     <div class="qmlist" id="quickmix"></div>
 
@@ -972,8 +1005,8 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
   });
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
-  /* FIX15-ECHOES: en privado no hay banda guardada. Para no quedarse en 0, entra directo como Echoes of Prog y baja de la nube. No muestra el cuadro. */
-  if(!bandName()){ try{ _set('sethit_band_name','Echoes of Prog'); }catch(e){} try{ var _lbl2=document.getElementById('bandName'); if(_lbl2) _lbl2.textContent='Echoes of Prog'; }catch(e){} }
+  /* TEST-FILE: no forzar Echoes. En privada sin banda, muestra el cuadro para escribir el nombre de la banda (The Seconds). El archivo de Echoes en Netlify no se toca. */
+  if(!bandName()){ try{ showPrompt(); }catch(e){} }
   window.SETHIT_FORCE_ALL=function(){ var ks=[]; try{ ks=cloudKeys(); }catch(e){ ks=[]; } alert('Intentando subir '+ks.length+' llaves...'); ks.forEach(function(k){ try{ var v=_get(k); if(v) upsertKey(k, function(){}); }catch(e){} }); return ks.length; };
   bootCloud();
 })();
@@ -1167,20 +1200,16 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   var selectedLibId = null;
   function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){} }
   var _bandNow=''; try{ _bandNow=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){}
-  var _isEchoesNow=_bandNow==='' || _bandNow==='echoes of prog';
+  var _isEchoesNow=false; /* TEST-FILE: nunca semillas, ni para Echoes ni vacio */
   if(!reh){
-    if(_isEchoesNow){ reh = [
-      {id:'seed-blackest', title:'Blackest Eyes', artist:'Porcupine Tree', status:'Ready', version:'Porcupine Tree - Blackest Eyes', versionLink:'https://www.youtube.com/results?search_query=Porcupine+Tree+Blackest+Eyes'},
-      {id:'seed-heart', title:'Heart Of The Sunrise', artist:'Yes', status:'Learning', version:'', versionLink:''},
-      {id:'seed-memoriam', title:'In Memoriam', artist:'Haken', status:'Not Started', version:'', versionLink:''}
-    ]; } else { reh = []; }
+    reh = [];
     setReh(reh);
-  } else if(!_isEchoesNow){
+  } else { /* TEST-FILE: siempre quita las 3 semillas aunque vengan guardadas */
     var _before=reh.length;
     reh=reh.filter(function(s){ return s && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(s.id))<0; });
     if(reh.length!==_before) setReh(reh);
   }
-  if(!_isEchoesNow){ var _lib0=getLib(); var _lib1=_lib0.filter(function(x){ return x && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(x.id))<0; }); if(_lib1.length!==_lib0.length) setLib(_lib1); }
+  if(true){ var _lib0=getLib(); var _lib1=_lib0.filter(function(x){ return x && ['seed-blackest','seed-heart','seed-memoriam'].indexOf(String(x.id))<0; }); if(_lib1.length!==_lib0.length) setLib(_lib1); }
   reh.forEach(function(s){ addToLib(s); });
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
@@ -1260,13 +1289,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var inReh = {}; reh.forEach(function(s){ inReh[String(s.id)] = true; });
     var merged = {}; getSaved().concat(getLib()).forEach(function(s){ if(s && s.id!==undefined && s.id!==null) merged[String(s.id)] = {id:s.id, trackName:s.trackName, artistName:s.artistName}; });
     var avail = Object.keys(merged).map(function(k){ return merged[k]; }).filter(function(s){ return !inReh[String(s.id)] && (!q || (s.trackName+' '+s.artistName).toLowerCase().indexOf(q)>-1); });
-    if(!avail.length && Object.keys(merged).length===0 && _isEchoesNow){
-      avail = [
-        {id:'seed-blackest', trackName:'Blackest Eyes', artistName:'Porcupine Tree'},
-        {id:'seed-heart', trackName:'Heart Of The Sunrise', artistName:'Yes'},
-        {id:'seed-memoriam', trackName:'In Memoriam', artistName:'Haken'}
-      ];
-    }
+    /* TEST-FILE: si esta vacio, queda vacio, sin semillas */
     if(selectedLibId && !avail.some(function(x){ return String(x.id)===String(selectedLibId); })) selectedLibId = null;
     var delBtn0 = document.getElementById('rehDelBtn'); if(delBtn0) delBtn0.disabled = !selectedLibId;
     var availEl = document.getElementById('rehAvailable');
@@ -2283,14 +2306,14 @@ var S = {
   mode: 'musician',
   showCode: 'MON-4821',
   engineerConnected: true,
-  sender: { id: 'eddy', name: 'Eddy', role: 'Bass' },
-  openHelpId: 'eddy',
+  sender: { id: 'me', name: 'You', role: 'Bass' },
+  openHelpId: 'me',
   openSongId: 'blackest-eyes',
   openEngSongId: null, // cancion abierta en la copia del ingeniero
   engNotes: {}, // notas del ingeniero por cancion: solo suyas, no tocan las de la banda
   currentSongIndex: 0,
   members: [
-    { id: 'eddy', helpName: 'Eddy', instrument: 'Bass', channel: 'bajo', channelLabel: 'Bass', mixLabel: 'Request Mix for Bass only.' },
+    { id: 'me', helpName: 'You', instrument: 'Bass', channel: 'bajo', channelLabel: 'Bass', mixLabel: 'Request Mix for Bass only.' },
     { id: 'voz', helpName: 'Voz', instrument: 'Voz', channel: 'voz', channelLabel: 'Voice', mixLabel: 'Request Mix for Voz only.' },
     { id: 'guitarra', helpName: 'Guitarra', instrument: 'Guitarra', channel: 'guitarra', channelLabel: 'Guitar', mixLabel: 'Request Mix for Guitarra only.' },
     { id: 'teclado', helpName: 'Teclado', instrument: 'Teclado', channel: 'teclado', channelLabel: 'Keys', mixLabel: 'Request Mix for Teclado only.' },
@@ -2361,14 +2384,21 @@ function renderHelp() {
 }
 
 /* ---------- DIBUJAR: QUICK MIX ---------- */
+/* MONITOR LINK: tu nombre/instrumento + instrumentos de la banda. Click + General siempre al final. */
+var MON_INST_MAP={Voice:{channel:'voz',label:'Voice'},Guitar:{channel:'guitarra',label:'Guitar'},Bass:{channel:'bajo',label:'Bass'},Drums:{channel:'bateria',label:'Drums'},Keys:{channel:'teclado',label:'Keys'}};
+function monPrefs(){ try{ var mem=localStorage.getItem('sethit_band_members')||'5'; var n=localStorage.getItem('sethit_my_name')||'You'; var ins=localStorage.getItem('sethit_my_instrument')||'Bass'; var band=[]; try{ band=JSON.parse(localStorage.getItem('sethit_band_instruments')||''); }catch(e){ band=null; } if(!band||!band.length) band=['Voice','Guitar','Bass','Drums','Keys']; return {name:n,instrument:ins,band:band,members:mem}; }catch(e){ return {name:'You',instrument:'Bass',band:['Voice','Guitar','Bass','Drums','Keys'],members:'5'}; } }
+function monApplyPrefs(){ var pr=monPrefs(); S.sender={id:'me',name:pr.name,role:pr.instrument}; S.openHelpId='me'; var myCh=(MON_INST_MAP[pr.instrument]||MON_INST_MAP.Bass).channel; S.members=[{id:'me',helpName:pr.name,instrument:pr.instrument,channel:myCh,channelLabel:pr.instrument,mixLabel:'Request Mix for '+pr.instrument+' only.'}]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(!mm) return; S.members.push({id:'band-'+mm.channel,helpName:inst,instrument:inst,channel:mm.channel,channelLabel:inst,mixLabel:'Request Mix for '+inst+' only.'}); }); S.quickMix=[]; pr.band.forEach(function(inst){ if(inst===pr.instrument) return; var mm=MON_INST_MAP[inst]; if(mm) S.quickMix.push({channel:mm.channel,label:mm.label}); }); S.quickMix.push({channel:'click',label:'Click'},{channel:'general',label:'General'}); var nm=document.getElementById('mon-sender-name'); if(nm) nm.textContent=pr.name; var ni=document.getElementById('mon-sender-inst'); if(ni) ni.textContent=pr.instrument; var inp=document.getElementById('mon-my-name'); if(inp&&document.activeElement!==inp) inp.value=pr.name; var sel=document.getElementById('mon-my-instrument'); if(sel) sel.value=pr.instrument; var mb=document.getElementById('mon-band-members'); if(mb) mb.value=pr.members||'5';
+  var boxes=document.querySelectorAll('#mon-band-instr input[type="checkbox"]'); boxes.forEach(function(b){ b.checked=pr.band.indexOf(b.value)>=0; }); }
+function monSavePrefs(){ try{ var n=(document.getElementById('mon-my-name').value||'').trim()||'You'; var ins=document.getElementById('mon-my-instrument').value||'Bass'; var band=[]; document.querySelectorAll('#mon-band-instr input[type="checkbox"]:checked').forEach(function(b){ band.push(b.value); }); var mb2=document.getElementById('mon-band-members'); if(mb2&&mb2.value) try{ localStorage.setItem('sethit_band_members', mb2.value); }catch(e){} if(!band.length) band=[ins]; localStorage.setItem('sethit_my_name',n); localStorage.setItem('sethit_my_instrument',ins); localStorage.setItem('sethit_band_instruments',JSON.stringify(band)); }catch(e){} monApplyPrefs(); if(typeof renderHelp==='function') renderHelp(); if(typeof renderQuickMix==='function') renderQuickMix(); }
+try{ monApplyPrefs(); document.addEventListener('change',function(e){ if(e.target&&(e.target.id==='mon-my-name'||e.target.id==='mon-my-instrument'||e.target.id==='mon-band-members'||(e.target.closest&&e.target.closest('#mon-band-instr')))) monSavePrefs(); }); document.addEventListener('input',function(e){ if(e.target&&e.target.id==='mon-my-name') monSavePrefs(); }); }catch(e){}
 function renderQuickMix() {
   var myChannel = S.members.filter(function (m) { return m.id === S.sender.id; })[0].channel;
-  $('#quickmix').innerHTML = S.quickMix.filter(function (q) { return q.channel !== myChannel; }).map(function (q) { // abajo: los otros + Click + General
-    var plus = requestActive('eddy', q.channel, '+');
-    var minus = requestActive('eddy', q.channel, '\u2212');
+  $('#quickmix').innerHTML = S.quickMix.filter(function (q) { return q.channel !== myChannel; }).map(function (q) { // abajo: los otros + Click + General al final
+    var plus = requestActive(S.sender.id, q.channel, '+');
+    var minus = requestActive(S.sender.id, q.channel, '\u2212');
     return '<div class="qmrow"><span class="lbl f900">' + q.label + '</span><div class="pm">'
-      + '<button class="f900' + (plus ? ' on-green' : '') + '" data-action="request" data-member="eddy" data-channel="' + q.channel + '" data-direction="+">+</button>'
-      + '<button class="f900' + (minus ? ' on-red' : '') + '" data-action="request" data-member="eddy" data-channel="' + q.channel + '" data-direction="\u2212">&minus;</button>'
+      + '<button class="f900' + (plus ? ' on-green' : '') + '" data-action="request" data-member="'+S.sender.id+'" data-channel="' + q.channel + '" data-direction="+">+</button>'
+      + '<button class="f900' + (minus ? ' on-red' : '') + '" data-action="request" data-member="'+S.sender.id+'" data-channel="' + q.channel + '" data-direction="\u2212">&minus;</button>'
       + '</div></div>';
   }).join('');
 }
@@ -3186,9 +3216,9 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   function downloadFromCloud(auto, btn){
     if(btn){ btn.textContent='Downloading...'; btn.disabled=true; }
     fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){
-      var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()==='echoes of prog'; });
+      var _bn=''; try{ _bn=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} if(!_bn){ if(btn){ btn.textContent='Download'; btn.disabled=false; } return; } var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===_bn; });
       if(!rows.length){
-        if(!auto) alert('Cloud is empty for Echoes of Prog');
+        if(!auto) alert('Cloud is empty for this band');
         if(btn){ btn.textContent='Download'; btn.disabled=false; }
         return;
       }
@@ -3199,7 +3229,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
         var toDel=[];
         for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && k!=='sethit_band_name') toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        localStorage.setItem('sethit_band_name','Echoes of Prog');
+        /* TEST-FILE: no cambiar la banda a Echoes al descargar */
         rows.forEach(function(row){ if(row&&row.key) try{ localStorage.setItem(row.key,row.value); }catch(e){} });
       }catch(e){}
       if(auto){
@@ -3219,12 +3249,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   if(btn) btn.addEventListener('click', function(){ downloadFromCloud(false, btn); });
   // AUTO: al abrir, si lo local es solo ejemplo/vacío, baja solo de la nube. No es por los anuncios, era la llave cortada.
   // Esperar 1.2s a que cargue la app, y solo una vez por sesión para no hacer loop
-  setTimeout(function(){
-    try{ if(sessionStorage.getItem('sethit_auto_done')) return; }catch(e){}
-    if(localIsSeedOrEmpty()){
-      downloadFromCloud(true, null);
-    }
-  }, 1200);
+  /* TEST-FILE: auto-download de Echoes DESACTIVADO. Antes, si lo local estaba vacio, bajaba Echoes de la nube, ponia la banda en Echoes y recargaba. Por eso se iba directo a Echoes. */
 })();
 </script>
 <button onclick="window.__forceAll()" style="display:none;position:fixed;bottom:10px;right:10px;z-index:99999;background:#e8384f;color:#fff;border:0;padding:14px 16px;border-radius:12px;font-weight:800;font-size:14px">FORZAR SUBIR TODO</button><script>window.__forceAll=function(){ if(typeof window.SETHIT_FORCE_ALL==="function"){ return window.SETHIT_FORCE_ALL(); } alert("Forzado interno no listo, recarga la pagina"); }</script>
@@ -3278,7 +3303,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 (function(){
   var URL='https://dhykikjgcklbsvagpncg.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
-  var BAND='Echoes of Prog';
+  function BAND(){ try{ return localStorage.getItem('sethit_band_name')||''; }catch(e){ return ''; } } /* TEST-FILE: banda actual, no Echoes fijo */
   var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
   var pill=document.createElement('div');
   pill.id='autoSyncPill';
