@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SetHit - Your Band</title>
+<style>body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:28px;text-align:center}h1{font-size:42px;margin:8px 0 4px}h1 span{color:#e11} p{color:#bbb;max-width:480px;margin:12px auto 24px;line-height:1.5} input{width:100%;max-width:380px;padding:14px 16px;font-size:18px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box} select{width:100%;max-width:380px;padding:14px 16px;font-size:18px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box} button{margin-top:14px;width:100%;max-width:380px;padding:14px;font-size:18px;font-weight:700;background:#e11;color:#fff;border:0;border-radius:10px;cursor:pointer} small{color:#777;display:block;margin-top:16px;line-height:1.5} .lbl{margin:20px auto 6px;text-align:left;max-width:380px;color:#fff;font-weight:700} .row{max-width:380px;margin:0 auto 10px;text-align:left} .row input{margin-bottom:6px}</style>
+</head><body>
+<h1>Welcome to Set<span>Hit</span></h1>
+<p>Not just another setlist app.<br>Write your name or band name</p>
+<input id="band" placeholder="Write your name or band name" autocomplete="off">
+<p class="lbl">Your name</p>
+<input id="myname" placeholder="Your name" autocomplete="off">
+<p class="lbl">Your instrument</p>
+<select id="myinstrument"><option value="Bass">Bass</option><option value="Guitar">Guitar</option><option value="Voice">Voice</option><option value="Keys">Keys</option><option value="Drums">Drums</option></select>
+<p class="lbl">How many members?</p>
+<input id="members" type="number" min="1" max="10" value="5">
+<div id="others"></div>
+<br><button id="go">Open my band</button>
+<br><button id="share" style="background:#111;border:1px solid #333;color:#fff">Share band link</button>
+<p id="share-msg" style="color:#4ade80;max-width:380px;margin:10px auto 0"></p>
+<script>
+var INSTR=['Bass','Guitar','Voice','Keys','Drums'];
+function instSelect(val){ var s='<select class="other-inst">'; INSTR.forEach(function(o){ s+='<option value="'+o+'"'+(o===val?' selected':'')+'>'+o+'</option>'; }); return s+'</select>'; }
+function buildOthers(){
+  var n=parseInt(document.getElementById('members').value||'1',10); if(isNaN(n)||n<1)n=1; if(n>10)n=10;
+  var oldNames=[], oldInsts=[];
+  document.querySelectorAll('.other-name').forEach(function(el){ oldNames.push(el.value); });
+  document.querySelectorAll('.other-inst').forEach(function(el){ oldInsts.push(el.value); });
+  var box=document.getElementById('others'); box.innerHTML='';
+  if(n<=1) return;
+  var sugg=['Guitar','Voice','Drums','Keys','Bass','Guitar','Voice','Drums','Keys'];
+  for(var i=2;i<=n;i++){
+    var def = oldInsts[i-2] || sugg[i-2] || 'Bass';
+    var nm = oldNames[i-2] || '';
+    var d=document.createElement('div'); d.className='row';
+    d.innerHTML='<p class="lbl" style="margin:14px auto 6px">Member '+i+'</p><input class="other-name" placeholder="Member '+i+' name" value="'+nm.replace(/"/g,'&quot;')+'" autocomplete="off">'+instSelect(def);
+    box.appendChild(d);
+  }
+}
+document.getElementById('members').addEventListener('input', buildOthers);
+document.getElementById('members').addEventListener('change', buildOthers);
+buildOthers();
+document.getElementById('go').onclick=async function(){
+  /* REGISTRO EN SUPABASE DESDE LA PAGINA DE INICIO: antes la app era la que debia registrar, pero si la app estaba en cache no pasaba nada.
+     Ahora la PG misma sube sethit_band_registered y sethit_members y luego abre la app. */
+  try{
+    var _b=(document.getElementById('band').value||'').trim();
+    var _mn=(document.getElementById('myname').value||'').trim();
+    var _mi=document.getElementById('myinstrument').value||'Bass';
+    var _mem=document.getElementById('members').value||'1';
+    var _on=[], _oi=[];
+    document.querySelectorAll('.other-name').forEach(function(el){ _on.push(el.value.trim()); });
+    document.querySelectorAll('.other-inst').forEach(function(el){ _oi.push(el.value); });
+    if(_b){
+      var _url='https://dhykikjgcklbsvagpncg.supabase.co';
+      var _key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+      var _members=[{name:_mn||'Me', instrument:_mi}];
+      for(var _i=0; _i<_on.length; _i++){ if(_on[_i]) _members.push({name:_on[_i], instrument:_oi[_i]||'Guitar'}); }
+      var _reg={band:_b, my_name:_mn, my_instrument:_mi, members:JSON.stringify(_members), created_at:new Date().toISOString()};
+      var _rows=[
+        {band:_b, key:'sethit_band_registered', value:JSON.stringify(_reg), updated_at:new Date().toISOString()},
+        {band:_b, key:'sethit_members', value:JSON.stringify(_members), updated_at:new Date().toISOString()},
+        {band:_b, key:'sethit_band_name', value:_b, updated_at:new Date().toISOString()}
+      ];
+      try{ await Promise.all(_rows.map(function(_row){ return fetch(_url+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST', headers:{apikey:_key, Authorization:'Bearer '+_key, 'Content-Type':'application/json', Prefer:'return=representation,resolution=merge-duplicates'}, body:JSON.stringify(_row), keepalive:true}).then(function(r){ if(!r.ok) throw new Error('supabase '+r.status); }).catch(function(){}); })); }catch(e){}
+    }
+  }catch(e){}
+
+  var b=(document.getElementById('band').value||'').trim();
+  if(!b){ document.getElementById('band').focus(); return; }
+  var mem=document.getElementById('members').value||'1';
+  var mn=(document.getElementById('myname').value||'').trim(); var mi=document.getElementById('myinstrument').value||'Bass';
+  var oNames=[], oInsts=[];
+  document.querySelectorAll('.other-name').forEach(function(el){ oNames.push(el.value.trim()); });
+  document.querySelectorAll('.other-inst').forEach(function(el){ oInsts.push(el.value); });
+  var allInst=[mi].concat(oInsts);
+  var uniq=[]; allInst.forEach(function(x){ if(uniq.indexOf(x)===-1) uniq.push(x); });
+  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?new=1&band='+encodeURIComponent(b)+'&members='+encodeURIComponent(mem)+'&instruments='+encodeURIComponent(uniq.join(','))+'&myname='+encodeURIComponent(mn)+'&myinstrument='+encodeURIComponent(mi)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
+};
+document.getElementById('band').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('go').click(); });
+// --- Prefill si viene de un link compartido ---
+try{
+  var qs=new URLSearchParams(location.search);
+  if(qs.get('band')){
+    document.getElementById('band').value=decodeURIComponent(qs.get('band'));
+    if(qs.get('members')) document.getElementById('members').value=qs.get('members');
+    buildOthers();
+    var on=(qs.get('other_names')||'').split(','); var oi=(qs.get('other_instruments')||'').split(',');
+    document.querySelectorAll('.other-name').forEach(function(el,i){ if(on[i]) el.value=on[i]; });
+    document.querySelectorAll('.other-inst').forEach(function(el,i){ if(oi[i]) el.value=oi[i]; });
+    document.getElementById('myname').value='';
+    document.getElementById('myname').focus();
+  }
+}catch(e){}
+// --- Share band link ---
+document.getElementById('share').onclick=function(){
+  var b=(document.getElementById('band').value||'').trim();
+  if(!b){ document.getElementById('band').focus(); return; }
+  var mem=document.getElementById('members').value||'1';
+  var oNames=[], oInsts=[];
+  document.querySelectorAll('.other-name').forEach(function(el){ oNames.push(el.value.trim()); });
+  document.querySelectorAll('.other-inst').forEach(function(el){ oInsts.push(el.value); });
+  var base=location.origin+location.pathname;
+  var link=base+'?band='+encodeURIComponent(b)+'&members='+encodeURIComponent(mem)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
+  var msg=document.getElementById('share-msg');
+  function done(){ msg.textContent='Link copied - send it to your band. Each member opens it, writes their own name and instrument, and opens their band.'; }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(done).catch(function(){ prompt('Copy this link and send it to your band:', link); done(); }); }
+  else { prompt('Copy this link and send it to your band:', link); done(); }
+};
+</script></body></html>
