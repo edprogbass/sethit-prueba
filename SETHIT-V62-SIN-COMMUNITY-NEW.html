@@ -1446,14 +1446,18 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     if(document.body.classList.contains('song-open') && typeof window.closeSongPage === 'function') window.closeSongPage();
     if(monPage) monPage.hidden = true;
     if(comPage) comPage.hidden = true;
-    if(which==='reh'){ searchPage.hidden = true; rehPage.hidden = false; if(setPage) setPage.hidden = true; if(window.SETHIT_REH_RENDER) window.SETHIT_REH_RENDER(); }
-    else if(which==='setlist'){ searchPage.hidden = true; rehPage.hidden = true; if(setPage) setPage.hidden = false; if(window.SETHIT_SETLIST_RENDER) window.SETHIT_SETLIST_RENDER(); }
+    if(which==='reh'){ searchPage.hidden = true; rehPage.hidden = false; if(setPage) setPage.hidden = true; }
+    else if(which==='setlist'){ searchPage.hidden = true; rehPage.hidden = true; if(setPage) setPage.hidden = false; }
     else { searchPage.hidden = false; rehPage.hidden = true; if(setPage) setPage.hidden = true; }
+    /* FIX Setlist rojo: el rojo se pone ANTES de renderizar, para que un error en render nunca lo bloquee */
     btns.forEach(function(b){ b.classList.remove('active'); });
     var _map={reh:'reh',search:'search',setlist:'setlist'};
     var _b=document.querySelector('nav button[data-page="'+(_map[which]||which)+'"]');
     if(_b) _b.classList.add('active');
     window.scrollTo(0,0);
+    /* Render despues, protegido: si render falla, la pagina y el rojo ya quedaron */
+    try{ if(which==='reh' && window.SETHIT_REH_RENDER) window.SETHIT_REH_RENDER(); }catch(e){}
+    try{ if(which==='setlist' && window.SETHIT_SETLIST_RENDER) window.SETHIT_SETLIST_RENDER(); }catch(e){}
   }
   var _byPage=function(pg){ return document.querySelector('nav button[data-page="'+pg+'"]'); };
   if(_byPage('search')) _byPage('search').onclick = function(){ show('search'); };
@@ -1586,6 +1590,11 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   }
   function render(){     refreshMaster();     try{ var _bnR=''; try{ _bnR=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase(); }catch(e){} var _isEchoesR=_bnR==='' || _bnR==='echoes of prog'; if(!_isEchoesR){ var _vis=0; Object.keys(state.sets||{}).forEach(function(k){ (state.sets[k]||[]).forEach(function(id){ if(byId[String(id)]) _vis++; }); }); if(_vis===0) state.cur=1; } }catch(e){}     list.innerHTML='';
     var ids=state.sets[state.cur]||[];
+    /* FIX corrimiento de una cancion: si un id del Set ya no esta en tus grabadas, se quita del Set.
+       Antes ese id se saltaba en la pantalla pero seguia contando en la lista, y al tocar una cancion
+       abria la de arriba. La primera no abria nada porque ese id faltante era el primero. */
+    var _validIds=ids.filter(function(id){ return !!byId[String(id)]; });
+    if(_validIds.length!==ids.length){ state.sets[state.cur]=_validIds; ids=_validIds; }
     if(!ids.length){list.appendChild(emptyEl);}
     ids.forEach(function(id,i){var s=byId[String(id)]; if(!s)return; list.appendChild(buildRow(s,i));});
     renderTabs();
@@ -1594,7 +1603,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
     var tot=0; ids.forEach(function(id){var s=byId[id]; if(s) tot+=s.dur;});
     var gigDurEl=document.getElementById('gigDur'); if(gigDurEl) gigDurEl.textContent=fmtTotal(tot);
     if(posPill) posPill.textContent=ids.length?('Position 1 – '+ids.length):'Position —';
-    if(ids.length){ if(pills[0]) pills[0].innerHTML='<b>Opener:</b> '+byId[ids[0]].title+' · '+byId[ids[0]].band; if(pills[2]) pills[2].innerHTML='<b>Closer:</b> '+byId[ids[ids.length-1]].title; } else { if(pills[0]) pills[0].innerHTML='<b>Opener:</b> —'; if(pills[1]) pills[1].innerHTML='<b>Peak:</b> —'; if(pills[2]) pills[2].innerHTML='<b>Closer:</b> —'; }
+    if(ids.length && byId[ids[0]] && byId[ids[ids.length-1]]){ if(pills[0]) pills[0].innerHTML='<b>Opener:</b> '+byId[ids[0]].title+' · '+byId[ids[0]].band; if(pills[2]) pills[2].innerHTML='<b>Closer:</b> '+byId[ids[ids.length-1]].title; } else { if(pills[0]) pills[0].innerHTML='<b>Opener:</b> —'; if(pills[1]) pills[1].innerHTML='<b>Peak:</b> —'; if(pills[2]) pills[2].innerHTML='<b>Closer:</b> —'; }
     renderPop();
     save();
   }
@@ -1634,7 +1643,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   }
   function selectRow(r){list.querySelectorAll('.setlist-row').forEach(function(x){x.classList.remove('sel');}); if(r) r.classList.add('sel');}
   var lastTapRow=null, lastTapTime=0;
-  function openSongFromRow(r){var idx=[].slice.call(list.querySelectorAll('.setlist-row')).indexOf(r); var ids=state.sets[state.cur]||[]; var id=ids[idx]; var s2=byId[id]; if(!s2||!window.openSongPage)return; var mp=(s2.meter||'4/4').split('/'); window.openSongPage(id,{title:s2.title,band:s2.band,pos:idx+1,total:ids.length,bpm:s2.bpm,meterNum:parseInt(mp[0],10)||4,meterDen:parseInt(mp[1],10)||4,album:s2.album||'',year:s2.year||''});}
+  function openSongFromRow(r){var ids=state.sets[state.cur]||[]; var id=r.dataset.id; var s2=byId[id]; if(!s2||!window.openSongPage)return; var idx=ids.indexOf(id); if(idx<0) idx=[].slice.call(list.querySelectorAll('.setlist-row')).indexOf(r); var mp=(s2.meter||'4/4').split('/'); window.openSongPage(id,{title:s2.title,band:s2.band,pos:idx+1,total:ids.length,bpm:s2.bpm,meterNum:parseInt(mp[0],10)||4,meterDen:parseInt(mp[1],10)||4,album:s2.album||'',year:s2.year||''});}
   list.addEventListener('click',function(e){var r=e.target.closest('.setlist-row'); if(!r||e.target.closest('.setlist-handle'))return; var now=Date.now(); if(r===lastTapRow&&now-lastTapTime<400){lastTapRow=null; lastTapTime=0; openSongFromRow(r); return;} lastTapRow=r; lastTapTime=now; selectRow(r);});
 
   // + crea un set nuevo (Set 3, Set 4, ...), igual que Set 2: empieza vacio
@@ -1707,8 +1716,8 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
     var sel=list.querySelector('.setlist-row.sel');
     if(sel){
       delMode='song';
-      delIdx=[].slice.call(list.querySelectorAll('.setlist-row')).indexOf(sel);
-      var t=byId[state.sets[state.cur][delIdx]];
+      delIdx=(state.sets[state.cur]||[]).indexOf(sel.dataset.id);
+      var t=byId[sel.dataset.id];
       delMsg.textContent='Delete "'+(t?t.title:'this song')+'" from Set '+state.cur+'? It stays in your saved songs.';
       document.getElementById('delConfirm').style.display='';
     } else {
