@@ -1387,7 +1387,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     try{ localStorage.setItem('sethit_notif_read', String(getNotifList().length)); }catch(e){}
     var badge = document.getElementById('notifBadge'); if(badge) badge.style.display = 'none';
   }
-  document.getElementById('rehWaBtn').onclick = function(){
+  document.getElementById('rehWaBtn').onclick = function(e){ if(e) e.stopPropagation();
     var lines = reh.map(function(s){ return '• ' + s.title + ' — ' + s.status; }).join('\n');
     var text = 'SetHit — Rehearsal ' + fmtDate(meta.date) + ' ' + fmtTime(meta.time) + ' at ' + meta.venue + (meta.cancelled ? ' — Can\'t make it' : '') + '. Songs to practice (' + reh.length + '):\n' + lines;
     try{ var ns = JSON.parse(localStorage.getItem('sethit_notifications') || '[]'); ns.push({at: new Date().toISOString(), text: text}); localStorage.setItem('sethit_notifications', JSON.stringify(ns)); }catch(e){}
@@ -1687,7 +1687,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
     sumSheet.classList.add('open'); sumBack.classList.add('open');
   }
   function closeSummary(){sumSheet.classList.remove('open'); sumBack.classList.remove('open');}
-  var sumBtn=document.querySelector('.summary'); if(sumBtn) sumBtn.addEventListener('click',openSummary);
+  var sumBtn=document.querySelector('#page-setlist .summary'); if(sumBtn) sumBtn.addEventListener('click',openSummary);
   document.getElementById('sumClose').addEventListener('click',closeSummary);
   sumBack.addEventListener('click',closeSummary);
   // Delete: con pregunta de seguridad. Cancion seleccionada -> borra la cancion.
@@ -1785,7 +1785,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   function closeGig(){sheet.classList.remove('open'); back.classList.remove('open');}
 
   document.getElementById('gigVenueRow').addEventListener('click',openGig);
-  document.getElementById('gigDateRow').addEventListener('click',openGig);
+  document.getElementById('gigDateRow').addEventListener('click',function(){ openGig(); setTimeout(function(){ try{ if(dInput.showPicker) dInput.showPicker(); else dInput.focus(); }catch(e){} },150); });
   document.getElementById('gigCancel').addEventListener('click',closeGig);
   back.addEventListener('click',closeGig);
   document.getElementById('gigSave').addEventListener('click',function(){
@@ -2304,13 +2304,14 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     var myInst = (qs.get('myinstrument')||'').trim();
     var otherNames = (qs.get('other_names')||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
     var otherInsts = (qs.get('other_instruments')||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+    var _rawNames = (qs.get('other_names')||'').split(',').map(function(s){return s.trim();});     var _rawVoc = (qs.get('other_vocals')||'').split(',');     var _vocByName = {};     _rawNames.forEach(function(n,i){ if(n) _vocByName[n] = _rawVoc[i]==='1'; });     var _myVoc = qs.get('my_vocals')==='1';
     if(band) localStorage.setItem('sethit_band_name', band);
     if(myName) localStorage.setItem('sethit_my_name', myName);
     try{ if(myName){ var _va2=document.getElementById('rehViewingAs'); if(_va2) _va2.textContent='Your progress · Viewing as '+myName; } }catch(e){}
     if(myInst) localStorage.setItem('sethit_my_instrument', myInst);
     var members = [];
-    if(myName || myInst) members.push({name: myName || 'Me', instrument: myInst || 'Bass'});
-    for(var i=0;i<otherNames.length;i++){ members.push({name: otherNames[i], instrument: otherInsts[i] || 'Guitar'}); }
+    if(myName || myInst){ var _me={name: myName || 'Me', instrument: myInst || 'Bass'}; if(_myVoc && myInst!=='Voice' && myInst!=='Vocals') _me.vocals=true; members.push(_me); }
+    for(var i=0;i<otherNames.length;i++){ var _om={name: otherNames[i], instrument: otherInsts[i] || 'Guitar'}; if(_vocByName[otherNames[i]] && otherInsts[i]!=='Voice' && otherInsts[i]!=='Vocals') _om.vocals=true; members.push(_om); }
     // Si PG mando solo cantidad sin nombres, completar con instrumentos sugeridos para que Monitor tenga la cantidad correcta
     var want = parseInt(qs.get('members')||'0',10)||0;
     var sugg = ['Guitar','Voice','Drums','Keys','Bass'];
