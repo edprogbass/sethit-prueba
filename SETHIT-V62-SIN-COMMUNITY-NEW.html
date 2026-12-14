@@ -965,9 +965,10 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
         if(rows.length){ rows.forEach(function(row){ if(row&&row.key) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
-        var pulled=false;
-        rows.forEach(function(r){ if(!r||!r.key) return; var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && (String(lv).indexOf('seed-blackest')>=0);
+        var pulled=false; var _freshMembers=0;
+        rows.forEach(function(r){ if(!r||!r.key) return; if(r.key==='sethit_members'){ try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
           if(lv===null||lv===''||_isSeed||String(r.value||'').length > String(lv||'').length + 50){ _set(r.key,r.value); pulled=true; } });
+        if(_freshMembers){ upsertKey('sethit_members', function(ok){ try{ if(ok) sessionStorage.removeItem('sethit_members_fresh'); }catch(e){} }); }
         if(pulled){ restorePending=false; hideVeil(); /* v58 silent */ location.reload(); return; }
         var cloudSet={};
         rows.forEach(function(r){ if(r&&r.key) cloudSet[r.key]=1; });
@@ -2315,6 +2316,7 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     var sugg = ['Guitar','Voice','Drums','Keys','Bass'];
     while(members.length < want && members.length < 10){ members.push({name: 'Member ' + (members.length+1), instrument: sugg[(members.length-1)%sugg.length] || 'Guitar'}); }
     if(members.length){ localStorage.setItem('sethit_members', JSON.stringify(members)); }
+    try{ if(myName || otherNames.length) sessionStorage.setItem('sethit_members_fresh','1'); }catch(e){}
     var insts = []; members.forEach(function(m){ if(insts.indexOf(m.instrument)===-1) insts.push(m.instrument); });
     if(insts.length) localStorage.setItem('sethit_band_instruments', JSON.stringify(insts));
     try{ history.replaceState(null,'',location.pathname); }catch(e){}
@@ -2690,6 +2692,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
     syncMonitorSetlist();
   }
   if(navBtns[3]) navBtns[3].onclick = showMon;
+  window.SETHIT_SHOW_MON = showMon;
   if(typeof window.SETHIT_SHOW === 'function'){
     var _sh = window.SETHIT_SHOW;
     window.SETHIT_SHOW = function(w){ if(monPage) monPage.hidden = true; _sh(w); };
@@ -3514,7 +3517,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     localStorage.setItem('sethit_members',JSON.stringify(out));
     localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument);
     var msg=document.getElementById('setSavedMsg'); if(msg) msg.style.display='block';
-    setTimeout(function(){ location.reload(); },600);
+    setTimeout(function(){ try{ if(typeof window.SETHIT_SHOW_MON==='function'){ window.SETHIT_SHOW_MON(); return; } }catch(e){} location.reload(); },600);
   };
   window.SETHIT_SHOW_SETTINGS=showSettings;
 })();
