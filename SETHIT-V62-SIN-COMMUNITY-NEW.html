@@ -3352,7 +3352,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(location.search.indexOf('new=1')>=0){
       setTimeout(function(){
         try{
-          var reg={band:BAND, my_name:localStorage.getItem('sethit_my_name')||'', my_instrument:localStorage.getItem('sethit_my_instrument')||'', members:localStorage.getItem('sethit_members')||'[]', created_at:new Date().toISOString()};
+          var reg={band:(function(){ try{ return localStorage.getItem('sethit_band_name')||BAND; }catch(e){ return BAND; } })(), my_name:localStorage.getItem('sethit_my_name')||'', my_instrument:localStorage.getItem('sethit_my_instrument')||'', members:localStorage.getItem('sethit_members')||'[]', created_at:new Date().toISOString()};
           upOne('sethit_band_registered', JSON.stringify(reg));
           upOne('sethit_band_name', BAND);
           var mem=localStorage.getItem('sethit_members'); if(mem) upOne('sethit_members', mem);
@@ -3371,7 +3371,8 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   function renderPill(){ pill.innerHTML='Auto-sync<br>'+upLog.slice(-3).join('<br>')+'<br><span style="color:#fff">Jambi local: '+songDiag()+'</span>'; }
   function upOne(k,v){
     pill.textContent='Auto-sync: subiendo '+k+'...';
-    var body=JSON.stringify({band:BAND,key:k,value:String(v),updated_at:new Date().toISOString()});
+    var _bNow=(function(){ try{ return localStorage.getItem('sethit_band_name')||BAND; }catch(e){ return BAND; } })();
+    var body=JSON.stringify({band:_bNow,key:k,value:String(v),updated_at:new Date().toISOString()});
     fetch(URL+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:Object.assign({},H,{'Prefer':'return=representation,resolution=merge-duplicates'}),body:body,keepalive:true}).then(function(r){ return r.text().then(function(txt){ upLog.push(k+' -> '+r.status+' '+new Date().toLocaleTimeString()); renderPill(); }); }).catch(function(e){ upLog.push(k+' -> FALLO red '+new Date().toLocaleTimeString()); renderPill(); });
   }
   setInterval(renderPill, 5000);
@@ -3386,7 +3387,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   window.addEventListener('pagehide',function(){ var cur=snap(); Object.keys(cur).forEach(function(k){ if(prev[k]!==cur[k]) upOne(k,cur[k]); }); });
   // Auto-bajar al abrir: solo llaves que falten
   try{
-    fetch(URL+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(BAND)+'&select=key,value&limit=500',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}).then(function(r){return r.json();}).then(function(rows){ (rows||[]).forEach(function(row){ try{ if(row && row.key && localStorage.getItem(row.key)===null && row.value!==null){ localStorage.setItem(row.key,String(row.value)); } }catch(e){} }); prev=snap(); }).catch(function(){});
+    fetch(URL+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent((function(){ try{ return localStorage.getItem('sethit_band_name')||BAND; }catch(e){ return BAND; } })())+'&select=key,value&limit=500',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}).then(function(r){return r.json();}).then(function(rows){ (rows||[]).forEach(function(row){ try{ if(row && row.key && localStorage.getItem(row.key)===null && row.value!==null){ localStorage.setItem(row.key,String(row.value)); } }catch(e){} }); prev=snap(); }).catch(function(){});
   }catch(e){}
   window.SETHIT_AUTO_SYNC_ON=true;
 })();
