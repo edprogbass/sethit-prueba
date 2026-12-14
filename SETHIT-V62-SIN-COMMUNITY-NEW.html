@@ -566,10 +566,10 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 </main>
 
 <main id="page-reh" hidden><section class="rehearsal-page" style="padding:20px 4px 8px">
-<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;width:100%;height:100%;cursor:pointer"></span><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;width:100%;height:100%;cursor:pointer"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="Studio Fede" placeholder="Studio Fede"><p class="summary" id="rehSummary">Thu, Dec 3 · Studio Fede</p></div></div>
+<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%;pointer-events:none">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%;pointer-events:none">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Venue"><p class="summary" id="rehSummary"></p></div></div>
 <div style="min-width:0;width:100%">
 <label style="display:flex;align-items:center;gap:8px;background:#0a0a0f;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 14px;margin-bottom:10px"><span style="color:#a9a7b8">🔍</span><input id="rehSearch" placeholder="Search rehearsal songs..." style="background:transparent;outline:none;width:100%;min-height:36px;font-size:15px;font-weight:600;color:#fff;border:none"></label>
-<div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as Eddy</p></div>
+<div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p id="rehViewingAs" style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as Eddy</p></div>
 <h2 style="font-size:20px;font-weight:900;line-height:1.2;margin:16px 0 10px;color:#fff">Songs for this rehearsal (<span id="rehCount">3</span>)</h2>
 <div id="rehSongs" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
 <article class="reh-song"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span style="flex:none;width:28px;height:28px;border-radius:12px;background:#8B5CF6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900">♪</span><div style="flex:1;min-width:0;text-align:left"><p style="font-size:18px;font-weight:800;color:#fff;line-height:1.2;margin:0;white-space:normal">Blackest Eyes</p><p style="font-size:14px;color:#a9a7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 0">Porcupine Tree</p></div><button type="button" style="flex:none;width:36px;height:36px;border-radius:999px;background:#262638;display:flex;align-items:center;justify-content:center;color:#a9a7b8;border:none;font-size:16px">✕</button></div><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="reh-status" style=""><span class="reh-dot" style="background:#EF4444;opacity:0.35;"></span><span style="font-size:13px;line-height:1;">Not Started</span></button><button type="button" class="reh-status" style=""><span class="reh-dot" style="background:#FACC15;opacity:0.35;"></span><span style="font-size:13px;line-height:1;">Learning</span></button><button type="button" class="reh-status on" style="border-color:#22C55E;border-width:2px;"><span class="reh-dot" style="background:#22C55E;opacity:1;box-shadow:0 0 12px #22C55E;"></span><span style="font-size:13px;line-height:1;font-weight:800;color:#fff">Ready</span></button></div><div style="display:flex;align-items:center;gap:8px;margin-top:12px;width:100%;min-width:0"><a href="#" style="flex:1 1 0;min-width:0;height:40px;border-radius:999px;background:#1E2B1E;border:1px solid #22C55E;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:13px;font-weight:700;color:#BEF264;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Watch version · Porcupine Tree - Blackest Eyes</span></a><button type="button" style="flex:none;font-size:13px;color:#A9A7B8;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;background:none;border:none;cursor:pointer">Edit link</button></div></article>
@@ -794,7 +794,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
   <button id="setSaveMembers" type="button" style="margin-top:10px;width:100%;height:52px;border-radius:999px;background:#ff3b30;color:#fff;border:none;font-size:15px;font-weight:800">Save members</button>
   <p id="setSavedMsg" style="color:#4ade80;font-size:13px;text-align:center;margin-top:10px;display:none">Saved — Monitor updated.</p>
 </div>
-<nav><div class="nav-inner"><button class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8 21 21"/></svg><span>Search</span></button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/></svg><span>Rehearsal</span></button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l8-2v13"/><circle cx="6.5" cy="18" r="2.5"/><path d="M19 7h-2M19 11h-2M19 15h-2"/></svg><span>Setlist</span></button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v9M6 18v3M12 3v1M12 10v11M18 3v5M18 14v7"/><rect x="3.5" y="12" width="5" height="6" rx="3"/><rect x="9.5" y="4" width="5" height="6" rx="3"/><rect x="15.5" y="8" width="5" height="6" rx="3"/></svg><span>Monitor</span></button><button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button></div></nav>
+<nav><div class="nav-inner"><button class="active"><svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><circle cx="27" cy="27" r="21"/><path d="M42 42 L56 56"/></svg><span>Search</span></button><button><svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M40 14 V46"/><ellipse cx="28" cy="48" rx="10" ry="7" transform="rotate(-18 28 48)"/><path d="M40 14 C50 15 56 21 53 31"/></svg><span>Rehearsal</span></button><button><svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M22 14 V46"/><ellipse cx="14" cy="48" rx="8" ry="6" transform="rotate(-18 14 48)"/><path d="M22 14 C30 15 35 20 33 29"/><path d="M36 24 H58"/><path d="M36 35 H58"/><path d="M36 46 H58"/></svg><span>Setlist</span></button><button><svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M14 10 V54"/><path d="M32 10 V54"/><path d="M50 10 V54"/><ellipse cx="14" cy="40" rx="6.5" ry="4.5" fill="#0f0f17"/><ellipse cx="32" cy="22" rx="6.5" ry="4.5" fill="#0f0f17"/><ellipse cx="50" cy="32" rx="6.5" ry="4.5" fill="#0f0f17"/></svg><span>Monitor</span></button><button><svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M51.8 26.7 L58.7 28.2 L58.7 35.8 L51.8 37.3 L49.8 42.2 L53.6 48.2 L48.2 53.6 L42.2 49.8 L37.3 51.8 L35.8 58.7 L28.2 58.7 L26.7 51.8 L21.8 49.8 L15.8 53.6 L10.4 48.2 L14.2 42.2 L12.2 37.3 L5.3 35.8 L5.3 28.2 L12.2 26.7 L14.2 21.8 L10.4 15.8 L15.8 10.4 L21.7 14.2 L26.7 12.2 L28.2 5.3 L35.8 5.3 L37.3 12.2 L42.2 14.2 L48.2 10.4 L53.6 15.8 L49.8 21.7 Z"/><circle cx="32" cy="32" r="9.5"/></svg><span>Settings</span></button></div></nav>
 
 
 <div class="orig-overlay" id="origModal" style="display:none">
@@ -1171,23 +1171,27 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function setMeta(m){ try{ localStorage.setItem('sethit_rehearsal_meta', JSON.stringify(m)); }catch(e){} }
   var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var reh = getReh();
+  try{ var _va=document.getElementById('rehViewingAs'); if(_va){ var _nm=''; try{ _nm=localStorage.getItem('sethit_my_name')||''; }catch(e){} _va.textContent='Your progress · Viewing as '+(_nm||'Eddy'); } }catch(e){}
   var selectedLibId = null;
   function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){} }
   if(!reh){
-    reh = [
-      {id:'seed-blackest', title:'Blackest Eyes', artist:'Porcupine Tree', status:'Ready', version:'Porcupine Tree - Blackest Eyes', versionLink:'https://www.youtube.com/results?search_query=Porcupine+Tree+Blackest+Eyes'},
-      {id:'seed-heart', title:'Heart Of The Sunrise', artist:'Yes', status:'Learning', version:'', versionLink:''},
-      {id:'seed-memoriam', title:'In Memoriam', artist:'Haken', status:'Not Started', version:'', versionLink:''}
-    ];
+    reh = [];
     setReh(reh);
   }
+  // Si el rehearsal guardado son SOLO las 3 semillas sin letra real, borrarlas (eran ejemplo de Echoes, no de la banda actual)
+  try{
+    var _seedIds = ['seed-blackest','seed-heart','seed-memoriam'];
+    if(reh && reh.length && reh.every(function(s){ return _seedIds.indexOf(String(s && s.id))>=0; }) && reh.every(function(s){ return !(s && s.lyrics && String(s.lyrics).length>20); })){
+      reh = []; setReh(reh);
+    }
+  }catch(e){}
   reh.forEach(function(s){ addToLib(s); });
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
   var meta = getMeta();
-  if(!meta.date) meta.date = '2026-12-03';
+  if(!meta.date){ try{ var _t=new Date(); meta.date = _t.getFullYear()+'-'+('0'+(_t.getMonth()+1)).slice(-2)+'-'+('0'+_t.getDate()).slice(-2); }catch(e){ meta.date = '2026-12-03'; } }
   if(!meta.time) meta.time = '19:00';
-  if(!meta.venue) meta.venue = 'Studio Fede';
+  if(!meta.venue) meta.venue = '';
   var datePill = document.getElementById('rehDatePill');
   var timePill = document.getElementById('rehTimePill');
   var dateInput = document.getElementById('rehDateInput');
@@ -1201,7 +1205,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     datePill.textContent = fmtDate(meta.date);
     timePill.textContent = fmtTime(meta.time);
     venueInput.value = meta.venue;
-    summary.textContent = fmtDate(meta.date) + ' · ' + (meta.venue || 'Studio Fede') + (meta.cancelled ? ' · Can\'t make it' : '');
+    summary.textContent = fmtDate(meta.date) + (meta.venue ? ' · ' + meta.venue : '') + (meta.cancelled ? ' · Can\'t make it' : '');
     summary.style.color = meta.cancelled ? '#ff3b30' : '';
     dateInput.value = meta.date; timeInput.value = meta.time;
   }
@@ -1209,7 +1213,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   timePill.onclick = function(){ timeInput.showPicker ? timeInput.showPicker() : timeInput.click(); };
   dateInput.onchange = function(){ if(dateInput.value){ meta.date = dateInput.value; setMeta(meta); renderMeta(); } };
   timeInput.onchange = function(){ if(timeInput.value){ meta.time = timeInput.value; setMeta(meta); renderMeta(); } };
-  venueInput.onchange = function(){ meta.venue = venueInput.value.trim() || 'Studio Fede'; setMeta(meta); renderMeta(); };
+  venueInput.onchange = function(){ meta.venue = venueInput.value.trim(); setMeta(meta); renderMeta(); };
   venueInput.onblur = venueInput.onchange;
   function statusBtn(song, label, color, active){
     var op = active ? 1 : 0.35, glow = active ? 'box-shadow:0 0 12px '+color+';' : '';
@@ -1253,11 +1257,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var merged = {}; getSaved().concat(getLib()).forEach(function(s){ if(s && s.id!==undefined && s.id!==null) merged[String(s.id)] = {id:s.id, trackName:s.trackName, artistName:s.artistName}; });
     var avail = Object.keys(merged).map(function(k){ return merged[k]; }).filter(function(s){ return !inReh[String(s.id)] && (!q || (s.trackName+' '+s.artistName).toLowerCase().indexOf(q)>-1); });
     if(!avail.length && Object.keys(merged).length===0){
-      avail = [
-        {id:'seed-blackest', trackName:'Blackest Eyes', artistName:'Porcupine Tree'},
-        {id:'seed-heart', trackName:'Heart Of The Sunrise', artistName:'Yes'},
-        {id:'seed-memoriam', trackName:'In Memoriam', artistName:'Haken'}
-      ];
+      avail = [];
     }
     if(selectedLibId && !avail.some(function(x){ return String(x.id)===String(selectedLibId); })) selectedLibId = null;
     var delBtn0 = document.getElementById('rehDelBtn'); if(delBtn0) delBtn0.disabled = !selectedLibId;
@@ -1350,7 +1350,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   }
   searchInput.oninput = render;
   document.getElementById('rehSaveBtn').onclick = function(){
-    meta.venue = venueInput.value.trim() || 'Studio Fede'; setMeta(meta); setReh(reh); renderMeta();
+    meta.venue = venueInput.value.trim(); setMeta(meta); setReh(reh); renderMeta();
     var btn = document.getElementById('rehSaveBtn'); var old = btn.textContent; btn.textContent = 'Saved';
     setTimeout(function(){ btn.textContent = old; }, 1500);
     var menu = document.getElementById('rehSaveMenu');
@@ -1384,7 +1384,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var d = (meta.date || '2026-12-03').replace(/-/g, ''); var tm = (meta.time || '19:00').replace(':', '') + '00';
     var endH = (parseInt((meta.time || '19:00').split(':')[0], 10) + 2) % 24; var end = ('0' + endH).slice(-2) + (meta.time || '19:00').split(':')[1] + '00';
     var desc = reh.map(function(s){ return s.title + ' - ' + s.status; }).join('\n');
-    var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:' + d + 'T' + tm + '\r\nDTEND:' + d + 'T' + end + '\r\nSUMMARY:Rehearsal at ' + (meta.venue || 'Studio Fede') + '\r\nDESCRIPTION:' + desc.replace(/\n/g, '\\n') + '\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+    var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:' + d + 'T' + tm + '\r\nDTEND:' + d + 'T' + end + '\r\nSUMMARY:Rehearsal at ' + (meta.venue || 'Rehearsal') + '\r\nDESCRIPTION:' + desc.replace(/\n/g, '\\n') + '\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'sethit-rehearsal.ics'; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   };
   document.getElementById('rehCancelBtn').onclick = function(){
@@ -2284,6 +2284,7 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     var otherInsts = (qs.get('other_instruments')||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
     if(band) localStorage.setItem('sethit_band_name', band);
     if(myName) localStorage.setItem('sethit_my_name', myName);
+    try{ if(myName){ var _va2=document.getElementById('rehViewingAs'); if(_va2) _va2.textContent='Your progress · Viewing as '+myName; } }catch(e){}
     if(myInst) localStorage.setItem('sethit_my_instrument', myInst);
     var members = [];
     if(myName || myInst) members.push({name: myName || 'Me', instrument: myInst || 'Bass'});
