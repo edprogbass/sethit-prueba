@@ -566,7 +566,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 </main>
 
 <main id="page-reh" hidden><section class="rehearsal-page" style="padding:20px 4px 8px">
-<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%;pointer-events:none">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span><span style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%;pointer-events:none">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Venue"><p class="summary" id="rehSummary"></p></div></div>
+<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span onclick="try{document.getElementById('rehDateInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%;pointer-events:none">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span><span onclick="try{document.getElementById('rehTimeInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%;pointer-events:none">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Venue"><p class="summary" id="rehSummary"></p></div></div>
 <div style="min-width:0;width:100%">
 <label style="display:flex;align-items:center;gap:8px;background:#0a0a0f;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 14px;margin-bottom:10px"><span style="color:#a9a7b8">🔍</span><input id="rehSearch" placeholder="Search rehearsal songs..." style="background:transparent;outline:none;width:100%;min-height:36px;font-size:15px;font-weight:600;color:#fff;border:none"></label>
 <div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p id="rehViewingAs" style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as Eddy</p></div>
@@ -795,7 +795,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
   <p id="setNotifLabel" style="font-size:12px;color:#a9a7b8;margin:0">Notifications</p>
   <label style="display:flex;align-items:center;gap:10px;background:#14141d;border:1px solid #2a2a3d;border-radius:16px;padding:14px 12px;margin:6px 0 20px;font-size:14px;cursor:pointer"><input type="checkbox" id="setNotifToggle" checked style="width:18px;height:18px"><span id="setNotifText">Band change notifications (bell)</span></label>
   <p id="setBandLabel" style="font-size:12px;color:#a9a7b8;margin:0">Band</p>
-  <p id="setBandName" style="font-size:18px;font-weight:800;margin:4px 0 16px">—</p>
+  <p id="setBandName" style="font-size:18px;font-weight:800;margin:4px 0 2px">—</p>
+  <p id="setMonitorSub" style="font-size:12px;color:#a9a7b8;margin:0 0 16px">Monitor Settings</p>
   <div id="setMembers" style="display:flex;flex-direction:column;gap:10px"></div>
   <button id="setAddMember" type="button" style="margin-top:12px;width:100%;height:48px;border-radius:999px;background:#262638;color:#fff;border:1px solid #2a2a3d;font-size:14px;font-weight:800">+ Add member</button>
   <button id="setSaveMembers" type="button" style="margin-top:10px;width:100%;height:52px;border-radius:999px;background:#ff3b30;color:#fff;border:none;font-size:15px;font-weight:800">Save members</button>
@@ -1121,8 +1122,8 @@ function searchSupabase(term, mode){
 }
 function doSearch(){
   var q=input.value.trim(); var mode=q?'text':'genre';
-  if(mode==='text' && q===lastQuery){ lastOffset=lastOffset===0?40:0; }
-  else if(mode==='genre' && selectedGenre===lastQuery){ lastOffset=lastOffset===0?40:0; }
+  if(mode==='text' && q===lastQuery){ lastOffset=lastOffset+10; }
+  else if(mode==='genre' && selectedGenre===lastQuery){ lastOffset=lastOffset+10; }
   else { lastOffset=0; }
   lastQuery=mode==='text'?q:selectedGenre;
   resultsEl.innerHTML='<p class="res-head">Searching…</p>';
@@ -1140,15 +1141,16 @@ function doSearch(){
     if(d===null){ resultsEl.innerHTML='<p class="res-head">Couldn\'t connect to iTunes from this browser. Open this page in Safari, not inside another app.</p>'; return; }
     var items=(d && d.results)||[];
     if(mode==='genre' && selectedGenre!=='All'){ var exact=items.filter(function(r){ return (r.primaryGenreName||'')===selectedGenre; }); if(exact.length>=5){ items=exact; } else if(exact.length>0){ items=exact.concat(items.filter(function(r){ return (r.primaryGenreName||'')!==selectedGenre; })); } }
-    if(lastOffset>=items.length) lastOffset=0;
+    var rot = items.length ? (lastOffset % items.length) : 0;
+    if(rot) items = items.slice(rot).concat(items.slice(0, rot));
     if(!items.length){ if(attempt < terms.length-1){ attempt++; fetchOne(); return; } resultsEl.innerHTML='<p class="res-head">No results. Try another song, artist or genre.</p>'; return; }
-    var slice=items.slice(lastOffset, lastOffset+40);
+    var slice=items.slice(0, 40);
     var _showRank = !window._sethitSearchCount; // primer search con Deezer rank, los siguientes sin rank
     var promises=slice.map(function(r){ if(!_showRank) return Promise.resolve(r); return (r._rank)?Promise.resolve(r):deezerRank(r.trackName, r.artistName).then(function(rank){ r._rank=rank; return r; }); });
     Promise.all(promises).then(function(ranked){
       window._sethitSearchCount = (window._sethitSearchCount||0)+1;
       if(mode==='genre' && _showRank){ ranked.sort(function(a,b){ return (b._rank||0)-(a._rank||0); }); }
-      var head=mode==='text' ? 'Results for "'+q+'" — showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different' : 'Genre: '+selectedGenre+' — '+(_showRank?'by Deezer rank · ':'')+'showing '+(lastOffset+1)+'–'+Math.min(lastOffset+40, items.length)+' of '+items.length+' · click Search again for 40 different'+(d._supabase?' \u00b7 Supabase':'');
+      var head=mode==='text' ? 'Results for "'+q+'" — showing '+slice.length+' of '+items.length+' · click Search again to rotate' : 'Genre: '+selectedGenre+' — '+(_showRank?'by Deezer rank · ':'')+'showing '+slice.length+' of '+items.length+' · click Search again to rotate'+(d._supabase?' \u00b7 Supabase':'');
       var html='<p class="res-head">'+head+'</p>';
       window._lastResults=ranked;
       ranked.forEach(function(r, idx){ var img=(r.artworkUrl100||'').replace('100x100bb','120x120bb'); html+='<article class="res-card"><img class="res-cover" src="'+img+'"><div style="flex:1;min-width:0"><p class="res-title">'+escapeHtml(r.trackName)+'</p><p class="res-meta">'+escapeHtml(r.artistName)+' · '+escapeHtml(r.primaryGenreName||'')+'</p>'+(_showRank?'<p class="res-rank">Deezer rank '+(r._rank||0)+'</p>':'')+'</div><div class="res-actions"><button class="res-play" data-preview="'+escapeHtml(r.previewUrl||'')+'">Sample</button><button class="res-add" data-save="'+idx+'">Save</button></div></article>'; });
@@ -1365,6 +1367,8 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     var menu = document.getElementById('rehSaveMenu');
     var open = menu.hidden; menu.hidden = !open; menu.style.display = open ? 'flex' : 'none';
     var cb = document.getElementById('rehCancelBtn'); if(cb) cb.textContent = meta.cancelled ? "Can't make it - cancelled, tap to undo" : "Can't make it";
+    try{ var _lines = reh.map(function(s){ return '• ' + s.title + ' — ' + s.status; }).join('\n'); var _text = 'SetHit — Rehearsal ' + fmtDate(meta.date) + ' ' + fmtTime(meta.time) + ' at ' + meta.venue + (meta.cancelled ? ' — Can\'t make it' : '') + '. Songs to practice (' + reh.length + '):\n' + _lines; var _ns = JSON.parse(localStorage.getItem('sethit_notifications') || '[]'); _ns.push({at: new Date().toISOString(), text: _text}); localStorage.setItem('sethit_notifications', JSON.stringify(_ns)); }catch(e){}
+    try{ renderNotifList(); }catch(e){}
   };
   function getNotifList(){ try{ return JSON.parse(localStorage.getItem('sethit_notifications') || '[]'); }catch(e){ return []; } }
   function renderNotifList(){
@@ -3427,12 +3431,12 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 /* SETTINGS: miembros de la banda para Monitor. Antes page-com no existia y el boton 5 no hacia nada. */
 (function(){
   var INSTR=['Bass','Guitar','Vocals','Keys','Drums'];
-  var LANGS={en:{title:'Settings',sub:'Band members for Monitor. First member is you — your HELP and Sending as.',langLabel:'Language',listsLabel:'My Setlists',openSetlist:'Open Setlist',notifLabel:'Notifications',notifText:'Band change notifications (bell)',bandLabel:'Band',addMember:'+ Add member',saveMembers:'Save members',savedMsg:'Saved — Monitor updated.',you:'You (HELP + Sending as)',member:'Member ',sings:'Also sings — Vocals',del:'Delete member',noLists:'No setlists yet.',songs:'songs',nav:['Search','Rehearsal','Setlist','Monitor','Settings']},
-  es:{title:'Ajustes',sub:'Miembros de la banda para Monitor. El primero eres tú — tu HELP y Sending as.',langLabel:'Idioma',listsLabel:'Mis Setlists',openSetlist:'Abrir Setlist',notifLabel:'Notificaciones',notifText:'Notificaciones de cambios de la banda (campana)',bandLabel:'Banda',addMember:'+ Agregar miembro',saveMembers:'Guardar miembros',savedMsg:'Guardado — Monitor actualizado.',you:'Tú (HELP + Sending as)',member:'Miembro ',sings:'También canta — Vocals',del:'Borrar miembro',noLists:'Todavía no hay setlists.',songs:'canciones',nav:['Buscar','Ensayo','Setlist','Monitor','Ajustes']}};
+  var LANGS={en:{title:'Settings',sub:'Band members for Monitor. First member is you — your HELP and Sending as.',langLabel:'Language',listsLabel:'My Setlists',openSetlist:'Open Setlist',notifLabel:'Notifications',notifText:'Band change notifications (bell)',bandLabel:'Band',addMember:'+ Add member',saveMembers:'Save members',savedMsg:'Saved — Monitor updated.',monitorSub:'Monitor Settings',you:'You (HELP + Sending as)',member:'Member ',sings:'Also sings — Vocals',del:'Delete member',noLists:'No setlists yet.',songs:'songs',nav:['Search','Rehearsal','Setlist','Monitor','Settings']},
+  es:{title:'Ajustes',sub:'Miembros de la banda para Monitor. El primero eres tú — tu HELP y Sending as.',langLabel:'Idioma',listsLabel:'Mis Setlists',openSetlist:'Abrir Setlist',notifLabel:'Notificaciones',notifText:'Notificaciones de cambios de la banda (campana)',bandLabel:'Banda',addMember:'+ Agregar miembro',saveMembers:'Guardar miembros',savedMsg:'Guardado — Monitor actualizado.',monitorSub:'Ajustes de Monitor',you:'Tú (HELP + Sending as)',member:'Miembro ',sings:'También canta — Vocals',del:'Borrar miembro',noLists:'Todavía no hay setlists.',songs:'canciones',nav:['Buscar','Ensayo','Setlist','Monitor','Ajustes']}};
   function T(k){ var l='en'; try{ l=localStorage.getItem('sethit_language')||'en'; }catch(e){} var d=LANGS[l]||LANGS.en; return (d[k]!==undefined?d[k]:LANGS.en[k]); }
   function applyLang(){
     function set(id,txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
-    set('setTitle',T('title')); set('setSub',T('sub')); set('setLangLabel',T('langLabel')); set('setListsLabel',T('listsLabel')); set('setOpenSetlist',T('openSetlist')); set('setNotifLabel',T('notifLabel')); set('setNotifText',T('notifText')); set('setBandLabel',T('bandLabel')); set('setAddMember',T('addMember')); set('setSaveMembers',T('saveMembers')); set('setSavedMsg',T('savedMsg'));
+    set('setTitle',T('title')); set('setMonitorSub',T('monitorSub')); set('setSub',T('sub')); set('setLangLabel',T('langLabel')); set('setListsLabel',T('listsLabel')); set('setOpenSetlist',T('openSetlist')); set('setNotifLabel',T('notifLabel')); set('setNotifText',T('notifText')); set('setBandLabel',T('bandLabel')); set('setAddMember',T('addMember')); set('setSaveMembers',T('saveMembers')); set('setSavedMsg',T('savedMsg'));
     var ls=document.getElementById('setLang'); if(ls) ls.value=(function(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } })();
     try{ var nav=LANGS[(function(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } })()]||LANGS.en; document.querySelectorAll('nav button span').forEach(function(sp,i){ if(nav.nav[i]) sp.textContent=nav.nav[i]; }); }catch(e){}
   }
