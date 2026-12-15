@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SetHit — Not just another setlist app</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;padding:40px 20px}
+  .wrap{max-width:1400px;margin:0 auto}
+  .cards{display:flex;gap:14px}
+  .card{flex:1;background:#000;border:1px solid #222;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .video{position:relative;aspect-ratio:9/13;background:#000;overflow:hidden}
+  .video .icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .video .icon span{width:76px;height:76px;border:1px solid #444;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .num{position:absolute;top:14px;left:14px;border:1px solid #444;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:bold;letter-spacing:1px;background:rgba(0,0,0,.6);z-index:2}
+  .play{position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:#ff2d2d;border:0;color:#fff;font-size:20px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
+  .play:hover{background:#ff4444}
+  .info{padding:20px 18px 24px;background:#0a0a0a}
+  .info h3{font-size:22px;line-height:1.2;margin-bottom:10px}
+  .info p{font-size:15px;line-height:1.55;color:#9a9a9a}
+  @media(max-width:900px){.cards{flex-direction:column}.video{aspect-ratio:16/9}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="cards">
+<div class="card">
+  <div class="video" data-yt="Zsyxa7-NUMw">
+    <div class="num">01</div>
+    <div class="icon"><span>&#128269;</span></div>
+    <button class="play" aria-label="Play Search video">&#9654;</button>
+  </div>
+  <div class="info"><h3>Search any Song</h3><p>Not sure what to play, or which song is more popular? Find any song or artist and hear a sample.</p></div>
+</div>
+<div class="card">
+  <div class="video" data-yt="uvOYvvBjumw">
+    <div class="num">02</div>
+    <div class="icon"><span>&#128279;</span></div>
+    <button class="play" aria-label="Play Rehearsal video">&#9654;</button>
+  </div>
+  <div class="info"><h3>Rehearsal</h3><p>Saved songs, track Ready / Learning per song, keep version links. The whole band works from the same page.</p></div>
+</div>
+<div class="card">
+  <div class="video" data-yt="zjqfChiHVgM">
+    <div class="num">03</div>
+    <div class="icon"><span>&#9834;</span></div>
+    <button class="play" aria-label="Play Setlist video">&#9654;</button>
+  </div>
+  <div class="info"><h3>Setlist</h3><p>Let's gig! Find and share the venue, build the night's set, with smart ordering by crowd energy.</p></div>
+</div>
+<div class="card">
+  <div class="video" data-yt="ywm0g00dU28">
+    <div class="num">04</div>
+    <div class="icon"><span>&#9201;</span></div>
+    <button class="play" aria-label="Play Metronome video">&#9654;</button>
+  </div>
+  <div class="info"><h3>Metronome and Click Track</h3><p>Per song tempo, tap tempo or attach a wav/mp3 file or link so the whole band locks in.</p></div>
+</div>
+<div class="card">
+  <div class="video" data-yt="XsRfqAXgOoA">
+    <div class="num">05</div>
+    <div class="icon"><span>&#127911;</span></div>
+    <button class="play" aria-label="Play Monitor video">&#9654;</button>
+  </div>
+  <div class="info"><h3>Monitor</h3><p>Each musician can send notifications to the engineer to fix their own mix. The engineer also sees it all.</p></div>
+</div>
+</div>
+</div>
+<script>
+document.querySelectorAll('.video').forEach(function(box){
+  var btn = box.querySelector('.play');
+  btn.addEventListener('click', function(){
+    var id = box.getAttribute('data-yt');
+    var frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    frame.allowFullscreen = true;
+    box.querySelector('.icon').remove();
+    btn.remove();
+    box.appendChild(frame);
+  });
+});
+</script>
+</body>
+</html>
