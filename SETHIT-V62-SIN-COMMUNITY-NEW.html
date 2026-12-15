@@ -556,7 +556,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 
 
 <main id="page-search">
-<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">Echoes of Prog</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
+<div class="band-wrap"><div class="band-edit"><div class="band-name" id="bandName">My Band</div><button class="band-pencil" id="bandEditBtn" title="Edit band name">✎</button></div><div class="band-sub">Let’s find the song people love most</div></div>
 <div class="search">
 <div class="pill"><span>🔍</span><input placeholder="Type song or artist or search Genre"></div>
 <div class="genre-row"><button class="genre-btn" id="genreBtn">Genre ▾</button><button class="search-btn" id="searchBtn">Search</button><button class="clear-btn" id="clearBtn">Clear</button><button class="clear-btn" id="savedBtn">Saved</button><button class="clear-btn" id="originalBtn">Original</button><button class="clear-btn" id="downloadBtn">Download</button></div>
@@ -966,9 +966,9 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
         if(rows.length){ rows.forEach(function(row){ if(row&&row.key) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
-        var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal_meta':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1};
+        var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal_meta':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1};
         rows.forEach(function(r){ if(!r||!r.key) return; if(r.key==='sethit_members'){ try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
-          if(_syncKeys[r.key]){ var _dirty=false; try{ _dirty = localStorage.getItem('sethit_dirty_'+r.key)==='1'; }catch(e){} var _migKey='sethit_sync_migrated18_'+r.key; var _migrated=false; try{ _migrated = localStorage.getItem(_migKey)==='1'; }catch(e){} if(!_migrated && (r.key==='sethit_rehearsal_status'||r.key==='sethit_rehearsal_versions') && lv && String(lv).length>2 && !_isSeed){ try{ localStorage.setItem(_migKey,'1'); }catch(e){} upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else if(_dirty){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else { var _lsync=''; try{ _lsync = localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} var _cUp=String(r.updated_at||''); if(String(r.value||'')!==String(lv||'') && (!_lsync || _cUp > _lsync)){ _set(r.key,r.value); pulled=true; } } } else if(lv===null||lv===''||_isSeed||String(r.value||'').length > String(lv||'').length + 50){ _set(r.key,r.value); pulled=true; } });
+          if(_syncKeys[r.key]){ var _dirty=false; try{ _dirty = localStorage.getItem('sethit_dirty_'+r.key)==='1'; }catch(e){} var _migKey='sethit_sync_migrated18_'+r.key; var _migrated=false; try{ _migrated = localStorage.getItem(_migKey)==='1'; }catch(e){} if(!_migrated && (r.key==='sethit_rehearsal_status'||r.key==='sethit_rehearsal_versions') && lv && String(lv).length>2 && !_isSeed){ try{ localStorage.setItem(_migKey,'1'); }catch(e){} upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else if(_dirty){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else { var _lsync=''; try{ _lsync = localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} var _cUp=String(r.updated_at||''); if(String(r.value||'')!==String(lv||'') && (!_lsync || _cUp > _lsync)){ _set(r.key,r.value); pulled=true; } } } else if(lv===null||lv===''||_isSeed||(r.key!=='sethit_members'&&String(r.value||'').length > String(lv||'').length + 50)){ _set(r.key,r.value); pulled=true; } });
         if(_freshMembers){ upsertKey('sethit_members', function(ok){ try{ if(ok) sessionStorage.removeItem('sethit_members_fresh'); }catch(e){} }); }
         if(pulled){ restorePending=false; hideVeil(); /* v58 silent */ location.reload(); return; }
         var cloudSet={};
@@ -1006,7 +1006,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
   var skip=document.getElementById('bandPromptSkip');
   if(skip) skip.addEventListener('click',function(){ _sess('sethit_band_dismissed','1'); hidePrompt(); });
   /* FIX15-ECHOES: en privado no hay banda guardada. Para no quedarse en 0, entra directo como Echoes of Prog y baja de la nube. No muestra el cuadro. */
-  if(!bandName()){ try{ _set('sethit_band_name','Echoes of Prog'); }catch(e){} try{ var _lbl2=document.getElementById('bandName'); if(_lbl2) _lbl2.textContent='Echoes of Prog'; }catch(e){} }
+  if(!bandName()){ try{ if(typeof showPrompt==='function') showPrompt(); }catch(e){} }
   window.SETHIT_FORCE_ALL=function(){ var ks=[]; try{ ks=cloudKeys(); }catch(e){ ks=[]; } alert('Intentando subir '+ks.length+' llaves...'); ks.forEach(function(k){ try{ var v=_get(k); if(v) upsertKey(k, function(){}); }catch(e){} }); return ks.length; };
   bootCloud();
 })();
@@ -1024,7 +1024,7 @@ var showingSaved = false;
 var lastSearchHtml = '';
 function songId(r){ return r.trackId || r.collectionId || ((r.trackName||'')+'|'+(r.artistName||'')); }
 function getSaved(){ try{ var l = JSON.parse(localStorage.getItem('sethit_saved')||'[]'); return l.filter(function(s){ return s && s.id!==undefined && s.id!==null && String(s.id)!=='undefined' && String(s.id)!==''; }); }catch(e){ return []; } }
-function setSaved(list){ localStorage.setItem('sethit_saved', JSON.stringify(list)); }
+function setSaved(list){ localStorage.setItem('sethit_saved', JSON.stringify(list));  try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_saved'); }catch(e){} }
 function saveSong(r){ var list=getSaved(); if(list.some(function(s){ return String(s.id)===String(songId(r)); })) return; list.push({id:songId(r), trackName:r.trackName, artistName:r.artistName, genre:r.primaryGenreName||'', rank:r._rank||0, img:(r.artworkUrl100||'').replace('100x100bb','120x120bb'), preview:r.previewUrl||'', album:r.collectionName||'', year:(r.releaseDate||'').slice(0,4), trackTimeMillis:r.trackTimeMillis||0}); setSaved(list); }
   // Relleno de disco y ano para canciones guardadas antes de que se guardara ese dato
   function backfillAlbumYear(){
@@ -1178,7 +1178,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function getVersionMap(){ try{ return JSON.parse(localStorage.getItem('sethit_rehearsal_versions')||'{}')||{}; }catch(e){ return {}; } }
   function setVersionMap(m){ try{ localStorage.setItem('sethit_rehearsal_versions', JSON.stringify(m)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_versions'); }catch(e){} }catch(e){} }
   function getLib(){ try{ var l=JSON.parse(localStorage.getItem('sethit_rehearsal_library')||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
-  function setLib(l){ try{ localStorage.setItem('sethit_rehearsal_library', JSON.stringify(l)); }catch(e){} }
+  function setLib(l){ try{ localStorage.setItem('sethit_rehearsal_library', JSON.stringify(l)); }catch(e){} try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_library'); }catch(e){} }
   function addToLib(song){ var lib=getLib(); if(!lib.some(function(x){ return String(x.id)===String(song.id); })){ lib.push({id:song.id, trackName:song.title, artistName:song.artist}); setLib(lib); } }
   function getMeta(){ try{ return JSON.parse(localStorage.getItem('sethit_rehearsal_meta')||'{}')||{}; }catch(e){ return {}; } }
   function setMeta(m){ try{ localStorage.setItem('sethit_rehearsal_meta', JSON.stringify(m)); }catch(e){} try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_meta'); }catch(e){} }
@@ -1186,7 +1186,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   var reh = getReh();
   try{ var _va=document.getElementById('rehViewingAs'); if(_va){ var _nm=''; try{ _nm=localStorage.getItem('sethit_my_name')||''; }catch(e){} _va.textContent='Your progress · Viewing as '+(_nm||'Eddy'); } }catch(e){}
   var selectedLibId = null;
-  function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){} }
+  function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){}  try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_saved'); }catch(e){} }
   if(!reh){
     reh = [];
     setReh(reh);
@@ -2010,7 +2010,7 @@ var data = { intro: '', meaning: '', about: '', lyrics: '', notes: '', fontSize:
 try { var s = JSON.parse(localStorage.getItem(KEY()) || '{}'); for (var k in s) { if (s[k] !== undefined) data[k] = s[k]; } } catch (e) {} try { var pn2 = JSON.parse(localStorage.getItem('sethit-personal-song-'+(curSongId||'blackest-eyes')) || 'null'); if(pn2 && pn2.notes!==undefined) data.notes = pn2.notes; } catch (e) {}
 if (data.about === 'A love turning into obsession and ending in darkness.') { data.about = ''; data.meaning = ''; saveSong(); }
   loadMetroFromData(); buildDots(); paint();
-function saveSong(){ try { localStorage.setItem('sethit-personal-song-'+(curSongId||'blackest-eyes'), JSON.stringify({notes:data.notes||''})); } catch (e) {} try { var d2={}; for(var k in data){ if(k!=='notes') d2[k]=data[k]; } localStorage.setItem(KEY(), JSON.stringify(d2)); } catch (e) {} }
+function saveSong(){ try { localStorage.setItem('sethit-personal-song-'+(curSongId||'blackest-eyes'), JSON.stringify({notes:data.notes||''})); } catch (e) {} try { var d2={}; for(var k in data){ if(k!=='notes') d2[k]=data[k]; } localStorage.setItem(KEY(), JSON.stringify(d2)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY(KEY()); }catch(e){} } catch (e) {} }
 var introText = document.getElementById('introText');
 var introEditBtn = document.getElementById('introEditBtn');
 var meaningBtn = document.getElementById('meaningBtn');
@@ -2313,10 +2313,7 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     var members = [];
     if(myName || myInst){ var _me={name: myName || 'Me', instrument: myInst || 'Bass'}; if(_myVoc && myInst!=='Voice' && myInst!=='Vocals') _me.vocals=true; if(_myLead && (_myVoc || myInst==='Voice' || myInst==='Vocals')) _me.lead=true; members.push(_me); }
     for(var i=0;i<otherNames.length;i++){ var _om={name: otherNames[i], instrument: otherInsts[i] || 'Guitar'}; if(_vocByName[otherNames[i]] && otherInsts[i]!=='Voice' && otherInsts[i]!=='Vocals') _om.vocals=true; if(_leadByName[otherNames[i]] && (_vocByName[otherNames[i]] || otherInsts[i]==='Voice' || otherInsts[i]==='Vocals')) _om.lead=true; members.push(_om); }
-    // Si PG mando solo cantidad sin nombres, completar con instrumentos sugeridos para que Monitor tenga la cantidad correcta
-    var want = parseInt(qs.get('members')||'0',10)||0;
-    var sugg = ['Guitar','Voice','Drums','Keys','Bass'];
-    while(members.length < want && members.length < 10){ members.push({name: 'Member ' + (members.length+1), instrument: sugg[(members.length-1)%sugg.length] || 'Guitar'}); }
+    // Sin relleno: solo entran los integrantes con nombre. Antes inventaba Member 3, 4, 5 y pisaba a la banda.
     if(members.length){ localStorage.setItem('sethit_members', JSON.stringify(members)); }
     try{ if(myName || otherNames.length) sessionStorage.setItem('sethit_members_fresh','1'); }catch(e){}
     var insts = []; members.forEach(function(m){ if(insts.indexOf(m.instrument)===-1) insts.push(m.instrument); });
@@ -3362,7 +3359,7 @@ window.SETHIT_FORCE_ALL=function(){
   alert(info);
   var url='https://dhykikjgcklbsvagpncg.supabase.co';
   var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
-  var band=(function(){ try{ return localStorage.getItem('sethit_band_name')||'Echoes of Prog'; }catch(e){ return 'Echoes of Prog'; } })();
+  var band=(function(){ try{ return localStorage.getItem('sethit_band_name')||''; }catch(e){ return 'Echoes of Prog'; } })();
   keys.forEach(function(k){ var body=JSON.stringify({band:band,key:k,value:String(localStorage.getItem(k)),updated_at:new Date().toISOString()}); fetch(url+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:{'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'return=representation,resolution=merge-duplicates'},body:body,keepalive:true}).catch(function(){}); });
   return keys.length;
 };
@@ -3375,7 +3372,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 (function(){
   var URL='https://dhykikjgcklbsvagpncg.supabase.co';
   var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
-  var BAND=(function(){ try{ return localStorage.getItem('sethit_band_name')||'Echoes of Prog'; }catch(e){ return 'Echoes of Prog'; } })();
+  var BAND=(function(){ try{ return localStorage.getItem('sethit_band_name')||''; }catch(e){ return 'Echoes of Prog'; } })();
   var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
   var pill=document.createElement('div');
   pill.id='autoSyncPill';
@@ -3522,7 +3519,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var vocs=document.querySelectorAll('.set-m-voc');     var leads=document.querySelectorAll('.set-m-lead');
     var out=[]; for(var i=0;i<names.length;i++){ var nm=(names[i].value||'').trim(); if(!nm) continue; var _in=insts[i]?insts[i].value:'Bass'; var _voc=(_in!=='Vocals')&&!!(vocs[i]&&vocs[i].checked); var _lead=((_in==='Vocals')||_voc)&&!!(leads[i]&&leads[i].checked); out.push({name:nm,instrument:_in,vocals:_voc,lead:_lead}); }
     if(!out.length) return;
-    localStorage.setItem('sethit_members',JSON.stringify(out));
+    localStorage.setItem('sethit_members',JSON.stringify(out)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){}
     localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument);
     var msg=document.getElementById('setSavedMsg'); if(msg) msg.style.display='block';
     setTimeout(function(){ try{ if(typeof window.SETHIT_SHOW_MON==='function'){ window.SETHIT_SHOW_MON(); return; } }catch(e){} location.reload(); },600);
