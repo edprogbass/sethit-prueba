@@ -17,6 +17,9 @@
   .num{position:absolute;top:14px;left:14px;border:1px solid #444;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:bold;letter-spacing:1px;background:rgba(0,0,0,.6);z-index:2}
   .play{position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:#ff2d2d;border:0;color:#fff;font-size:20px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
   .play:hover{background:#ff4444}
+  .mask-right{position:absolute;top:0;right:0;width:72px;height:100%;background:#000;z-index:3;pointer-events:none;display:none}
+  .mask-bottom{position:absolute;left:0;right:0;bottom:0;height:96px;background:#000;z-index:3;pointer-events:none;display:none}
+  .video.shorts .mask-right,.video.shorts .mask-bottom{display:block}
   .info{padding:20px 18px 24px;background:#0a0a0a}
   .info h3{font-size:22px;line-height:1.2;margin-bottom:10px}
   .info p{font-size:15px;line-height:1.55;color:#9a9a9a}
@@ -35,10 +38,11 @@
   <div class="info"><h3>Search any Song</h3><p>Not sure what to play, or which song is more popular? Find any song or artist and hear a sample.</p></div>
 </div>
 <div class="card">
-  <div class="video" data-yt="uvOYvvBjumw">
+  <div class="video shorts" data-yt="uvOYvvBjumw">
     <div class="num">02</div>
     <div class="icon"><span>&#128279;</span></div>
     <button class="play" aria-label="Play Rehearsal video">&#9654;</button>
+    <div class="mask-right"></div><div class="mask-bottom"></div>
   </div>
   <div class="info"><h3>Rehearsal</h3><p>Saved songs, track Ready / Learning per song, keep version links. The whole band works from the same page.</p></div>
 </div>
@@ -51,10 +55,11 @@
   <div class="info"><h3>Setlist</h3><p>Let's gig! Find and share the venue, build the night's set, with smart ordering by crowd energy.</p></div>
 </div>
 <div class="card">
-  <div class="video" data-yt="ywm0g00dU28">
+  <div class="video shorts" data-yt="ywm0g00dU28">
     <div class="num">04</div>
     <div class="icon"><span>&#9201;</span></div>
     <button class="play" aria-label="Play Metronome video">&#9654;</button>
+    <div class="mask-right"></div><div class="mask-bottom"></div>
   </div>
   <div class="info"><h3>Metronome and Click Track</h3><p>Per song tempo, tap tempo or attach a wav/mp3 file or link so the whole band locks in.</p></div>
 </div>
