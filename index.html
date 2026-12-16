@@ -12,8 +12,6 @@
   .card{flex:1;background:#000;border:1px solid #222;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
   .video{position:relative;aspect-ratio:9/13;background:#000;overflow:hidden}
   .video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-  .video .icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-  .video .icon span{width:76px;height:76px;border:1px solid #444;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;background:rgba(0,0,0,.45)}
   .num{position:absolute;top:14px;left:14px;border:1px solid #444;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:bold;letter-spacing:1px;background:rgba(0,0,0,.6);z-index:2}
   .play{position:absolute;right:14px;bottom:14px;width:52px;height:52px;border-radius:50%;background:#ff2d2d;border:0;color:#fff;font-size:20px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
   .play:hover{background:#ff4444}
@@ -26,7 +24,6 @@
     .card{border-radius:16px}
     .video{aspect-ratio:9/16}
     .video video{object-fit:cover}
-    .video .icon span{width:60px;height:60px;font-size:28px}
     .info{padding:16px 16px 20px}
     .info h3{font-size:21px}
   }
@@ -39,7 +36,6 @@
   <div class="video">
     <video src="video1.MP4" playsinline preload="metadata"></video>
     <div class="num">01</div>
-    <div class="icon"><span>&#128269;</span></div>
     <button class="play" aria-label="Play Search video">&#9654;</button>
   </div>
   <div class="info"><h3>Search any Song</h3><p>Not sure what to play, or which song is more popular? Find any song or artist and hear a sample.</p></div>
@@ -48,7 +44,6 @@
   <div class="video">
     <video src="video2.MP4" playsinline preload="metadata"></video>
     <div class="num">02</div>
-    <div class="icon"><span>&#128279;</span></div>
     <button class="play" aria-label="Play Rehearsal video">&#9654;</button>
   </div>
   <div class="info"><h3>Rehearsal</h3><p>Saved songs, track Ready / Learning per song, keep version links. The whole band works from the same page.</p></div>
@@ -57,7 +52,6 @@
   <div class="video">
     <video src="video3.MP4" playsinline preload="metadata"></video>
     <div class="num">03</div>
-    <div class="icon"><span>&#9834;</span></div>
     <button class="play" aria-label="Play Setlist video">&#9654;</button>
   </div>
   <div class="info"><h3>Setlist</h3><p>Let's gig! Find and share the venue, build the night's set, with smart ordering by crowd energy.</p></div>
@@ -66,7 +60,6 @@
   <div class="video">
     <video src="video4.MP4" playsinline preload="metadata"></video>
     <div class="num">04</div>
-    <div class="icon"><span>&#9201;</span></div>
     <button class="play" aria-label="Play Metronome video">&#9654;</button>
   </div>
   <div class="info"><h3>Metronome and Click Track</h3><p>Per song tempo, tap tempo or attach a wav/mp3 file or link so the whole band locks in.</p></div>
@@ -75,7 +68,6 @@
   <div class="video">
     <video src="video5.MP4" playsinline preload="metadata"></video>
     <div class="num">05</div>
-    <div class="icon"><span>&#127911;</span></div>
     <button class="play" aria-label="Play Monitor video">&#9654;</button>
   </div>
   <div class="info"><h3>Monitor</h3><p>Each musician can send notifications to the engineer to fix their own mix. The engineer also sees it all.</p></div>
@@ -86,16 +78,13 @@
 document.querySelectorAll('.video').forEach(function(box){
   var btn = box.querySelector('.play');
   var vid = box.querySelector('video');
-  var icon = box.querySelector('.icon');
   btn.addEventListener('click', function(){
-    icon.style.display = 'none';
     btn.style.display = 'none';
     vid.setAttribute('controls', '');
     vid.play();
   });
   vid.addEventListener('pause', function(){
     btn.style.display = 'flex';
-    icon.style.display = 'flex';
     vid.removeAttribute('controls');
   });
 });
