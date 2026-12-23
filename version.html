@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba - escuchar versión</title>
+<style>
+  body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:18px;text-align:center}
+  button{border:0;border-radius:999px;font-weight:800;cursor:pointer}
+  #btn{width:100%;padding:17px;font-size:20px;background:#ffb300;color:#111}
+  #estado{font-size:16px;margin:13px 0;color:#ccc;min-height:22px}
+  .fila{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .fila button{flex:1;padding:13px 4px;font-size:15px;background:#2a2a2a;color:#fff;min-width:60px}
+  #reiniciar{background:#ff5252;color:#fff}
+  #nota{font-size:64px;font-weight:900;line-height:1.1;margin-top:8px}
+  #hz{color:#aaa;font-size:17px}
+  #tiempo{font-size:20px;font-weight:800;color:#ffb300;margin-top:6px}
+  #caja{height:18px;background:#333;border-radius:999px;overflow:hidden;margin:12px 0}
+  #nivel{height:100%;width:0;background:#37d67a}
+  canvas{width:100%;height:280px;background:#1a1a1a;border-radius:14px}
+  #marcas{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
+  .marca{background:#2a2a2a;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:700}
+  .marca b{color:#ffb300}
+</style>
+</head>
+<body>
+  <button id="btn">🎤 Encender micrófono</button>
+  <div id="estado">Pon el cover en la tele u otra bocina. Tú no cantes.</div>
+  <div id="nota">—</div>
+  <div id="hz"></div>
+  <div id="tiempo">0:00</div>
+  <div id="caja"><div id="nivel"></div></div>
+  <canvas id="grafica"></canvas>
+  <div class="fila">
+    <button data-parte="Intro">Intro</button>
+    <button data-parte="Verso">Verso</button>
+    <button data-parte="Pre">Pre</button>
+    <button data-parte="Coro">Coro</button>
+    <button data-parte="Puente">Puente</button>
+  </div>
+  <div class="fila"><button id="reiniciar">↺ Reiniciar prueba</button></div>
+  <div id="marcas"></div>
+<script>
+const $=id=>document.getElementById(id);
+const nombres=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+let ctx=null,inicio=null,puntos=[],marcas=[],suave=null;
+
+function fmt(ms){
+  const s=Math.floor(ms/1000);
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+document.querySelectorAll('[data-parte]').forEach(b=>{
+  b.onclick=()=>{
+    if(!inicio){$('estado').textContent='Primero enciende el micrófono';return;}
+    const t=performance.now();
+    marcas.push({parte:b.dataset.parte,t});
+    const d=document.createElement('div');d.className='marca';
+    d.innerHTML=b.dataset.parte+' · <b>'+fmt(t-inicio)+'</b>';
+    $('marcas').appendChild(d);
+  };
+});
+$('reiniciar').onclick=()=>{
+  puntos=[];marcas=[];suave=null;inicio=performance.now();
+  $('marcas').innerHTML='';
+  $('estado').textContent='Prueba reiniciada. Marca cada parte cuando entre.';
+};
+
+function detectar(buf,sr){
+  let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);
+  if(rms<0.008)return{rms,freq:-1};
+  let r1=0,r2=buf.length-1;
+  while(r1<buf.length/2&&Math.abs(buf)<0.2)r1++;
+  while(r2>buf.length/2&&Math.abs(buf)<0.2)r2--;
+  buf=buf.slice(r1,r2);
+  const c=new Array(buf.length).fill(0);
+  for(let i=0;i<buf.length;i++)
+    for(let j=0;j<buf.length-i;j++)c[i]+=buf[j]*buf[j+i];
+  let d=0;while(d<c.length-1&&c[d]>c[d+1])d++;
+  let max=-1,pos=-1;
+  for(let i=d;i<c.length;i++)if(c[i]>max){max=c[i];pos=i;}
+  return{rms,freq:pos>0?sr/pos:-1};
+}
+
+function dibujar(ahora){
+  const cv=$('grafica'),g=cv.getContext('2d');
+  const w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2;
+  g.clearRect(0,0,w,h);
+  const minM=45,maxM=84,ventana=20000;
+  const y=m=>h-(m-minM)/(maxM-minM)*h;
+  for(let m=minM;m<=maxM;m++){
+    g.strokeStyle=m%12===0?'#444':'#262626';
+    g.lineWidth=m%12===0?2:1;
+    g.beginPath();g.moveTo(0,y(m));g.lineTo(w,y(m));g.stroke();
+    if(m%12===0){
+      g.fillStyle='#777';g.font='22px system-ui';
+      g.fillText('Do',8,y(m)-6);
+    }
+  }
+  marcas.forEach(mk=>{
+    const x=w-(ahora-mk.t)/ventana*w;
+    if(x<0||x>w)return;
+    g.strokeStyle='#ffb300';g.lineWidth=3;
+    g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();
+    g.fillStyle='#ffb300';g.font='bold 24px system-ui';
+    g.fillText(mk.parte,x+8,30);
+  });
+  g.strokeStyle='#37d67a';g.lineWidth=5;g.lineJoin='round';
+  g.beginPath();let dibujando=false;
+  puntos.forEach(p=>{
+    const x=w-(ahora-p.t)/ventana*w;
+    if(x<0)return;
+    if(p.midi===null){dibujando=false;return;}
+    if(!dibujando){g.moveTo(x,y(p.midi));dibujando=true;}
+    else g.lineTo(x,y(p.midi));
+  });
+  g.stroke();
+}
+
+$('btn').onclick=async()=>{
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const src=ctx.createMediaStreamSource(stream);
+    const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+    const buf=new Float32Array(an.fftSize);
+    inicio=performance.now();
+    $('estado').textContent='✅ Escuchando la versión. Marca Intro, Verso, Coro...';
+    $('btn').textContent='Micrófono encendido';
+    (function loop(){
+      const ahora=performance.now();
+      an.getFloatTimeDomainData(buf);
+      const{rms,freq}=detectar(buf,ctx.sampleRate);
+      $('nivel').style.width=Math.min(100,rms*1200)+'%';
+      $('tiempo').textContent=fmt(ahora-inicio);
+      let midi=null;
+      if(freq>60&&freq<1200){
+        midi=69+12*Math.log2(freq/440);
+        if(suave===null||Math.abs(midi-suave)>6)suave=midi;
+        else suave=suave*0.6+midi*0.4;
+        midi=suave;
+        const cercano=Math.round(midi);
+        $('nota').textContent=nombres[((cercano%12)+12)%12];
+        $('hz').textContent=freq.toFixed(1)+' Hz';
+      }else suave=null;
+      puntos.push({t:ahora,midi});
+      puntos=puntos.filter(p=>ahora-p.t<21000);
+      dibujar(ahora);
+      requestAnimationFrame(loop);
+    })();
+  }catch(e){$('estado').textContent='❌ '+e.name+': '+e.message;}
+};
+</script>
+</body>
+</html>
