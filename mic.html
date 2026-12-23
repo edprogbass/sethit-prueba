@@ -3,46 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prueba micrófono</title>
+<title>Afina - prueba</title>
 <style>
-  body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:24px}
+  body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:24px;text-align:center}
   button{width:100%;padding:22px;font-size:22px;font-weight:800;border:0;border-radius:999px;background:#ffb300;color:#111}
-  #estado{font-size:20px;margin:24px 0}
-  #caja{height:34px;background:#333;border-radius:999px;overflow:hidden}
+  #estado{font-size:18px;margin:20px 0;color:#ccc}
+  #nota{font-size:96px;font-weight:900;line-height:1;margin:10px 0}
+  #hz{font-size:20px;color:#aaa}
+  #caja{height:26px;background:#333;border-radius:999px;overflow:hidden;margin:22px 0}
   #nivel{height:100%;width:0;background:#37d67a}
+  #riel{position:relative;height:54px;background:#222;border-radius:14px;margin-top:26px}
+  #centro{position:absolute;left:50%;top:0;width:4px;height:100%;background:#37d67a;transform:translateX(-50%)}
+  #aguja{position:absolute;top:4px;width:8px;height:46px;border-radius:99px;background:#ffb300;left:50%;transform:translateX(-50%)}
+  .lados{display:flex;justify-content:space-between;color:#888;margin-top:8px;font-size:15px}
+  #cents{font-size:24px;font-weight:800;margin-top:16px}
 </style>
 </head>
 <body>
   <button id="btn">🎤 Encender micrófono</button>
   <div id="estado">Apagado</div>
+  <div id="nota">—</div>
+  <div id="hz"></div>
   <div id="caja"><div id="nivel"></div></div>
+  <div id="riel"><div id="centro"></div><div id="aguja"></div></div>
+  <div class="lados"><span>← abajo</span><span>afinado</span><span>arriba →</span></div>
+  <div id="cents"></div>
 <script>
-const btn=document.getElementById('btn');
-const estado=document.getElementById('estado');
-const nivel=document.getElementById('nivel');
+const btn=document.getElementById('btn'),estado=document.getElementById('estado'),
+nota=document.getElementById('nota'),hz=document.getElementById('hz'),
+nivel=document.getElementById('nivel'),aguja=document.getElementById('aguja'),
+centsEl=document.getElementById('cents');
+const nombres=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+
+function detectar(buf,sr){
+  let rms=0; for(const v of buf) rms+=v*v; rms=Math.sqrt(rms/buf.length);
+  if(rms<0.008) return {rms,freq:-1};
+  let r1=0,r2=buf.length-1;
+  while(r1<buf.length/2 && Math.abs(buf)<0.2) r1++;
+  while(r2>buf.length/2 && Math.abs(buf)<0.2) r2--;
+  buf=buf.slice(r1,r2);
+  const c=new Array(buf.length).fill(0);
+  for(let i=0;i<buf.length;i++)
+    for(let j=0;j<buf.length-i;j++) c[i]+=buf[j]*buf[j+i];
+  let d=0; while(d<c.length-1 && c[d]>c[d+1]) d++;
+  let max=-1,pos=-1;
+  for(let i=d;i<c.length;i++) if(c[i]>max){max=c[i];pos=i;}
+  if(pos<=0) return {rms,freq:-1};
+  return {rms,freq:sr/pos};
+}
+
 btn.onclick=async()=>{
   try{
     estado.textContent='Pidiendo permiso...';
     const stream=await navigator.mediaDevices.getUserMedia({audio:{
-      echoCancellation:false,noiseSuppression:false,autoGainControl:false
-    }});
+      echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
     const src=ctx.createMediaStreamSource(stream);
     const an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
-    const datos=new Uint8Array(an.fftSize);
-    estado.textContent='✅ Micrófono encendido. Habla o canta.';
+    const buf=new Float32Array(an.fftSize);
+    estado.textContent='✅ Encendido. Canta una nota larga.';
     btn.textContent='Micrófono encendido';
-    (function medir(){
-      an.getByteTimeDomainData(datos);
-      let suma=0;
-      for(const v of datos){const x=(v-128)/128; suma+=x*x;}
-      const rms=Math.sqrt(suma/datos.length);
-      nivel.style.width=Math.min(100,rms*300)+'%';
-      requestAnimationFrame(medir);
+    (function loop(){
+      an.getFloatTimeDomainData(buf);
+      const {rms,freq}=detectar(buf,ctx.sampleRate);
+      nivel.style.width=Math.min(100,rms*1200)+'%';
+      if(freq>60 && freq<1200){
+        const midi=69+12*Math.log2(freq/440);
+        const cercano=Math.round(midi);
+        const cents=Math.round((midi-cercano)*100);
+        nota.textContent=nombres[((cercano%12)+12)%12];
+        hz.textContent=freq.toFixed(1)+' Hz';
+        aguja.style.left=(50+cents)+'%';
+        aguja.style.background=Math.abs(cents)<=10?'#37d67a':'#ffb300';
+        centsEl.textContent=(cents>0?'+':'')+cents+' cents '+
+          (Math.abs(cents)<=10?'✅':cents<0?'⬇ abajo':'⬆ arriba');
+      }
+      requestAnimationFrame(loop);
     })();
-  }catch(e){
-    estado.textContent='❌ '+e.name+': '+e.message;
-  }
+  }catch(e){ estado.textContent='❌ '+e.name+': '+e.message; }
 };
 </script>
 </body>
