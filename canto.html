@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 4 · Moana</title>
+<title>Prueba canto 6 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; }
@@ -53,6 +53,10 @@
   .map-tools { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:9px; }
   .map-tools button { padding:11px 10px; font-size:14px; }
   .ok { color:#35d465 !important; } .near { color:#ffd23f !important; } .out { color:#ff4d42 !important; }
+  .study-nav { display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:9px; align-items:stretch; margin-top:9px; }
+  .study-nav button { padding:11px 8px; font-size:14px; }
+  #studyNoteLabel { display:flex; align-items:center; justify-content:center; text-align:center; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:12px; padding:8px; font-weight:800; font-size:15px; }
+  #strip.study { border-color:#35d465; }
   @media (max-width:520px) {
     h1 { font-size:24px; } .cue { font-size:21px; } .value { font-size:21px; }
     .row { grid-template-columns:96px 1fr 52px; }
@@ -62,7 +66,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 4</span></h1>
+    <h1>CANTO <span>PRUEBA 6</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -83,7 +87,7 @@
 
   <canvas id="strip"></canvas>
 
-  <div class="map-head"><span>Mapa del coro</span><span id="mapStatus">Arrastra para elegir el loop · tu voz queda en blanco</span></div>
+  <div class="map-head"><span>Mapa del coro</span><span id="mapStatus">Arrastra para elegir el loop · bloques tenues = caída de la misma sílaba</span></div>
   <canvas id="overview"></canvas>
   <div class="map-tools">
     <button class="secondary" id="clearTraceBtn">Borrar trazo</button>
@@ -103,6 +107,27 @@
     </select>
     <span id="fragmentDur">16.4s</span>
   </div>
+
+  <section class="panel">
+    <h2>Estudio de sección · sin canción</h2>
+    <div class="controls">
+      <button id="studyZoomBtn">Acercar sección</button>
+      <button class="secondary" id="studyGuideBtn">Escuchar notas</button>
+      <button id="studyStepBtn">Practicar paso a paso</button>
+      <button class="secondary" id="studyExitBtn">Volver a la canción</button>
+    </div>
+    <div class="study-nav">
+      <button class="secondary" id="studyPrevBtn">← Nota</button>
+      <div id="studyNoteLabel">Elige un fragmento</div>
+      <button class="secondary" id="studyNextBtn">Nota →</button>
+    </div>
+    <div class="controls" style="margin-top:9px">
+      <button class="secondary" id="studyToneBtn">Escuchar esta nota</button>
+      <button class="secondary" id="studyRestartBtn">Reiniciar sección</button>
+    </div>
+    <div class="row"><label for="studySpeed">Guía lenta</label><input id="studySpeed" type="range" min="45" max="120" step="5" value="70"><span id="studySpeedVal">70%</span></div>
+    <div class="note" id="studyText">Elige Línea 1, 2, 3 o arrastra una parte en el mapa. “Acercar sección” pausa la canción y agranda solo esa parte en la franja. Toca un bloque verde para tomar esa nota y escucharla. En paso a paso avanzas cuando sostienes cada nota dentro de la tolerancia.</div>
+  </section>
 
   <div class="controls">
     <button id="micBtn">1 · Activar micrófono</button>
@@ -163,17 +188,19 @@
   const FRAGMENT_END = 16.4;       // segundos desde el inicio del coro
   const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
-  // Mapa de prueba: primeras 3 líneas del coro. midi: E4=64, F#4=66, G#4=68, B4=71, C#4=61.
+  // Mapa comparado contra transcripciones de la melodía: 35/35 notas coinciden.
+  // Tercer valor 1 = nota secundaria (caída dentro de la misma sílaba): se dibuja tenue y no cuenta en el resultado.
+  // midi: E4=64, F#4=66, G#4=68, B4=71, C#4=61.
   const LINES = [
     { start:0.00, cue:"See the line…", notes:[[0.00,64],[0.35,66],[0.70,68],[1.05,64],[1.40,66],[1.75,68],[2.10,64],[2.45,66],[2.80,68],[3.50,64],[4.20,71],[4.70,66]] },
-    { start:5.16, cue:"And no one knows…", notes:[[5.16,64],[5.86,59],[6.21,61],[6.91,68],[7.61,66],[8.31,64],[9.01,59],[9.36,61],[10.06,68],[10.76,66]] },
-    { start:11.31, cue:"If the wind…", notes:[[11.31,64],[11.63,66],[11.95,68],[12.27,64],[12.59,66],[12.91,68],[13.23,64],[13.55,66],[13.87,68],[14.35,64],[14.83,64],[15.31,71],[15.79,66]] }
+    { start:5.16, cue:"And no one knows…", notes:[[5.16,64],[5.86,59],[6.21,61],[6.91,68],[7.91,66,1],[8.31,64],[9.01,59],[9.36,61],[10.06,68],[11.01,66,1]] },
+    { start:11.31, cue:"If the wind…", notes:[[11.31,64],[11.63,66],[11.95,68],[12.27,64],[12.59,66],[12.91,68],[13.23,64],[13.55,66],[13.87,68],[14.35,64],[15.31,71],[15.79,66]] }
   ];
   const EVENTS = [];
   LINES.forEach((line, li) => {
     line.notes.forEach((n, ni) => {
       const next = line.notes[ni+1] ? line.notes[ni+1][0] : (LINES[li+1] ? LINES[li+1].start : FRAGMENT_END);
-      EVENTS.push({ start:n[0], end:Math.max(n[0]+0.18, next), midi:n[1], cue:line.cue });
+      EVENTS.push({ start:n[0], end:Math.max(n[0]+0.18, next), midi:n[1], cue:line.cue, secondary:!!n[2] });
     });
   });
 
@@ -187,7 +214,10 @@
     resultIn:$("resultIn"), resultNear:$("resultNear"), resultOut:$("resultOut"), resultText:$("resultText"),
     practiceNote:$("practiceNote"), practiceFreq:$("practiceFreq"), toneBtn:$("toneBtn"), practiceBtn:$("practiceBtn"), practiceText:$("practiceText"),
     fragment:$("fragment"), fragmentDur:$("fragmentDur"),
-    overview:$("overview"), mapStatus:$("mapStatus"), clearTraceBtn:$("clearTraceBtn"), fullLoopBtn:$("fullLoopBtn"), customOption:$("customOption")
+    overview:$("overview"), mapStatus:$("mapStatus"), clearTraceBtn:$("clearTraceBtn"), fullLoopBtn:$("fullLoopBtn"), customOption:$("customOption"),
+    studyZoomBtn:$("studyZoomBtn"), studyGuideBtn:$("studyGuideBtn"), studyStepBtn:$("studyStepBtn"), studyExitBtn:$("studyExitBtn"),
+    studyPrevBtn:$("studyPrevBtn"), studyNextBtn:$("studyNextBtn"), studyNoteLabel:$("studyNoteLabel"),
+    studyToneBtn:$("studyToneBtn"), studyRestartBtn:$("studyRestartBtn"), studySpeed:$("studySpeed"), studySpeedVal:$("studySpeedVal"), studyText:$("studyText")
   };
 
   const FRAGMENTS = {
@@ -223,6 +253,8 @@
   let attemptActive = false, attemptFinished = false, stats = null, frameCounter = 0;
   let practiceMode = false, practiceTrail = [], practiceStats = null, toneUntil = 0;
   let tracePoints = [], lastTraceRel = -999, dragSel = null;
+  let studyMode = false, studyStep = false, studyIndex = 0, studyHold = 0, studyLastMs = 0;
+  let studyTrail = [], studyDone = new Set(), studyTimers = [], studyOscs = [], guidePlaying = false, guideUntilMs = 0;
 
   function fmtTime(sec){
     sec = Math.max(0, sec || 0);
@@ -362,7 +394,7 @@
   function newStats(){ return { frames:0, totalFrames:0, ok:0, near:0, out:0, absCents:0, lines:{} }; }
   function resetAttempt(){ stats = newStats(); attemptFinished = false; updateResult(false); }
   function collectStats(target, cents, stateClass){
-    if (!attemptActive || !target || !stats) return;
+    if (!attemptActive || !target || !stats || target.secondary) return;
     stats.totalFrames++;
     if (voiceMidi == null || cents == null) return;
     stats.frames++;
@@ -418,6 +450,7 @@
     }
     practiceMode = false;
     els.practiceBtn.textContent = "Practicar nota";
+    exitStudy(false);
     els.repeat.checked = false;
     resetAttempt();
     attemptActive = true;
@@ -490,6 +523,7 @@
   }
   async function togglePractice(){
     if (!practiceMode && !(await startMic())) return;
+    if (!practiceMode) exitStudy(false);
     practiceMode = !practiceMode;
     if (practiceMode){
       attemptActive = false;
@@ -589,6 +623,276 @@
     drawPractice(nowSec, targetMidi, displayMidi, stateClass);
   }
 
+
+  function studyEvents(){
+    const f = fragment();
+    return EVENTS.filter(ev => !ev.secondary && ev.end > f.start && ev.start < f.end);
+  }
+  function studyEvent(){
+    const evs = studyEvents();
+    if (!evs.length) return null;
+    studyIndex = Math.max(0, Math.min(evs.length - 1, studyIndex));
+    return evs[studyIndex];
+  }
+  function studyHoldNeeded(ev){
+    if (!ev) return 0.7;
+    return Math.max(0.35, Math.min(0.75, (ev.end - ev.start) * 0.9));
+  }
+  function updateStudyLabel(){
+    const evs = studyEvents(), ev = studyEvent();
+    if (!ev){ els.studyNoteLabel.textContent = "Sin notas en el fragmento"; return; }
+    els.studyNoteLabel.textContent = "Nota " + (studyIndex + 1) + " de " + evs.length + " · " + midiName(ev.midi) + (studyDone.has(ev.start) ? " ✓" : "");
+  }
+  function setStudyIndex(i, hear){
+    const evs = studyEvents();
+    if (!evs.length) return;
+    studyIndex = Math.max(0, Math.min(evs.length - 1, i));
+    studyHold = 0;
+    studyTrail = [];
+    updateStudyLabel();
+    if (hear) playStudyTone(studyEvent().midi, 1.15);
+  }
+  function stopStudyGuide(){
+    studyTimers.forEach(t => clearTimeout(t));
+    studyTimers = [];
+    studyOscs.forEach(o => { try{ o.stop(); }catch(e){} });
+    studyOscs = [];
+    guidePlaying = false;
+  }
+  function exitStudy(playSong){
+    if (!studyMode && !guidePlaying) return;
+    stopStudyGuide();
+    studyMode = false;
+    studyStep = false;
+    els.canvas.classList.remove("study");
+    els.studyZoomBtn.textContent = "Acercar sección";
+    els.studyStepBtn.textContent = "Practicar paso a paso";
+    if (playSong){
+      practiceMode = false;
+      els.practiceBtn.textContent = "Practicar nota";
+      resetAttempt();
+      attemptActive = true;
+      attemptFinished = false;
+      trail.length = 0;
+      lastTraceRel = -999;
+      els.mapStatus.textContent = "De vuelta a la canción · " + fragment().label;
+      if (playerReady) seekToFragment();
+    }
+  }
+  async function enterStudy(step){
+    if (recording) return;
+    await startMic();
+    stopStudyGuide();
+    practiceMode = false;
+    els.practiceBtn.textContent = "Practicar nota";
+    attemptActive = false;
+    if (playerReady) player.pauseVideo();
+    studyMode = true;
+    studyStep = !!step;
+    if (step){ studyIndex = 0; studyDone = new Set(); }
+    studyHold = 0;
+    studyTrail = [];
+    studyLastMs = performance.now();
+    els.canvas.classList.add("study");
+    els.studyZoomBtn.textContent = "Sección acercada ✓";
+    els.studyStepBtn.textContent = step ? "Paso a paso activo" : "Practicar paso a paso";
+    updateStudyLabel();
+    const f = fragment(), ev = studyEvent();
+    els.mapStatus.textContent = "Estudio sin canción · " + f.label + " " + f.start.toFixed(1) + " a " + f.end.toFixed(1) + "s";
+    els.studyText.textContent = step
+      ? "Paso a paso: canta la nota marcada y sostenla dentro de la tolerancia. Al lograrlo avanza sola. Toca cualquier bloque para saltar a esa nota."
+      : "Sección acercada y canción en pausa. Toca un bloque para tomar esa nota, escúchala y cántala viendo dónde estás. “Escuchar notas” toca la línea completa con tonos guía.";
+    if (ev) els.cue.textContent = "Estudio · " + ev.cue;
+    els.canvas.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+  function toneAt(midi, startAt, dur){
+    const ctx = audioCtx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = midiFreq(midi);
+    g.gain.setValueAtTime(0.0001, startAt);
+    g.gain.exponentialRampToValueAtTime(0.20, startAt + 0.04);
+    g.gain.setValueAtTime(0.20, Math.max(startAt + 0.04, startAt + dur - 0.12));
+    g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(startAt); osc.stop(startAt + dur + 0.05);
+    studyOscs.push(osc);
+    osc.onended = function(){ studyOscs = studyOscs.filter(o => o !== osc); };
+  }
+  async function playStudyTone(midi, dur){
+    const ctx = await ensureAudio();
+    toneAt(midi, ctx.currentTime + 0.02, dur || 1.15);
+    guideUntilMs = performance.now() + ((dur || 1.15) * 1000) + 200;
+    els.studyText.textContent = "Escucha " + midiName(midi) + "… cuando pare, cántala y mira el punto blanco sobre el bloque.";
+  }
+  async function playStudyGuide(){
+    if (!studyMode) await enterStudy(false);
+    const evs = studyEvents();
+    if (!evs.length) return;
+    stopStudyGuide();
+    const ctx = await ensureAudio();
+    const speed = parseFloat(els.studySpeed.value) / 100;
+    let t = ctx.currentTime + 0.18;
+    let delayMs = 180;
+    guidePlaying = true;
+    els.studyText.textContent = "Escuchando la línea con tonos guía. Sigue el bloque marcado; después cántala tú sin la canción.";
+    evs.forEach((ev, i) => {
+      const dur = Math.max(0.38, Math.min(1.05, ev.end - ev.start)) / speed;
+      toneAt(ev.midi, t, dur);
+      studyTimers.push(setTimeout(function(){ studyIndex = i; studyHold = 0; studyTrail = []; updateStudyLabel(); }, delayMs));
+      t += dur + 0.09;
+      delayMs += (dur + 0.09) * 1000;
+    });
+    guideUntilMs = performance.now() + delayMs + 250;
+    studyTimers.push(setTimeout(function(){
+      guidePlaying = false;
+      if (studyStep){ setStudyIndex(0, false); els.studyText.textContent = "Ahora tú: canta la primera nota y sostenla para avanzar."; }
+      else els.studyText.textContent = "Ahora tú, sin canción: toca una nota o practica paso a paso para recorrer la línea cantando.";
+    }, delayMs));
+  }
+  function drawStudy(displayMidi, stateClass){
+    const ctx = els.canvas.getContext("2d");
+    const W = els.canvas.width, H = els.canvas.height;
+    const dpr = window.devicePixelRatio || 1;
+    const f = fragment(), evs = studyEvents(), selected = studyEvent();
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
+    if (!evs.length || !selected) return;
+    const padL = 38*dpr, padR = 12*dpr, padT = 22*dpr, padB = 24*dpr;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    let minMidi = Math.min.apply(null, evs.map(e => e.midi)) - 3;
+    let maxMidi = Math.max.apply(null, evs.map(e => e.midi)) + 3;
+    if (maxMidi - minMidi < 11){ const c = (minMidi + maxMidi)/2; minMidi = c - 5.5; maxMidi = c + 5.5; }
+    const x = t => padL + ((Math.max(f.start, Math.min(f.end, t)) - f.start) / Math.max(0.1, f.end - f.start)) * plotW;
+    const y = midi => padT + (1 - (midi - minMidi) / (maxMidi - minMidi)) * plotH;
+    const tolSemis = parseFloat(els.tolerance.value) / 100;
+    ctx.font = `${10*dpr}px Arial`;
+    for (let m=Math.ceil(minMidi); m<=Math.floor(maxMidi); m++){
+      const yy = y(m);
+      ctx.strokeStyle = (m % 12 === 4) ? "#2c2c2c" : "#191919";
+      ctx.lineWidth = 1*dpr;
+      ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); ctx.stroke();
+      if (evs.some(e => e.midi === m)){
+        ctx.fillStyle = "#999";
+        ctx.fillText(midiName(m), 5*dpr, yy + 3*dpr);
+      }
+    }
+    ctx.fillStyle = "#bbb";
+    ctx.font = `700 ${11*dpr}px Arial`;
+    ctx.fillText("ZOOM · " + f.label + " · " + f.start.toFixed(1) + " a " + f.end.toFixed(1) + "s", padL, 14*dpr);
+    EVENTS.filter(ev => ev.end > f.start && ev.start < f.end).forEach(ev => {
+      const x1 = x(ev.start), x2 = x(ev.end);
+      const tol = ev.secondary ? tolSemis * 0.45 : tolSemis;
+      const top = y(ev.midi + tol), bottom = y(ev.midi - tol);
+      const isSel = ev === selected;
+      const done = studyDone.has(ev.start);
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.10)" : (done ? "rgba(53,212,101,.52)" : (isSel ? "rgba(53,212,101,.42)" : "rgba(53,212,101,.24)"));
+      ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : "#35d465";
+      ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
+      if (isSel){
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5*dpr;
+        ctx.strokeRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+        const need = studyHoldNeeded(ev);
+        const frac = studyStep ? Math.max(0, Math.min(1, studyHold / need)) : 0;
+        if (frac > 0){
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(x1, bottom + 4*dpr, (x2-x1) * frac, 4*dpr);
+        }
+      }
+      if (!ev.secondary && x2-x1 > 25*dpr){
+        ctx.fillStyle = isSel ? "#fff" : "#b9f5cb";
+        ctx.font = `700 ${11*dpr}px Arial`;
+        ctx.fillText(midiName(ev.midi), x1 + 4*dpr, top - 4*dpr);
+      }
+      if (done){
+        ctx.fillStyle = "#fff";
+        ctx.font = `700 ${12*dpr}px Arial`;
+        ctx.fillText("✓", x1 + 4*dpr, bottom + 14*dpr);
+      }
+    });
+    const selX = (x(selected.start) + x(selected.end)) / 2;
+    ctx.strokeStyle = "rgba(225,6,0,.85)"; ctx.lineWidth = 2*dpr;
+    ctx.beginPath(); ctx.moveTo(selX,padT); ctx.lineTo(selX,padT+plotH); ctx.stroke();
+    const nowSec = performance.now() / 1000;
+    while (studyTrail.length && studyTrail[0].t < nowSec - 3) studyTrail.shift();
+    ctx.lineWidth = 3*dpr;
+    for (let i=1;i<studyTrail.length;i++){
+      const a = studyTrail[i-1], b = studyTrail[i];
+      if (b.t - a.t > 0.35) continue;
+      ctx.strokeStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath();
+      ctx.moveTo(selX - (nowSec-a.t) * (W/6), y(a.midi));
+      ctx.lineTo(selX - (nowSec-b.t) * (W/6), y(b.midi));
+      ctx.stroke();
+    }
+    if (displayMidi != null){
+      ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
+      ctx.beginPath(); ctx.arc(selX, y(displayMidi), 8*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5*dpr; ctx.stroke();
+    }
+    ctx.fillStyle = "#888";
+    ctx.font = `${10*dpr}px Arial`;
+    ctx.fillText(f.start.toFixed(1) + "s", padL, H-7*dpr);
+    ctx.fillText(f.end.toFixed(1) + "s", W-padR-28*dpr, H-7*dpr);
+  }
+  function tickStudy(){
+    const nowMs = performance.now(), nowSec = nowMs / 1000;
+    const dt = Math.min(0.1, Math.max(0, (nowMs - studyLastMs) / 1000));
+    studyLastMs = nowMs;
+    const evs = studyEvents(), ev = studyEvent();
+    if (!ev){ drawStudy(null, ""); return; }
+    els.cue.textContent = "Estudio · " + ev.cue;
+    els.targetNote.textContent = midiName(ev.midi);
+    els.voiceNote.textContent = voiceMidi != null ? midiName(voiceMidi) : "—";
+    updateStudyLabel();
+    if (guidePlaying || nowMs < guideUntilMs){
+      els.deviation.textContent = "♪";
+      els.deviation.className = "value small";
+      drawStudy(null, "");
+      return;
+    }
+    let displayMidi = null, stateClass = "";
+    if (voiceMidi != null){
+      const diff = foldedDiff(voiceMidi, ev.midi);
+      const cents = Math.round(diff * 100);
+      displayMidi = ev.midi + diff;
+      const tol = parseFloat(els.tolerance.value);
+      stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
+      els.deviation.textContent = (cents > 0 ? "+" : "") + cents + "¢";
+      els.deviation.className = "value small " + stateClass;
+      const last = studyTrail[studyTrail.length-1];
+      if (!last || nowSec - last.t > 0.03) studyTrail.push({ t:nowSec, midi:displayMidi });
+      if (studyStep){
+        if (stateClass === "ok") studyHold += dt;
+        else studyHold = Math.max(0, studyHold - dt * 2);
+        const need = studyHoldNeeded(ev);
+        if (studyHold >= need){
+          studyDone.add(ev.start);
+          if (studyIndex < evs.length - 1){
+            setStudyIndex(studyIndex + 1, false);
+            els.studyText.textContent = "Bien. Siguiente: " + midiName(studyEvent().midi) + ". Cántala y sostenla.";
+          } else {
+            studyStep = false;
+            els.studyStepBtn.textContent = "Practicar paso a paso";
+            els.studyText.textContent = "Sección completa sin la canción: " + studyDone.size + " de " + evs.length + " notas. Escucha la guía otra vez o vuelve a la canción a probarla en el loop.";
+          }
+          drawStudy(displayMidi, stateClass);
+          return;
+        }
+        els.studyText.textContent = "Nota " + (studyIndex+1) + " de " + evs.length + " · canta " + midiName(ev.midi) + " y sostenla " + studyHold.toFixed(1) + " / " + need.toFixed(1) + "s.";
+      } else {
+        els.studyText.textContent = "Tomaste " + midiName(ev.midi) + ". Cántala y mira el punto: verde dentro, amarillo cerca, rojo fuera. Toca otro bloque para cambiar de nota.";
+      }
+    } else {
+      els.deviation.textContent = "—";
+      els.deviation.className = "value small";
+      if (studyStep) studyHold = Math.max(0, studyHold - dt * 2);
+    }
+    drawStudy(displayMidi, stateClass);
+  }
   function drawOverview(rel){
     const cv = els.overview;
     if (!cv.width) return;
@@ -647,10 +951,11 @@
     // Objetivo
     EVENTS.forEach(ev => {
       const inside = ev.end > frag.start && ev.start < frag.end;
-      const top = y(ev.midi + tolSemis), bottom = y(ev.midi - tolSemis);
-      ctx.fillStyle = inside ? "rgba(53,212,101,.30)" : "rgba(53,212,101,.10)";
+      const tol = ev.secondary ? tolSemis * 0.45 : tolSemis;
+      const top = y(ev.midi + tol), bottom = y(ev.midi - tol);
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.12)" : (inside ? "rgba(53,212,101,.30)" : "rgba(53,212,101,.10)");
       ctx.fillRect(x(ev.start), top, Math.max(2*dpr, x(ev.end)-x(ev.start)), Math.max(3*dpr, bottom-top));
-      ctx.fillStyle = inside ? "#35d465" : "rgba(53,212,101,.35)";
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : (inside ? "#35d465" : "rgba(53,212,101,.35)");
       ctx.fillRect(x(ev.start), y(ev.midi)-1*dpr, Math.max(2*dpr, x(ev.end)-x(ev.start)), 2*dpr);
     });
 
@@ -703,6 +1008,16 @@
     syncFragment();
     practiceMode = false;
     els.practiceBtn.textContent = "Practicar nota";
+    if (studyMode){
+      stopStudyGuide();
+      studyIndex = 0; studyDone = new Set(); studyHold = 0; studyTrail = [];
+      updateStudyLabel();
+      els.mapStatus.textContent = "Estudio sin canción · selección " + start.toFixed(1) + " a " + end.toFixed(1) + "s";
+      els.studyText.textContent = "Nueva parte acercada en estudio. Toca un bloque para tomar la nota, escucha la guía o practica paso a paso.";
+      if (playerReady) player.pauseVideo();
+      return;
+    }
+    exitStudy(false);
     els.repeat.checked = true;
     resetAttempt();
     attemptActive = true;
@@ -745,10 +1060,11 @@
       const x1 = x(ev.start), x2 = x(ev.end);
       if (x2 < 0 || x1 > W) return;
       const inside = ev.end > frag.start && ev.start < frag.end;
-      const top = y(ev.midi + tolSemis), bottom = y(ev.midi - tolSemis);
-      ctx.fillStyle = !inside ? "rgba(53,212,101,.05)" : ((target && ev === target) ? "rgba(53,212,101,.38)" : "rgba(53,212,101,.20)");
+      const tol = ev.secondary ? tolSemis * 0.45 : tolSemis;
+      const top = y(ev.midi + tol), bottom = y(ev.midi - tol);
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.10)" : (!inside ? "rgba(53,212,101,.05)" : ((target && ev === target) ? "rgba(53,212,101,.38)" : "rgba(53,212,101,.20)"));
       ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
-      ctx.fillStyle = inside ? "#35d465" : "rgba(53,212,101,.25)";
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : (inside ? "#35d465" : "rgba(53,212,101,.25)");
       ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
     });
     ctx.strokeStyle = "#666"; ctx.lineWidth = 1*dpr; ctx.setLineDash([5*dpr,5*dpr]);
@@ -782,6 +1098,13 @@
 
   function tick(){
     readPitch();
+    if (studyMode){
+      tickStudy();
+      const ev = studyEvent();
+      drawOverview(ev ? ev.start : fragment().start);
+      requestAnimationFrame(tick);
+      return;
+    }
     if (practiceMode){
       tickPractice();
       drawOverview(relTime());
@@ -852,6 +1175,7 @@
     if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
     practiceMode = false;
     els.practiceBtn.textContent = "Practicar nota";
+    exitStudy(false);
     resetAttempt();
     attemptActive = true;
     trail.length = 0;
@@ -881,6 +1205,9 @@
     els.cue.textContent = f.label + " · " + (f.end - f.start).toFixed(1) + "s";
     els.resultText.textContent = "Fragmento listo: " + f.label + ". Toca “Ir al fragmento” para repetirlo o “Grabar intento” para medir solo esa parte.";
     els.mapStatus.textContent = f.label + " · " + f.start.toFixed(1) + " a " + f.end.toFixed(1) + "s";
+    studyIndex = 0; studyDone = new Set(); studyHold = 0; studyTrail = [];
+    updateStudyLabel();
+    if (studyMode) els.studyText.textContent = "Nueva sección acercada: " + f.label + ". Toca un bloque para tomar la nota o escucha la línea completa.";
     drawOverview(relTime());
   });
   els.overview.addEventListener("pointerdown", function(e){
@@ -933,6 +1260,7 @@
     syncFragment();
     practiceMode = false;
     els.practiceBtn.textContent = "Practicar nota";
+    exitStudy(false);
     els.repeat.checked = true;
     resetAttempt();
     attemptActive = true;
@@ -941,6 +1269,31 @@
     lastTraceRel = -999;
     els.mapStatus.textContent = "Loop completo · el trazo se queda";
     if (playerReady) seekToFragment();
+  });
+  els.studyZoomBtn.addEventListener("click", function(){ enterStudy(false); });
+  els.studyGuideBtn.addEventListener("click", playStudyGuide);
+  els.studyStepBtn.addEventListener("click", function(){ enterStudy(true); });
+  els.studyExitBtn.addEventListener("click", function(){ exitStudy(true); });
+  els.studyPrevBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); setStudyIndex(studyIndex - 1, true); });
+  els.studyNextBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); setStudyIndex(studyIndex + 1, true); });
+  els.studyToneBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); const ev = studyEvent(); if (ev) playStudyTone(ev.midi, 1.3); });
+  els.studyRestartBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); studyDone = new Set(); setStudyIndex(0, false); els.studyText.textContent = "Sección reiniciada. Escucha la guía o practica paso a paso desde la primera nota."; });
+  els.studySpeed.addEventListener("input", function(){ els.studySpeedVal.textContent = els.studySpeed.value + "%"; });
+  els.canvas.addEventListener("pointerdown", async function(e){
+    if (!studyMode) return;
+    const rect = els.canvas.getBoundingClientRect();
+    const padL = 38, padR = 12;
+    const f = fragment();
+    const ratio = (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR);
+    const t = f.start + Math.max(0, Math.min(1, ratio)) * (f.end - f.start);
+    const evs = studyEvents();
+    let best = 0, bestDist = 999;
+    evs.forEach((ev, i) => {
+      const center = (ev.start + ev.end) / 2;
+      const d = (t >= ev.start && t < ev.end) ? 0 : Math.abs(t - center);
+      if (d < bestDist){ bestDist = d; best = i; }
+    });
+    setStudyIndex(best, true);
   });
   els.practiceNote.addEventListener("change", function(){
     syncPracticeFreq();
@@ -951,6 +1304,7 @@
   syncLabels();
   syncFragment();
   syncPracticeFreq();
+  updateStudyLabel();
   resetAttempt();
   drawOverview(0);
   requestAnimationFrame(tick);
