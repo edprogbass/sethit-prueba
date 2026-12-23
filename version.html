@@ -24,6 +24,7 @@
   #nivel{height:100%;width:0;background:#37d67a}
   canvas{width:100%;height:280px;background:#1a1a1a;border-radius:14px}
   #ayuda{color:#888;font-size:14px;margin-top:8px}
+  #ayuda b{color:#ff9800}
   #marcas,#notas{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
   .marca,.notaChip{background:#2a2a2a;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:700;cursor:pointer}
   .marca b{color:#ffb300}
@@ -47,8 +48,8 @@
   <div id="tiempo">0:00</div>
   <div id="caja"><div id="nivel"></div></div>
   <canvas id="grafica"></canvas>
-  <div id="ayuda">Al detener, toca la gráfica para saltar a ese momento</div>
-  <button id="filtro">🧹 Filtro limpio: ON</button>
+  <div id="ayuda"><b>Puntos naranjas:</b> lo que quitó el filtro · toca la gráfica para saltar</div>
+  <button id="filtro">🧹 Limpieza: Normal (toca para cambiar)</button>
   <div class="fila partes">
     <button data-parte="Intro">Intro</button>
     <button data-parte="Verso">Verso</button>
@@ -64,14 +65,21 @@
 <script>
 const $=id=>document.getElementById(id);
 const nombres=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const nivelesLimpieza={
+  suave: {radio:2,minVals:2,salto:9,cand:4, minDur:100},
+  normal:{radio:4,minVals:4,salto:6,cand:8, minDur:160},
+  fuerte:{radio:6,minVals:6,salto:5,cand:12,minDur:220}
+};
+let nivelLimpieza='normal';
 let ctx=null,stream=null,an=null,buf=null,loopOn=false;
 let estado='espera';
-let puntos=[],puntosLimpios=[],marcas=[],suave=null,filtro=true;
+let puntos=[],puntosLimpios=[],marcas=[],suave=null;
 let recAccum=0,recStart=0,duracion=0;
 let playPos=0,playStart=0,playIdx=0;
 let osc=null,oscGain=null;
 let mediaRec=null,chunks=[];
 
+function filtroOn(){return nivelLimpieza!=='off';}
 function fmt(ms){
   const s=Math.max(0,Math.floor(ms/1000));
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -83,7 +91,7 @@ function posPlay(){
   return estado==='reproduciendo'?playPos+performance.now()-playStart:playPos;
 }
 function activos(){
-  return (filtro&&puntosLimpios.length)?puntosLimpios:puntos;
+  return (filtroOn()&&puntosLimpios.length)?puntosLimpios:puntos;
 }
 function actualizarBotones(){
   $('play').disabled=!['detenido','pausaPlay','pausaGrab'].includes(estado);
@@ -93,7 +101,7 @@ function actualizarBotones(){
 }
 function mostrarMidi(midi){
   if(midi===null||midi===undefined){$('nota').textContent='—';$('hz').textContent='';return;}
-  const m=filtro&&puntosLimpios.length?Math.round(midi):midi;
+  const m=filtroOn()&&puntosLimpios.length?Math.round(midi):midi;
   const c=Math.round(m);
   $('nota').textContent=nombres[((c%12)+12)%12];
   $('hz').textContent=(440*Math.pow(2,(m-69)/12)).toFixed(1)+' Hz';
@@ -132,24 +140,33 @@ document.querySelectorAll('[data-parte]').forEach(b=>{
   };
 });
 $('filtro').onclick=()=>{
-  filtro=!filtro;
-  $('filtro').textContent=filtro?'🧹 Filtro limpio: ON':'🧹 Filtro limpio: OFF (crudo)';
-  $('filtro').classList.toggle('off',!filtro);
-  if(filtro&&puntos.length&&!puntosLimpios.length)limpiar();
+  const orden=['normal','suave','fuerte','off'];
+  nivelLimpieza=orden[(orden.indexOf(nivelLimpieza)+1)%orden.length];
+  const etiqueta={suave:'Suave',normal:'Normal',fuerte:'Fuerte',off:'OFF (crudo)'}[nivelLimpieza];
+  $('filtro').textContent='🧹 Limpieza: '+etiqueta+' (toca para cambiar)';
+  $('filtro').classList.toggle('off',!filtroOn());
+  if(filtroOn()&&puntos.length)limpiar();
   construirLista();
   const act=activos();
   if(act[playIdx])mostrarMidi(act[playIdx].midi);
+  $('estado').textContent={
+    suave:'Limpieza suave: rescata notas cortas y graves',
+    normal:'Limpieza normal',
+    fuerte:'Limpieza fuerte: quita más, puede borrar notas',
+    off:'Crudo, sin limpieza, con barridos'
+  }[nivelLimpieza];
   dibujar();
 };
 
 function limpiar(){
+  const cfg=nivelesLimpieza[nivelLimpieza];
   const src=puntos.map(p=>({t:p.t,
-    midi:(p.midi!==null&&p.midi>=48&&p.midi<=80)?p.midi:null}));
+    midi:(p.midi!==null&&p.midi>=50&&p.midi<=80)?p.midi:null}));
   const med=src.map((p,i)=>{
     const vals=[];
-    for(let j=Math.max(0,i-4);j<=Math.min(src.length-1,i+4);j++)
+    for(let j=Math.max(0,i-cfg.radio);j<=Math.min(src.length-1,i+cfg.radio);j++)
       if(src[j].midi!==null)vals.push(src[j].midi);
-    if(vals.length<4)return{t:p.t,midi:null};
+    if(vals.length<cfg.minVals)return{t:p.t,midi:null};
     vals.sort((a,b)=>a-b);
     return{t:p.t,midi:vals[Math.floor(vals.length/2)]};
   });
@@ -161,19 +178,20 @@ function limpiar(){
       return p;
     }
     nulos=0;
-    if(ultimo===null||Math.abs(p.midi-ultimo)<=6){
+    if(ultimo===null||Math.abs(p.midi-ultimo)<=cfg.salto){
       ultimo=p.midi;cand=null;candN=0;return p;
     }
     if(cand!==null&&Math.abs(p.midi-cand)<=1)candN++;
     else{cand=p.midi;candN=1;}
-    if(candN>=8){ultimo=p.midi;cand=null;candN=0;return p;}
+    if(candN>=cfg.cand){ultimo=p.midi;cand=null;candN=0;return p;}
     return{t:p.t,midi:null};
   });
 }
 function construirLista(){
   $('notas').innerHTML='';
   $('notasLabel').style.display='none';
-  if(!filtro||!puntosLimpios.length)return;
+  if(!filtroOn()||!puntosLimpios.length)return;
+  const minDur=nivelesLimpieza[nivelLimpieza].minDur;
   let runs=[],cur=null;
   puntosLimpios.forEach(p=>{
     const n=p.midi===null?null:Math.round(p.midi);
@@ -190,7 +208,7 @@ function construirLista(){
       prev2.fin=r.fin;merged.pop();
     }else merged.push({...r});
   });
-  const notas=merged.filter(r=>r.nota!==null&&(r.fin-r.ini)>=160);
+  const notas=merged.filter(r=>r.nota!==null&&(r.fin-r.ini)>=minDur);
   if(!notas.length)return;
   $('notasLabel').style.display='block';
   notas.forEach(r=>{
@@ -241,6 +259,15 @@ function dibujar(){
     g.fillStyle='#ffb300';g.font='bold 24px system-ui';
     g.fillText(mk.parte,mx+8,30);
   });
+  if(filtroOn()&&puntosLimpios.length){
+    g.fillStyle='rgba(255,152,0,.75)';
+    puntos.forEach((p,i)=>{
+      if(p.midi===null||p.midi<minM||p.midi>maxM)return;
+      if(puntosLimpios[i]&&puntosLimpios[i].midi!==null)return;
+      const px=x(p.t);if(px<0||px>w)return;
+      g.fillRect(px-2,y(p.midi)-2,5,5);
+    });
+  }
   g.strokeStyle='#37d67a';g.lineWidth=5;g.lineJoin='round';
   g.beginPath();let dib=false;
   activos().forEach(p=>{
@@ -323,8 +350,9 @@ $('stop').onclick=()=>{
   if(['grabando','pausaGrab'].includes(estado)){
     recAccum=tiempoGrab();duracion=recAccum;playPos=0;estado='detenido';
     try{if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();}catch(e){}
-    limpiar();construirLista();
-    $('estado').textContent='⏹ Grabado: '+fmt(duracion)+'. ▶ Play toca las notas limpias.';
+    if(filtroOn())limpiar();
+    construirLista();
+    $('estado').textContent='⏹ Grabado: '+fmt(duracion)+'. ▶ Play toca las notas.';
   }else if(['reproduciendo','pausaPlay'].includes(estado)){
     pararOsc();playPos=0;estado='detenido';
     $('estado').textContent='⏹ Reproducción detenida';
@@ -342,7 +370,7 @@ $('play').onclick=async()=>{
   }
   playIdx=buscarIndice(playPos);
   playStart=performance.now();estado='reproduciendo';
-  $('estado').textContent=filtro?
+  $('estado').textContent=filtroOn()?
     '▶ Tocando las notas limpias. Tócalas con el bajo.':
     '▶ Tocando lo crudo, con barridos.';
   actualizarBotones();
@@ -375,9 +403,9 @@ function loop(){
       if(osc){
         if(p.midi===null)silencio();
         else{
-          const m=filtro?Math.round(p.midi):p.midi;
+          const m=filtroOn()?Math.round(p.midi):p.midi;
           osc.frequency.setTargetAtTime(
-            440*Math.pow(2,(m-69)/12),ctx.currentTime,filtro?0.01:0.03);
+            440*Math.pow(2,(m-69)/12),ctx.currentTime,filtroOn()?0.01:0.03);
           oscGain.gain.setTargetAtTime(0.22,ctx.currentTime,0.03);
         }
       }
