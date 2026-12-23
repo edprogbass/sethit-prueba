@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 14 · Moana</title>
+<title>Prueba canto 15 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -60,7 +60,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 14</span></h1>
+    <h1>CANTO <span>PRUEBA 15</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -124,7 +124,7 @@
 (function(){
   "use strict";
   const VIDEO_ID = "_nVJl4-o2XA";
-  let chorusStart = 45.0; // medido en captura: el coro sonaba con la grafica en -4.5s
+  let chorusStart = 44.3; // medido: coro audible en video 0:44.5 con grafica en -0.7s y BT en 200ms
   const FRAGMENT_END = 16.4;
   const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
@@ -465,11 +465,6 @@
     ctx.moveTo(nowX - 6*dpr, padT); ctx.lineTo(nowX + 6*dpr, padT); ctx.lineTo(nowX, padT + 9*dpr);
     ctx.closePath(); ctx.fill();
 
-    // Sincronia: tiempo del video y de la grafica, para corregir con numeros.
-    ctx.fillStyle = "rgba(255,255,255,.6)";
-    ctx.font = `${11*dpr}px Arial`;
-    ctx.fillText("video " + fmtTime(videoTime()) + " · gráfica " + rel.toFixed(1) + "s", padL + 6*dpr, padT + 14*dpr);
-
     // Nota en practica: linea amarilla punteada para cantarla despues de oirla
     if (practiceNote && performance.now() < practiceNote.until){
       const yy = y(practiceNote.midi);
@@ -512,6 +507,15 @@
       ctx.beginPath(); ctx.arc(nowX, yy, 7*dpr, 0, Math.PI*2); ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
     }
+
+    // Sincronia abajo a la izquierda: tiempo del video y de la grafica.
+    const syncText = "video " + fmtTime(videoTime()) + " · gráfica " + rel.toFixed(1) + "s";
+    ctx.font = `${11*dpr}px Arial`;
+    const syncW = ctx.measureText(syncText).width;
+    ctx.fillStyle = "rgba(0,0,0,.65)";
+    ctx.fillRect(padL + 2*dpr, padT + plotH - 19*dpr, syncW + 10*dpr, 16*dpr);
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.fillText(syncText, padL + 7*dpr, padT + plotH - 7*dpr);
   }
 
 
