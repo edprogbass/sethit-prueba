@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba micrófono</title>
+<style>
+  body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:24px}
+  button{width:100%;padding:22px;font-size:22px;font-weight:800;border:0;border-radius:999px;background:#ffb300;color:#111}
+  #estado{font-size:20px;margin:24px 0}
+  #caja{height:34px;background:#333;border-radius:999px;overflow:hidden}
+  #nivel{height:100%;width:0;background:#37d67a}
+</style>
+</head>
+<body>
+  <button id="btn">🎤 Encender micrófono</button>
+  <div id="estado">Apagado</div>
+  <div id="caja"><div id="nivel"></div></div>
+<script>
+const btn=document.getElementById('btn');
+const estado=document.getElementById('estado');
+const nivel=document.getElementById('nivel');
+btn.onclick=async()=>{
+  try{
+    estado.textContent='Pidiendo permiso...';
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false,noiseSuppression:false,autoGainControl:false
+    }});
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ctx.createMediaStreamSource(stream);
+    const an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+    const datos=new Uint8Array(an.fftSize);
+    estado.textContent='✅ Micrófono encendido. Habla o canta.';
+    btn.textContent='Micrófono encendido';
+    (function medir(){
+      an.getByteTimeDomainData(datos);
+      let suma=0;
+      for(const v of datos){const x=(v-128)/128; suma+=x*x;}
+      const rms=Math.sqrt(suma/datos.length);
+      nivel.style.width=Math.min(100,rms*300)+'%';
+      requestAnimationFrame(medir);
+    })();
+  }catch(e){
+    estado.textContent='❌ '+e.name+': '+e.message;
+  }
+};
+</script>
+</body>
+</html>
