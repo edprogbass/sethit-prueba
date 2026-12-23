@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 16 · Moana</title>
+<title>Prueba canto 17 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -27,13 +27,16 @@
   .octave-bar button { padding:11px 8px; font-size:14px; }
   .octave-bar button.active { background:#3a0505; border:1px solid #e10600; color:#fff; }
   .graph-wrap { position:relative; }
-  canvas#strip { width:100%; height:min(54vh,440px); min-height:310px; display:block; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:14px; touch-action:none; cursor:grab; }
+  canvas#strip { width:100%; height:min(48vh,400px); min-height:300px; display:block; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:14px; touch-action:none; cursor:grab; }
   canvas#strip:active { cursor:grabbing; }
   #playFlash { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:76px; font-weight:900; color:#fff; text-shadow:0 2px 18px rgba(0,0,0,.8); opacity:0; pointer-events:none; transition:opacity .18s ease; }
   #playFlash.show { opacity:.92; }
   #resetViewBtn { position:absolute; top:10px; right:10px; width:auto; padding:8px 11px; font-size:13px; background:rgba(20,20,20,.88); border:1px solid #444; border-radius:999px; }
   .gesture-hint { color:#aaa; font-size:13px; text-align:center; margin:8px 2px 0; line-height:1.4; }
   .gesture-hint b { color:#fff; }
+  .legend { display:flex; justify-content:center; gap:16px; font-size:13px; color:#ccc; margin:8px 2px 0; }
+  .legend .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+  .graph-wrap { margin-top:8px; }
   .note-bar { display:grid; grid-template-columns:auto repeat(5,1fr); gap:7px; align-items:center; margin:12px 0 0; }
   .note-bar .note-label { color:#aaa; font-size:13px; }
   .note-bar button { padding:12px 4px; font-size:15px; }
@@ -64,11 +67,20 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 16</span></h1>
+    <h1>CANTO <span>PRUEBA 17</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
   <div class="player-wrap"><div id="player"></div></div>
+
+  <div class="graph-wrap">
+    <canvas id="strip"></canvas>
+    <div id="playFlash">▶</div>
+    <button id="resetViewBtn" type="button">↺ Vista</button>
+  </div>
+  <div class="gesture-hint"><b>Tap</b>: play / pause &nbsp;·&nbsp; <b>Arrastra</b>: adelante / atrás &nbsp;·&nbsp; <b>Pellizca</b>: acercar &nbsp;·&nbsp; <b>Mantén presionada una nota</b>: oírla</div>
+
+  <div class="legend"><span><span class="dot" style="background:#35d465"></span>En la nota</span><span><span class="dot" style="background:#ffd23f"></span>Cerca</span><span><span class="dot" style="background:#ff4d42"></span>Fuera</span></div>
 
   <div class="status">
     <div class="pill">Video: <b id="videoStatus">cargando…</b></div>
@@ -84,16 +96,14 @@
   </div>
 
   <div class="octave-bar">
+    <button class="secondary active" id="headphonesBtn">🎧 Con audífonos</button>
+    <button class="secondary" id="liteBtn">🔊 Sin audífonos · Lite</button>
+  </div>
+
+  <div class="octave-bar">
     <button class="secondary active" id="octaveSameBtn">Canto en esta octava</button>
     <button class="secondary" id="octaveDownBtn">Canto una octava abajo</button>
   </div>
-
-  <div class="graph-wrap">
-    <canvas id="strip"></canvas>
-    <div id="playFlash">▶</div>
-    <button id="resetViewBtn" type="button">↺ Vista</button>
-  </div>
-  <div class="gesture-hint"><b>Tap</b>: play / pause &nbsp;·&nbsp; <b>Arrastra</b>: adelante / atrás &nbsp;·&nbsp; <b>Pellizca</b>: acercar &nbsp;·&nbsp; <b>Mantén presionada una nota</b>: oírla</div>
 
   <div class="note-bar">
     <span class="note-label">Oír nota:</span>
@@ -126,7 +136,7 @@
     <div class="row"><label for="latency">Retraso BT</label><input id="latency" type="range" min="0" max="400" step="10" value="200"><span id="latencyVal">200ms</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan. El nivel de exigencia cambia cuánto perdona: Niño ±120¢ con línea muy suave, Principiante ±90¢, Cantante ±60¢ y Pro ±35¢ con la línea casi real. Si mueves Suavidad o Tolerancia a mano, queda tu ajuste personalizado y se guarda. La desviación en centavos siempre es la real. “Sensibilidad” es solo el micrófono: súbela si no detecta la voz, bájala si se mete la pista o el ruido.</div>
+    <div class="note" id="help">La línea de tu voz ahora es gruesa y se pinta sola: verde si estás en la nota, amarilla si estás cerca y roja si estás fuera, según tu nivel de exigencia. Sin audífonos toca “Sin audífonos · Lite”: intenta quitar la bocina del micrófono para que no tengas que cantar tan fuerte. La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan. El nivel de exigencia cambia cuánto perdona: Niño ±120¢ con línea muy suave, Principiante ±90¢, Cantante ±60¢ y Pro ±35¢ con la línea casi real. Si mueves Suavidad o Tolerancia a mano, queda tu ajuste personalizado y se guarda. La desviación en centavos siempre es la real. “Sensibilidad” es solo el micrófono: súbela si no detecta la voz, bájala si se mete la pista o el ruido.</div>
   </section>
 </main>
 
@@ -173,6 +183,8 @@
   let jumpConfirm = 4; // lecturas para confirmar un brinco grande
   let historyMax = 7; // lecturas de la mediana que quita brincos cortos
   let currentProfile = "principiante";
+  let liteMode = false; // sin audifonos: la bocina se mete al microfono
+  try { liteMode = localStorage.getItem("cantoLite") === "1"; } catch(e){}
   let applyingProfile = false;
   let smoothMidi = null; // voz suavizada que se dibuja
   let toneUntil = 0; // mientras suena un tono de practica, el microfono no lo sigue
@@ -240,7 +252,7 @@
     let rms = 0;
     for (let i=0;i<buf.length;i++) rms += buf[i]*buf[i];
     rms = Math.sqrt(rms/buf.length);
-    if (rms < 0.012) return null;
+    if (rms < (liteMode ? 0.008 : 0.012)) return null;
     const W = 1024;
     const tauMin = Math.max(2, Math.floor(sampleRate / 1000));
     const tauMax = Math.min(Math.floor(sampleRate / 65), buf.length - W - 1);
@@ -292,7 +304,9 @@
     try{
       els.micStatus.textContent = "pidiendo permiso…";
       micStream = await navigator.mediaDevices.getUserMedia({
-        audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+        audio: liteMode
+          ? { echoCancellation:true, noiseSuppression:false, autoGainControl:true }
+          : { echoCancellation:false, noiseSuppression:false, autoGainControl:false }
       });
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       await audioCtx.resume();
@@ -303,7 +317,7 @@
       analyser.fftSize = 2048;
       source.connect(gainNode);
       gainNode.connect(analyser);
-      els.micStatus.textContent = "activo";
+      els.micStatus.textContent = liteMode ? "activo · Lite" : "activo";
       $("micBtn").textContent = "Micrófono activo";
       return true;
     }catch(err){
@@ -411,6 +425,7 @@
     const x = t => nowX + (t - rel) * pxPerSec;
     const y = midi => padT + (1 - (midi - minMidi) / view.pitchSpan) * plotH;
     const tolSemis = parseFloat(els.tolerance.value) / 100;
+    const stateColor = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : (stateClass === "out" ? "#ff4d42" : "#e10600"));
 
     // Rejilla de notas
     ctx.font = `${11*dpr}px Arial`;
@@ -445,14 +460,20 @@
         ? "rgba(255,210,63,.50)"
         : (ev.secondary
           ? "rgba(53,212,101,.10)"
-          : (isTarget ? "rgba(53,212,101,.42)" : "rgba(53,212,101,.22)"));
+          : (isTarget
+            ? (stateClass === "ok" ? "rgba(53,212,101,.55)" : (stateClass === "near" ? "rgba(255,210,63,.45)" : (stateClass === "out" ? "rgba(255,77,66,.35)" : "rgba(53,212,101,.42)")))
+            : "rgba(53,212,101,.22)"));
       ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+      if (isTarget && stateClass){
+        ctx.strokeStyle = stateColor; ctx.lineWidth = 2*dpr;
+        ctx.strokeRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+      }
       if (isGuide){
         ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2*dpr;
         ctx.strokeRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
       }
       ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : "#35d465";
-      ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
+      ctx.fillRect(x1, y(ev.midi)-1.5*dpr, Math.max(3*dpr, x2-x1), 3*dpr);
       if (x2 - x1 > 36*dpr && !ev.secondary){
         ctx.fillStyle = "rgba(255,255,255,.85)";
         ctx.font = `700 ${11*dpr}px Arial`;
@@ -472,10 +493,12 @@
       ctx.fillText(t + "s", xx - 7*dpr, padT + plotH + 16*dpr);
     }
 
-    // Linea de ahora
-    ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
+    // Zona de impacto tipo Guitar Hero: la linea de ahora cambia de color
+    ctx.fillStyle = "rgba(255,255,255,.05)";
+    ctx.fillRect(nowX - 9*dpr, padT, 18*dpr, plotH);
+    ctx.strokeStyle = stateColor; ctx.lineWidth = 2.5*dpr;
     ctx.beginPath(); ctx.moveTo(nowX,padT); ctx.lineTo(nowX,padT+plotH); ctx.stroke();
-    ctx.fillStyle = "#e10600";
+    ctx.fillStyle = stateColor;
     ctx.beginPath();
     ctx.moveTo(nowX - 6*dpr, padT); ctx.lineTo(nowX + 6*dpr, padT); ctx.lineTo(nowX, padT + 9*dpr);
     ctx.closePath(); ctx.fill();
@@ -495,32 +518,34 @@
       }
     }
 
-    // Trazo de la voz, con curvas para que no se vea quebrado
+    // Trazo de la voz grueso y por color: verde en la nota, amarillo cerca,
+    // rojo fuera. Cada segmento guarda como ibas en ese momento.
     while (trail.length && trail[0].t < rel - 25) trail.shift();
-    ctx.lineWidth = 3*dpr;
-    ctx.strokeStyle = "#fff";
     ctx.lineJoin = "round"; ctx.lineCap = "round";
-    let drawing = false;
-    ctx.beginPath();
-    for (let i=0;i<trail.length;i++){
-      const p = trail[i];
-      const px = x(p.t), py = y(p.midi);
-      if (i === 0 || p.t - trail[i-1].t > 0.35 || Math.abs(p.midi - trail[i-1].midi) > 2.5){
-        if (drawing) ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(px, py); drawing = true;
-      } else {
-        const prev = trail[i-1];
-        const mx = (x(prev.t) + px) / 2, my = (y(prev.midi) + py) / 2;
-        ctx.quadraticCurveTo(x(prev.t), y(prev.midi), mx, my);
-        if (i === trail.length - 1) ctx.lineTo(px, py);
+    const segColor = st => st === "ok" ? "#35d465" : (st === "near" ? "#ffd23f" : (st === "out" ? "#ff4d42" : "#ffffff"));
+    for (let pass=0; pass<2; pass++){
+      ctx.lineWidth = (pass === 0 ? 12 : 6) * dpr; // brillo abajo, nucleo arriba
+      ctx.globalAlpha = pass === 0 ? 0.16 : 1;
+      for (let i=1;i<trail.length;i++){
+        const prev = trail[i-1], p = trail[i];
+        if (p.t - prev.t > 0.35 || Math.abs(p.midi - prev.midi) > 2.5) continue;
+        ctx.strokeStyle = segColor(p.state || prev.state);
+        ctx.beginPath();
+        ctx.moveTo(x(prev.t), y(prev.midi));
+        ctx.lineTo(x(p.t), y(p.midi));
+        ctx.stroke();
       }
     }
-    if (drawing) ctx.stroke();
+    ctx.globalAlpha = 1;
     if (displayMidi != null){
-      const yy = clamp(y(displayMidi), padT + 8*dpr, padT + plotH - 8*dpr);
-      ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
-      ctx.beginPath(); ctx.arc(nowX, yy, 7*dpr, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
+      const yy = clamp(y(displayMidi), padT + 10*dpr, padT + plotH - 10*dpr);
+      const dotColor = stateClass ? stateColor : "#ffffff";
+      ctx.fillStyle = dotColor;
+      ctx.globalAlpha = stateClass === "ok" ? 0.28 : 0.16;
+      ctx.beginPath(); ctx.arc(nowX, yy, (stateClass === "ok" ? 18 : 14)*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(nowX, yy, 9*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5*dpr; ctx.stroke();
     }
 
     // Sincronia abajo a la izquierda: tiempo del video y de la grafica.
@@ -867,7 +892,7 @@
 
     if (displayMidi != null && scrubRel == null && rel > -4 && rel < FRAGMENT_END + 1){
       const last = trail[trail.length-1];
-      if (!last || Math.abs(rel-last.t) > 0.03) trail.push({t:rel, midi:displayMidi});
+      if (!last || Math.abs(rel-last.t) > 0.03) trail.push({t:rel, midi:displayMidi, state:stateClass});
     }
 
     draw(rel, target, displayMidi, stateClass);
@@ -970,6 +995,40 @@
   try {
     if (localStorage.getItem("cantoVoiceOffset") === "12") setVoiceOffset(12);
   } catch(e){}
+
+  function updateModeButtons(){
+    $("headphonesBtn").classList.toggle("active", !liteMode);
+    $("liteBtn").classList.toggle("active", liteMode);
+  }
+  async function setLiteMode(on){
+    if (on === liteMode){ updateModeButtons(); return; }
+    liteMode = on;
+    updateModeButtons();
+    try {
+      localStorage.setItem("cantoLite", on ? "1" : "0");
+      if (on){
+        // Sin audifonos no hay retraso Bluetooth: se guarda el valor y va a 0.
+        if (parseFloat(els.latency.value) > 0) localStorage.setItem("cantoLatencyHeadphones", els.latency.value);
+        els.latency.value = 0;
+      } else {
+        els.latency.value = localStorage.getItem("cantoLatencyHeadphones") || 200;
+      }
+    } catch(e){}
+    syncLabels();
+    trail.length = 0;
+    if (micStream){
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null; analyser = null; gainNode = null;
+      els.micStatus.textContent = "reiniciando…";
+      await startMic();
+    }
+    els.help.textContent = on
+      ? "Modo Lite sin audífonos: el teléfono intenta restar el sonido de la bocina del micrófono y sube tu voz sola, para no tener que cantar tan fuerte. Baja un poco el volumen del video y acércate al teléfono. Si la voz se corta o se oye rara, regresa a Con audífonos."
+      : "Modo con audífonos: micrófono limpio, sin cancelación de eco. El Retraso BT regresó a tu valor guardado.";
+  }
+  $("headphonesBtn").addEventListener("click", function(){ setLiteMode(false); });
+  $("liteBtn").addEventListener("click", function(){ setLiteMode(true); });
+  updateModeButtons();
 
   $("micBtn").addEventListener("click", startMic);
   $("chorusBtn").addEventListener("click", function(){
