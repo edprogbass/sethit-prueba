@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 15 · Moana</title>
+<title>Prueba canto 16 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -47,6 +47,10 @@
   .panel { background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:12px; margin-top:10px; }
   .row { display:grid; grid-template-columns:118px 1fr 58px; align-items:center; gap:10px; margin:10px 0; font-size:14px; }
   input[type=range] { width:100%; accent-color:#e10600; }
+  .profile-label { font-size:14px; margin:2px 0 8px; }
+  .profile-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin:0 0 6px; }
+  .profile-bar button { padding:11px 4px; font-size:13px; }
+  .profile-bar button.active { background:#3a0505; border:1px solid #e10600; color:#fff; }
   .check { display:flex; align-items:center; gap:9px; font-size:15px; margin:10px 0 2px; }
   .check input { width:20px; height:20px; accent-color:#e10600; }
   .note { color:#bbb; font-size:13px; line-height:1.45; margin-top:10px; }
@@ -60,7 +64,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 15</span></h1>
+    <h1>CANTO <span>PRUEBA 16</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -109,13 +113,20 @@
   </div>
 
   <section class="panel">
+    <div class="profile-label">Nivel de exigencia</div>
+    <div class="profile-bar">
+      <button type="button" class="secondary profile-btn" data-profile="nino">Niño</button>
+      <button type="button" class="secondary profile-btn active" data-profile="principiante">Principiante</button>
+      <button type="button" class="secondary profile-btn" data-profile="cantante">Cantante</button>
+      <button type="button" class="secondary profile-btn" data-profile="pro">Pro</button>
+    </div>
     <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
     <div class="row"><label for="smooth">Suavidad</label><input id="smooth" type="range" min="0" max="100" step="10" value="80"><span id="smoothVal">80%</span></div>
     <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="90"><span id="toleranceVal">90¢</span></div>
     <div class="row"><label for="latency">Retraso BT</label><input id="latency" type="range" min="0" max="400" step="10" value="200"><span id="latencyVal">200ms</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan.</div>
+    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan. El nivel de exigencia cambia cuánto perdona: Niño ±120¢ con línea muy suave, Principiante ±90¢, Cantante ±60¢ y Pro ±35¢ con la línea casi real. Si mueves Suavidad o Tolerancia a mano, queda tu ajuste personalizado y se guarda. La desviación en centavos siempre es la real. “Sensibilidad” es solo el micrófono: súbela si no detecta la voz, bájala si se mete la pista o el ruido.</div>
   </section>
 </main>
 
@@ -159,6 +170,10 @@
   let voiceMidi = null, voiceFreq = null, lastVoiceAt = 0;
   let pendingMidi = null, pendingCount = 0;
   let voiceOffset = 0; // manual: 0 = misma octava, +12 = canta una octava abajo
+  let jumpConfirm = 4; // lecturas para confirmar un brinco grande
+  let historyMax = 7; // lecturas de la mediana que quita brincos cortos
+  let currentProfile = "principiante";
+  let applyingProfile = false;
   let smoothMidi = null; // voz suavizada que se dibuja
   let toneUntil = 0; // mientras suena un tono de practica, el microfono no lo sigue
   let practiceNote = null; // {midi, until} nota que se esta practicando
@@ -312,7 +327,7 @@
     const freq = autoCorrelate(buf, audioCtx.sampleRate);
     if (freq){
       const midi = 69 + 12*Math.log2(freq/440);
-      // Brinco grande: se confirma con 4 lecturas seguidas antes de mover la linea.
+      // Brinco grande: se confirma con varias lecturas seguidas antes de mover la linea.
       // Asi un error corto del detector no la dispara, pero un salto real de la
       // melodia (E4 a B4) entra casi sin retraso.
       const bigJump = smoothMidi != null && (now - lastVoiceAt) < 350 && Math.abs(midi - smoothMidi) >= 2.2;
@@ -320,12 +335,12 @@
         if (pendingMidi != null && Math.abs(midi - pendingMidi) <= 0.8) pendingCount++;
         else { pendingMidi = midi; pendingCount = 1; }
         lastVoiceAt = now;
-        if (pendingCount < 4) return;
+        if (pendingCount < jumpConfirm) return;
         pitchHistory.length = 0;
       }
       pendingMidi = null; pendingCount = 0;
       pitchHistory.push(midi);
-      if (pitchHistory.length > 7) pitchHistory.shift();
+      while (pitchHistory.length > historyMax) pitchHistory.shift();
       const sorted = [...pitchHistory].sort((a,b)=>a-b);
       const median = sorted[Math.floor(sorted.length/2)];
       // Suavizado: la linea se acerca a la lectura en vez de brincar a ella.
@@ -869,6 +884,11 @@
       localStorage.setItem("cantoSmooth2", els.smooth.value);
       localStorage.setItem("cantoLatency", els.latency.value);
       localStorage.setItem("cantoOffset:" + VIDEO_ID, els.offset.value);
+      localStorage.setItem("cantoTolerance", els.tolerance.value);
+      localStorage.setItem("cantoGain", els.gain.value);
+      localStorage.setItem("cantoProfile", currentProfile);
+      localStorage.setItem("cantoJumpConfirm", String(jumpConfirm));
+      localStorage.setItem("cantoHistoryMax", String(historyMax));
     } catch(e){}
     if (gainNode) gainNode.gain.value = parseFloat(els.gain.value);
   }
@@ -880,8 +900,62 @@
     if (savedLatency != null) els.latency.value = savedLatency;
     const savedOffset = localStorage.getItem("cantoOffset:" + VIDEO_ID);
     if (savedOffset != null) els.offset.value = savedOffset;
+    const savedTolerance = localStorage.getItem("cantoTolerance");
+    if (savedTolerance != null) els.tolerance.value = savedTolerance;
+    const savedGain = localStorage.getItem("cantoGain");
+    if (savedGain != null) els.gain.value = savedGain;
     const savedStart = parseFloat(localStorage.getItem("cantoChorusStart:" + VIDEO_ID));
     if (isFinite(savedStart) && savedStart > 0 && savedStart < 900) chorusStart = savedStart;
+  } catch(e){}
+
+  const PROFILES = {
+    nino:        { tolerance:120, smooth:90, jumpConfirm:5, historyMax:9 },
+    principiante:{ tolerance:90,  smooth:80, jumpConfirm:4, historyMax:7 },
+    cantante:    { tolerance:60,  smooth:60, jumpConfirm:3, historyMax:5 },
+    pro:         { tolerance:35,  smooth:35, jumpConfirm:2, historyMax:3 }
+  };
+  function highlightProfile(){
+    document.querySelectorAll(".profile-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.profile === currentProfile);
+    });
+  }
+  function setProfile(name){
+    const prof = PROFILES[name];
+    if (!prof) return;
+    applyingProfile = true;
+    currentProfile = name;
+    els.tolerance.value = prof.tolerance;
+    els.smooth.value = prof.smooth;
+    jumpConfirm = prof.jumpConfirm;
+    historyMax = prof.historyMax;
+    pitchHistory.length = 0;
+    highlightProfile();
+    syncLabels();
+    applyingProfile = false;
+  }
+  document.querySelectorAll(".profile-btn").forEach(btn => {
+    btn.addEventListener("click", function(){ setProfile(btn.dataset.profile); });
+  });
+  ["smooth","tolerance"].forEach(id => $(id).addEventListener("input", function(){
+    if (applyingProfile) return;
+    currentProfile = "custom"; // ajuste fino manual del usuario
+    highlightProfile();
+    try { localStorage.setItem("cantoProfile", currentProfile); } catch(e){}
+  }));
+  try {
+    const savedProfile = localStorage.getItem("cantoProfile");
+    if (savedProfile && PROFILES[savedProfile]){
+      currentProfile = savedProfile;
+      jumpConfirm = PROFILES[savedProfile].jumpConfirm;
+      historyMax = PROFILES[savedProfile].historyMax;
+    } else if (savedProfile === "custom"){
+      currentProfile = "custom";
+      const savedJump = parseInt(localStorage.getItem("cantoJumpConfirm"), 10);
+      if (savedJump >= 1 && savedJump <= 8) jumpConfirm = savedJump;
+      const savedHist = parseInt(localStorage.getItem("cantoHistoryMax"), 10);
+      if (savedHist >= 1 && savedHist <= 15) historyMax = savedHist;
+    }
+    highlightProfile();
   } catch(e){}
 
   function setVoiceOffset(value){
