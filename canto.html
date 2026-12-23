@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 8 · Moana</title>
+<title>Prueba canto 9 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; }
@@ -27,6 +27,9 @@
   .controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
   button { appearance:none; border:0; border-radius:12px; padding:15px 12px; font-size:16px; font-weight:800; background:#e10600; color:#fff; }
   button.secondary { background:#222; border:1px solid #3a3a3a; }
+  .octave-bar { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:0 0 10px; }
+  .octave-bar button { padding:11px 8px; font-size:14px; }
+  .octave-bar button.active { background:#3a0505; border:1px solid #e10600; color:#fff; }
   button:active { transform:scale(.99); }
   .panel { background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:12px; margin-top:10px; }
   .row { display:grid; grid-template-columns:118px 1fr 58px; align-items:center; gap:10px; margin:10px 0; font-size:14px; }
@@ -66,7 +69,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 8</span></h1>
+    <h1>CANTO <span>PRUEBA 9</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -83,6 +86,11 @@
     <div class="box"><div class="label">Objetivo</div><div class="value" id="targetNote">—</div></div>
     <div class="box"><div class="label">Tu voz</div><div class="value" id="voiceNote">—</div></div>
     <div class="box"><div class="label">Desviación</div><div class="value small" id="deviation">—</div></div>
+  </div>
+
+  <div class="octave-bar">
+    <button class="secondary active" id="octaveSameBtn">Canto en esta octava</button>
+    <button class="secondary" id="octaveDownBtn">Canto una octava abajo</button>
   </div>
 
   <canvas id="strip"></canvas>
@@ -248,7 +256,7 @@
   let audioCtx = null, analyser = null, gainNode = null, micStream = null;
   let voiceMidi = null, voiceFreq = null, lastVoiceAt = 0;
   let pendingMidi = null, pendingCount = 0;
-  let voiceOffset = 0, voiceOffsetLocked = false;
+  let voiceOffset = 0; // manual: 0 = misma octava, +12 = canta una octava abajo
   const pitchHistory = [];
   const trail = [];
   let recorder = null, recChunks = [], recUrl = null, recording = false;
@@ -410,23 +418,11 @@
     while (diff < -6) diff += 12;
     return diff;
   }
-  // La octava se fija por el registro del cantante, no contra cada objetivo.
-  // Antes: B4 contra objetivo E4 se doblaba a B3 (abajo) y E4 contra B4 se iba arriba.
-  // Ahora el desplazamiento solo se aprende cuando la voz acierta la nota objetivo
-  // en alguna octava, y se mantiene para las demas notas.
-  function resetVoiceOffset(){
-    voiceOffset = 0;
-    voiceOffsetLocked = false;
-  }
+  // La octava la elige el cantante con el boton y nunca cambia sola.
+  // Antes se aprendia de la nota acertada y se volteaba: B4 contra objetivo B3
+  // fijaba -12 y despues un E4 se dibujaba como E3, hasta abajo.
   function displayVoiceMidi(targetMidi){
     if (voiceMidi == null) return null;
-    if (targetMidi != null){
-      const pitchClassDiff = foldedDiff(voiceMidi, targetMidi);
-      if (Math.abs(pitchClassDiff) <= 0.75){
-        voiceOffset = Math.max(-12, Math.min(12, Math.round((targetMidi - voiceMidi) / 12) * 12));
-        voiceOffsetLocked = true;
-      }
-    }
     return voiceMidi + voiceOffset;
   }
   function voiceLabel(){
@@ -651,10 +647,9 @@
     }
     let displayMidi = null, stateClass = "";
     if (voiceMidi != null){
-      const diff = foldedDiff(voiceMidi, targetMidi);
-      const cents = Math.round(diff * 100);
       displayMidi = displayVoiceMidi(targetMidi);
-      const shownCents = Math.round((displayMidi - targetMidi) * 100);
+      const cents = Math.round((displayMidi - targetMidi) * 100);
+      const shownCents = cents;
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
       els.deviation.textContent = (shownCents > 0 ? "+" : "") + shownCents + "¢";
@@ -743,7 +738,6 @@
     if (playerReady) player.pauseVideo();
     studyMode = true;
     studyStep = !!step;
-    resetVoiceOffset();
     if (step){ studyIndex = 0; studyDone = new Set(); }
     studyHold = 0;
     studyTrail = [];
@@ -915,10 +909,9 @@
     }
     let displayMidi = null, stateClass = "";
     if (voiceMidi != null){
-      const diff = foldedDiff(voiceMidi, ev.midi);
-      const cents = Math.round(diff * 100);
       displayMidi = displayVoiceMidi(ev.midi);
-      const shownCents = Math.round((displayMidi - ev.midi) * 100);
+      const cents = Math.round((displayMidi - ev.midi) * 100);
+      const shownCents = cents;
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
       els.deviation.textContent = (shownCents > 0 ? "+" : "") + shownCents + "¢";
@@ -1193,11 +1186,10 @@
 
     let displayMidi = null, stateClass = "", cents = null;
     if (voiceMidi != null && target){
-      const diff = foldedDiff(voiceMidi, target.midi);
-      cents = Math.round(diff * 100);
       const rawDisplay = displayVoiceMidi(target.midi);
+      cents = Math.round((rawDisplay - target.midi) * 100);
       displayMidi = Math.max(57, Math.min(74, rawDisplay));
-      const shownCents = Math.round((rawDisplay - target.midi) * 100);
+      const shownCents = cents;
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
       els.deviation.textContent = (shownCents > 0 ? "+" : "") + shownCents + "¢";
@@ -1253,6 +1245,19 @@
     els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al fragmento” y canta.";
   });
   $("pauseBtn").addEventListener("click", function(){ if (playerReady) player.pauseVideo(); });
+  function setVoiceOffset(value){
+    voiceOffset = value;
+    $("octaveSameBtn").classList.toggle("active", value === 0);
+    $("octaveDownBtn").classList.toggle("active", value === 12);
+    tracePoints.length = 0;
+    studyTrail.length = 0;
+    try { localStorage.setItem("cantoVoiceOffset", String(value)); } catch(e){}
+  }
+  $("octaveSameBtn").addEventListener("click", function(){ setVoiceOffset(0); });
+  $("octaveDownBtn").addEventListener("click", function(){ setVoiceOffset(12); });
+  try {
+    if (localStorage.getItem("cantoVoiceOffset") === "12") setVoiceOffset(12);
+  } catch(e){}
   els.recordBtn.addEventListener("click", startRecordingAttempt);
   els.stopRecordBtn.addEventListener("click", function(){ finishAttempt(true); });
   els.toneBtn.addEventListener("click", playTone);
@@ -1339,7 +1344,7 @@
   els.studyPrevBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); setStudyIndex(studyIndex - 1, true); });
   els.studyNextBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); setStudyIndex(studyIndex + 1, true); });
   els.studyToneBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); const ev = studyEvent(); if (ev) playStudyTone(ev.midi, 1.3); });
-  els.studyRestartBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); resetVoiceOffset(); studyDone = new Set(); setStudyIndex(0, false); els.studyText.textContent = "Sección reiniciada. Escucha la guía o practica paso a paso desde la primera nota."; });
+  els.studyRestartBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); studyDone = new Set(); setStudyIndex(0, false); els.studyText.textContent = "Sección reiniciada. Escucha la guía o practica paso a paso desde la primera nota."; });
   els.studySpeed.addEventListener("input", function(){ els.studySpeedVal.textContent = els.studySpeed.value + "%"; });
   els.canvas.addEventListener("pointerdown", async function(e){
     if (!studyMode) return;
