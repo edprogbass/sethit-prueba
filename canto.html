@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 13 · Moana</title>
+<title>Prueba canto 14 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -60,7 +60,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 13</span></h1>
+    <h1>CANTO <span>PRUEBA 14</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -115,7 +115,7 @@
     <div class="row"><label for="latency">Retraso BT</label><input id="latency" type="range" min="0" max="400" step="10" value="200"><span id="latencyVal">200ms</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0.</div>
+    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan.</div>
   </section>
 </main>
 
@@ -124,7 +124,7 @@
 (function(){
   "use strict";
   const VIDEO_ID = "_nVJl4-o2XA";
-  let chorusStart = 49.7;
+  let chorusStart = 45.0; // medido en captura: el coro sonaba con la grafica en -4.5s
   const FRAGMENT_END = 16.4;
   const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
@@ -464,6 +464,11 @@
     ctx.beginPath();
     ctx.moveTo(nowX - 6*dpr, padT); ctx.lineTo(nowX + 6*dpr, padT); ctx.lineTo(nowX, padT + 9*dpr);
     ctx.closePath(); ctx.fill();
+
+    // Sincronia: tiempo del video y de la grafica, para corregir con numeros.
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    ctx.font = `${11*dpr}px Arial`;
+    ctx.fillText("video " + fmtTime(videoTime()) + " · gráfica " + rel.toFixed(1) + "s", padL + 6*dpr, padT + 14*dpr);
 
     // Nota en practica: linea amarilla punteada para cantarla despues de oirla
     if (practiceNote && performance.now() < practiceNote.until){
@@ -808,7 +813,7 @@
     } else if (practiceActive && !isPlaying()){
       els.cue.textContent = "Practica: " + midiName(practiceNote.midi) + " — óyela y cántala";
     } else {
-      els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro" : "Fragmento terminado");
+      els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro en " + Math.abs(rel).toFixed(1) + "s" : "Fragmento terminado");
     }
     els.targetNote.textContent = effTargetMidi != null ? midiName(effTargetMidi) : "—";
     els.voiceNote.textContent = voiceLabel();
@@ -859,6 +864,7 @@
     try {
       localStorage.setItem("cantoSmooth2", els.smooth.value);
       localStorage.setItem("cantoLatency", els.latency.value);
+      localStorage.setItem("cantoOffset:" + VIDEO_ID, els.offset.value);
     } catch(e){}
     if (gainNode) gainNode.gain.value = parseFloat(els.gain.value);
   }
@@ -868,6 +874,10 @@
     if (savedSmooth != null) els.smooth.value = savedSmooth;
     const savedLatency = localStorage.getItem("cantoLatency");
     if (savedLatency != null) els.latency.value = savedLatency;
+    const savedOffset = localStorage.getItem("cantoOffset:" + VIDEO_ID);
+    if (savedOffset != null) els.offset.value = savedOffset;
+    const savedStart = parseFloat(localStorage.getItem("cantoChorusStart:" + VIDEO_ID));
+    if (isFinite(savedStart) && savedStart > 0 && savedStart < 900) chorusStart = savedStart;
   } catch(e){}
 
   function setVoiceOffset(value){
@@ -895,6 +905,7 @@
   $("markBtn").addEventListener("click", function(){
     if (!playerReady) return;
     chorusStart = videoTime() - latencySec();
+    try { localStorage.setItem("cantoChorusStart:" + VIDEO_ID, String(chorusStart)); } catch(e){}
     els.offset.value = 0; syncLabels(); trail.length = 0;
     els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al coro” y canta el fragmento.";
   });
