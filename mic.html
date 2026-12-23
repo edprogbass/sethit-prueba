@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Afina - canción con pista</title>
+<title>Afina - niveles</title>
 <style>
   body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:20px;text-align:center}
   button{border:0;border-radius:999px;font-weight:800;cursor:pointer}
   #btn{width:100%;padding:20px;font-size:21px;background:#ffb300;color:#111}
   #estado{font-size:17px;margin:16px 0;color:#ccc;min-height:24px}
-  .fila{display:flex;gap:10px}
-  .fila button{flex:1;padding:17px 0;font-size:18px;background:#2a2a2a;color:#fff}
+  .fila{display:flex;gap:10px;margin-top:10px}
+  .fila button{flex:1;padding:16px 0;font-size:17px;background:#2a2a2a;color:#fff}
   .fila button.principal{background:#37d67a;color:#111}
   .fila button.encendida{background:#ff5252;color:#fff}
+  .fila button.activo{background:#ffb300;color:#111}
   #notaActual{width:100%;padding:14px;font-size:17px;background:#2a2a2a;color:#fff;margin-top:10px}
   #frase{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:20px 0 6px}
   .silaba{background:#2a2a2a;border-radius:12px;padding:9px 11px;font-size:18px;font-weight:700;color:#bbb}
@@ -25,8 +26,10 @@
   #objetivo b{color:#fff;font-size:30px}
   #tunota{font-size:60px;font-weight:900;line-height:1.1}
   #caja{height:20px;background:#333;border-radius:999px;overflow:hidden;margin:14px 0}
-  #nivel{height:100%;width:0;background:#37d67a}
-  #riel{position:relative;height:54px;background:#222;border-radius:14px;margin-top:18px}
+  #nivelBarra{height:100%;width:0;background:#37d67a}
+  #riel{position:relative;height:54px;background:#222;border-radius:14px;margin-top:18px;overflow:hidden}
+  #zona{position:absolute;top:0;height:100%;background:rgba(55,214,122,.28);
+        left:50%;transform:translateX(-50%);width:50%}
   #centro{position:absolute;left:50%;top:0;width:4px;height:100%;background:#37d67a;transform:translateX(-50%)}
   #aguja{position:absolute;top:4px;width:8px;height:46px;border-radius:99px;background:#ffb300;left:50%;transform:translateX(-50%)}
   .lados{display:flex;justify-content:space-between;color:#888;margin-top:8px;font-size:15px}
@@ -43,12 +46,17 @@
     <button id="cantar" class="principal">🎤 Cantar</button>
     <button id="pista">🎹 Pista OFF</button>
   </div>
+  <div class="fila" id="niveles">
+    <button data-nivel="nino" class="activo">🧒 Niño</button>
+    <button data-nivel="normal">🎵 Normal</button>
+    <button data-nivel="pro">⭐ Pro</button>
+  </div>
   <button id="notaActual">🔁 Escuchar nota actual</button>
   <div id="frase"></div>
   <div id="objetivo">Objetivo: <b>Do</b></div>
   <div id="tunota">—</div>
-  <div id="caja"><div id="nivel"></div></div>
-  <div id="riel"><div id="centro"></div><div id="aguja"></div></div>
+  <div id="caja"><div id="nivelBarra"></div></div>
+  <div id="riel"><div id="zona"></div><div id="centro"></div><div id="aguja"></div></div>
   <div class="lados"><span>← abajo</span><span>objetivo</span><span>arriba →</span></div>
   <div id="cents"></div>
   <div id="progreso"><div id="barra"></div></div>
@@ -60,8 +68,25 @@ const cancion=[
  ['me',65,1],['pre',65,1],['gun',64,1],['to',64,1],['qué',62,1],['se',62,1],['rás',60,2]
 ];
 const acordes=[[48,52,55],[53,57,60],[48,52,55],[55,59,62]];
+const niveles={
+  nino:  {tol:50,aguante:250,caida:1},
+  normal:{tol:35,aguante:300,caida:2},
+  pro:   {tol:20,aguante:500,caida:3}
+};
+let nivel=niveles.nino;
 let ctx=null,indice=0,modo='espera',tocandoHasta=0,aguante=0,
-    ultimo=performance.now(),sumaError=0,pistaTimer=null,acordeI=0;
+    ultimo=performance.now(),sumaError=0,pistaTimer=null,acordeI=0,difSuave=null;
+
+document.querySelectorAll('#niveles button').forEach(b=>{
+  b.onclick=()=>{
+    nivel=niveles[b.dataset.nivel];
+    document.querySelectorAll('#niveles button')
+      .forEach(x=>x.classList.toggle('activo',x===b));
+    $('zona').style.width=nivel.tol+'%';
+    $('estado').textContent='Nivel '+b.textContent.trim()+
+      ': perdona ±'+nivel.tol+' cents';
+  };
+});
 
 cancion.forEach(([sil,midi])=>{
   const d=document.createElement('div');d.className='silaba';
@@ -130,7 +155,7 @@ $('escuchar').onclick=()=>{
   },tiempo*1000+300);
 };
 $('cantar').onclick=()=>{
-  modo='cantar';indice=0;aguante=0;sumaError=0;pintar();
+  modo='cantar';indice=0;aguante=0;sumaError=0;difSuave=null;pintar();
   $('estado').textContent='Nota de arranque... luego sigue tú';
   $('cents').textContent='';
   tocar(cancion[0][1],0,1.1);
@@ -164,35 +189,39 @@ $('btn').onclick=async()=>{
     const src=ctx.createMediaStreamSource(stream);
     const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
     const buf=new Float32Array(an.fftSize);
-    $('estado').textContent='✅ Encendido. Prende la Pista y toca Cantar.';
+    $('estado').textContent='✅ Encendido. Nivel Niño ya viene puesto.';
     $('btn').textContent='Micrófono encendido';
     (function loop(){
       const ahora=performance.now(),dt=ahora-ultimo;ultimo=ahora;
       an.getFloatTimeDomainData(buf);
       const{rms,freq}=detectar(buf,ctx.sampleRate);
-      $('nivel').style.width=Math.min(100,rms*1200)+'%';
+      $('nivelBarra').style.width=Math.min(100,rms*1200)+'%';
       if(freq>60&&freq<1200&&Date.now()>tocandoHasta&&indice<cancion.length){
         const midi=69+12*Math.log2(freq/440);
         const cercano=Math.round(midi);
         $('tunota').textContent=nombres[((cercano%12)+12)%12];
         let dif=(midi-cancion[indice][1])*100;
         dif=((dif+600)%1200+1200)%1200-600;
-        const difR=Math.round(dif);
-        $('aguja').style.left=Math.max(2,Math.min(98,50+dif/2))+'%';
-        $('aguja').style.background=Math.abs(dif)<=35?'#37d67a':
-          Math.abs(dif)<=60?'#ffb300':'#ff5252';
+        if(difSuave===null||Math.abs(dif-difSuave)>180)difSuave=dif;
+        else difSuave=difSuave*0.65+dif*0.35;
+        const difR=Math.round(difSuave);
+        $('aguja').style.left=Math.max(2,Math.min(98,50+difSuave/2))+'%';
+        $('aguja').style.background=Math.abs(difSuave)<=nivel.tol?'#37d67a':
+          Math.abs(difSuave)<=nivel.tol+25?'#ffb300':'#ff5252';
         if(modo==='cantar'){
           $('cents').textContent=(difR>0?'+':'')+difR+' cents '+
-            (Math.abs(dif)<=35?'✅':dif<0?'⬇ abajo':'⬆ arriba');
-          aguante=Math.abs(dif)<=35?aguante+dt:Math.max(0,aguante-dt*2);
-          $('barra').style.width=Math.min(100,aguante/3)+'%';
-          if(aguante>=300){
-            sumaError+=Math.abs(dif);aguante=0;$('barra').style.width='0';
+            (Math.abs(difSuave)<=nivel.tol?'✅':difSuave<0?'⬇ abajo':'⬆ arriba');
+          aguante=Math.abs(difSuave)<=nivel.tol
+            ?aguante+dt:Math.max(0,aguante-dt*nivel.caida);
+          $('barra').style.width=Math.min(100,aguante/nivel.aguante*100)+'%';
+          if(aguante>=nivel.aguante){
+            sumaError+=Math.abs(dif);
+            aguante=0;difSuave=null;$('barra').style.width='0';
             indice++;
             if(indice>=cancion.length){
               modo='fin';pintar();
               $('objetivo').innerHTML='🎉 <b>¡Canción completa!</b>';
-              $('cents').textContent='Error promedio: '+
+              $('cents').textContent='Error real promedio: '+
                 Math.round(sumaError/cancion.length)+' cents';
               $('estado').textContent='Toca Cantar para otra vez';
             }else pintar();
