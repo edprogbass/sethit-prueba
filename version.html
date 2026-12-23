@@ -15,6 +15,8 @@
   #play{background:#37d67a;color:#111}
   #pause{background:#ffb300;color:#111}
   .fila.partes button{padding:13px 4px;font-size:15px}
+  #filtro{width:100%;padding:14px;font-size:16px;background:#37d67a;color:#111;margin-top:10px}
+  #filtro.off{background:#2a2a2a;color:#fff}
   #nota{font-size:64px;font-weight:900;line-height:1.1;margin-top:8px}
   #hz{color:#aaa;font-size:17px;min-height:22px}
   #tiempo{font-size:20px;font-weight:800;color:#ffb300;margin-top:6px}
@@ -22,9 +24,12 @@
   #nivel{height:100%;width:0;background:#37d67a}
   canvas{width:100%;height:280px;background:#1a1a1a;border-radius:14px}
   #ayuda{color:#888;font-size:14px;margin-top:8px}
-  #marcas{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
-  .marca{background:#2a2a2a;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:700;cursor:pointer}
+  #marcas,#notas{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
+  .marca,.notaChip{background:#2a2a2a;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:700;cursor:pointer}
   .marca b{color:#ffb300}
+  .notaChip{background:#1d4d31;color:#7ee2a8}
+  .notaChip b{color:#fff}
+  #notasLabel{color:#aaa;font-size:14px;margin-top:18px;display:none}
   audio{width:100%;margin-top:16px;display:none}
   #audioLabel{color:#aaa;font-size:14px;margin-top:16px;display:none}
 </style>
@@ -43,6 +48,7 @@
   <div id="caja"><div id="nivel"></div></div>
   <canvas id="grafica"></canvas>
   <div id="ayuda">Al detener, toca la gráfica para saltar a ese momento</div>
+  <button id="filtro">🧹 Filtro limpio: ON</button>
   <div class="fila partes">
     <button data-parte="Intro">Intro</button>
     <button data-parte="Verso">Verso</button>
@@ -51,14 +57,16 @@
     <button data-parte="Puente">Puente</button>
   </div>
   <div id="marcas"></div>
+  <div id="notasLabel">Notas detectadas (toca una para saltar ahí):</div>
+  <div id="notas"></div>
   <div id="audioLabel">Audio que escuchó el teléfono:</div>
   <audio id="audio" controls></audio>
 <script>
 const $=id=>document.getElementById(id);
 const nombres=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
 let ctx=null,stream=null,an=null,buf=null,loopOn=false;
-let estado='espera'; // grabando, pausaGrab, detenido, reproduciendo, pausaPlay
-let puntos=[],marcas=[],suave=null;
+let estado='espera';
+let puntos=[],puntosLimpios=[],marcas=[],suave=null,filtro=true;
 let recAccum=0,recStart=0,duracion=0;
 let playPos=0,playStart=0,playIdx=0;
 let osc=null,oscGain=null;
@@ -74,6 +82,9 @@ function tiempoGrab(){
 function posPlay(){
   return estado==='reproduciendo'?playPos+performance.now()-playStart:playPos;
 }
+function activos(){
+  return (filtro&&puntosLimpios.length)?puntosLimpios:puntos;
+}
 function actualizarBotones(){
   $('play').disabled=!['detenido','pausaPlay','pausaGrab'].includes(estado);
   $('pause').disabled=!['grabando','reproduciendo','pausaGrab'].includes(estado);
@@ -81,10 +92,11 @@ function actualizarBotones(){
   $('pause').textContent=estado==='pausaGrab'?'▶ Seguir':'⏸ Pause';
 }
 function mostrarMidi(midi){
-  if(midi===null){$('nota').textContent='—';$('hz').textContent='';return;}
-  const c=Math.round(midi);
+  if(midi===null||midi===undefined){$('nota').textContent='—';$('hz').textContent='';return;}
+  const m=filtro&&puntosLimpios.length?Math.round(midi):midi;
+  const c=Math.round(m);
   $('nota').textContent=nombres[((c%12)+12)%12];
-  $('hz').textContent=(440*Math.pow(2,(midi-69)/12)).toFixed(1)+' Hz';
+  $('hz').textContent=(440*Math.pow(2,(m-69)/12)).toFixed(1)+' Hz';
 }
 function buscarIndice(t){
   let i=0;
@@ -97,7 +109,8 @@ function saltarA(t){
   playIdx=buscarIndice(playPos);
   if(estado==='reproduciendo')playStart=performance.now();
   else estado='pausaPlay';
-  if(puntos[playIdx])mostrarMidi(puntos[playIdx].midi);
+  const act=activos();
+  if(act[playIdx])mostrarMidi(act[playIdx].midi);
   actualizarBotones();dibujar();
 }
 $('grafica').onclick=e=>{
@@ -118,6 +131,75 @@ document.querySelectorAll('[data-parte]').forEach(b=>{
     $('marcas').appendChild(d);
   };
 });
+$('filtro').onclick=()=>{
+  filtro=!filtro;
+  $('filtro').textContent=filtro?'🧹 Filtro limpio: ON':'🧹 Filtro limpio: OFF (crudo)';
+  $('filtro').classList.toggle('off',!filtro);
+  if(filtro&&puntos.length&&!puntosLimpios.length)limpiar();
+  construirLista();
+  const act=activos();
+  if(act[playIdx])mostrarMidi(act[playIdx].midi);
+  dibujar();
+};
+
+function limpiar(){
+  const src=puntos.map(p=>({t:p.t,
+    midi:(p.midi!==null&&p.midi>=48&&p.midi<=80)?p.midi:null}));
+  const med=src.map((p,i)=>{
+    const vals=[];
+    for(let j=Math.max(0,i-4);j<=Math.min(src.length-1,i+4);j++)
+      if(src[j].midi!==null)vals.push(src[j].midi);
+    if(vals.length<4)return{t:p.t,midi:null};
+    vals.sort((a,b)=>a-b);
+    return{t:p.t,midi:vals[Math.floor(vals.length/2)]};
+  });
+  let ultimo=null,cand=null,candN=0,nulos=0;
+  puntosLimpios=med.map(p=>{
+    if(p.midi===null){
+      nulos++;cand=null;candN=0;
+      if(nulos>30)ultimo=null;
+      return p;
+    }
+    nulos=0;
+    if(ultimo===null||Math.abs(p.midi-ultimo)<=6){
+      ultimo=p.midi;cand=null;candN=0;return p;
+    }
+    if(cand!==null&&Math.abs(p.midi-cand)<=1)candN++;
+    else{cand=p.midi;candN=1;}
+    if(candN>=8){ultimo=p.midi;cand=null;candN=0;return p;}
+    return{t:p.t,midi:null};
+  });
+}
+function construirLista(){
+  $('notas').innerHTML='';
+  $('notasLabel').style.display='none';
+  if(!filtro||!puntosLimpios.length)return;
+  let runs=[],cur=null;
+  puntosLimpios.forEach(p=>{
+    const n=p.midi===null?null:Math.round(p.midi);
+    if(cur&&cur.nota===n)cur.fin=p.t;
+    else{if(cur)runs.push(cur);cur={nota:n,ini:p.t,fin:p.t};}
+  });
+  if(cur)runs.push(cur);
+  let merged=[];
+  runs.forEach(r=>{
+    const prev=merged[merged.length-1];
+    const prev2=merged[merged.length-2];
+    if(r.nota!==null&&prev&&prev.nota===null&&prev2&&
+       prev2.nota===r.nota&&(prev.fin-prev.ini)<250){
+      prev2.fin=r.fin;merged.pop();
+    }else merged.push({...r});
+  });
+  const notas=merged.filter(r=>r.nota!==null&&(r.fin-r.ini)>=160);
+  if(!notas.length)return;
+  $('notasLabel').style.display='block';
+  notas.forEach(r=>{
+    const d=document.createElement('div');d.className='notaChip';
+    d.innerHTML=nombres[((r.nota%12)+12)%12]+' · <b>'+fmt(r.ini)+'</b>';
+    d.onclick=()=>saltarA(r.ini);
+    $('notas').appendChild(d);
+  });
+}
 
 function detectar(b,sr){
   let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);
@@ -144,7 +226,7 @@ function dibujar(){
   if(revision){ini=0;fin=Math.max(duracion,1000);}
   else{fin=Math.max(20000,tiempoGrab());ini=fin-20000;}
   const x=t=>(t-ini)/(fin-ini)*w;
-  const minM=45,maxM=84;
+  const minM=50,maxM=79;
   const y=m=>h-(Math.max(minM,Math.min(maxM,m))-minM)/(maxM-minM)*h;
   for(let m=minM;m<=maxM;m++){
     g.strokeStyle=m%12===0?'#444':'#262626';
@@ -161,7 +243,7 @@ function dibujar(){
   });
   g.strokeStyle='#37d67a';g.lineWidth=5;g.lineJoin='round';
   g.beginPath();let dib=false;
-  puntos.forEach(p=>{
+  activos().forEach(p=>{
     const px=x(p.t);if(px<0||px>w)return;
     if(p.midi===null){dib=false;return;}
     if(!dib){g.moveTo(px,y(p.midi));dib=true;}
@@ -201,9 +283,10 @@ function silencio(){
 $('rec').onclick=async()=>{
   if(!await encenderMic())return;
   pararOsc();
-  puntos=[];marcas=[];suave=null;playPos=0;duracion=0;
+  puntos=[];puntosLimpios=[];marcas=[];suave=null;playPos=0;duracion=0;
   recAccum=0;recStart=performance.now();
-  $('marcas').innerHTML='';
+  $('marcas').innerHTML='';$('notas').innerHTML='';
+  $('notasLabel').style.display='none';
   $('audio').pause();$('audio').removeAttribute('src');
   $('audio').style.display='none';$('audioLabel').style.display='none';
   try{
@@ -240,7 +323,8 @@ $('stop').onclick=()=>{
   if(['grabando','pausaGrab'].includes(estado)){
     recAccum=tiempoGrab();duracion=recAccum;playPos=0;estado='detenido';
     try{if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();}catch(e){}
-    $('estado').textContent='⏹ Grabado: '+fmt(duracion)+'. ▶ Play toca las notas detectadas.';
+    limpiar();construirLista();
+    $('estado').textContent='⏹ Grabado: '+fmt(duracion)+'. ▶ Play toca las notas limpias.';
   }else if(['reproduciendo','pausaPlay'].includes(estado)){
     pararOsc();playPos=0;estado='detenido';
     $('estado').textContent='⏹ Reproducción detenida';
@@ -258,7 +342,9 @@ $('play').onclick=async()=>{
   }
   playIdx=buscarIndice(playPos);
   playStart=performance.now();estado='reproduciendo';
-  $('estado').textContent='▶ Tocando las notas detectadas. Tócalas con el bajo.';
+  $('estado').textContent=filtro?
+    '▶ Tocando las notas limpias. Tócalas con el bajo.':
+    '▶ Tocando lo crudo, con barridos.';
   actualizarBotones();
 };
 
@@ -283,14 +369,15 @@ function loop(){
   }else if(estado==='reproduciendo'){
     const pos=posPlay();
     while(playIdx<puntos.length-1&&puntos[playIdx+1].t<=pos)playIdx++;
-    const p=puntos[playIdx];
+    const p=activos()[playIdx];
     if(p){
       mostrarMidi(p.midi);
       if(osc){
         if(p.midi===null)silencio();
         else{
+          const m=filtro?Math.round(p.midi):p.midi;
           osc.frequency.setTargetAtTime(
-            440*Math.pow(2,(p.midi-69)/12),ctx.currentTime,0.03);
+            440*Math.pow(2,(m-69)/12),ctx.currentTime,filtro?0.01:0.03);
           oscGain.gain.setTargetAtTime(0.22,ctx.currentTime,0.03);
         }
       }
