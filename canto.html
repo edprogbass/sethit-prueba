@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 9 · Moana</title>
+<title>Prueba canto 11 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; }
+  body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
   main { max-width:760px; margin:0 auto; padding:14px 14px 28px; }
   header { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:2px 0 12px; }
   h1 { margin:0; font-size:28px; letter-spacing:.04em; }
@@ -23,13 +23,20 @@
   .label { font-size:11px; letter-spacing:.12em; color:#aaa; text-transform:uppercase; }
   .value { font-size:24px; font-weight:800; margin-top:2px; }
   .value.small { font-size:19px; padding-top:3px; }
-  canvas { width:100%; height:210px; display:block; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:14px; }
-  .controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
-  button { appearance:none; border:0; border-radius:12px; padding:15px 12px; font-size:16px; font-weight:800; background:#e10600; color:#fff; }
-  button.secondary { background:#222; border:1px solid #3a3a3a; }
   .octave-bar { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:0 0 10px; }
   .octave-bar button { padding:11px 8px; font-size:14px; }
   .octave-bar button.active { background:#3a0505; border:1px solid #e10600; color:#fff; }
+  .graph-wrap { position:relative; }
+  canvas#strip { width:100%; height:min(54vh,440px); min-height:310px; display:block; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:14px; touch-action:none; cursor:grab; }
+  canvas#strip:active { cursor:grabbing; }
+  #playFlash { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:76px; font-weight:900; color:#fff; text-shadow:0 2px 18px rgba(0,0,0,.8); opacity:0; pointer-events:none; transition:opacity .18s ease; }
+  #playFlash.show { opacity:.92; }
+  #resetViewBtn { position:absolute; top:10px; right:10px; width:auto; padding:8px 11px; font-size:13px; background:rgba(20,20,20,.88); border:1px solid #444; border-radius:999px; }
+  .gesture-hint { color:#aaa; font-size:13px; text-align:center; margin:8px 2px 0; line-height:1.4; }
+  .gesture-hint b { color:#fff; }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
+  button { appearance:none; border:0; border-radius:12px; padding:15px 12px; font-size:16px; font-weight:800; background:#e10600; color:#fff; }
+  button.secondary { background:#222; border:1px solid #3a3a3a; }
   button:active { transform:scale(.99); }
   .panel { background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:12px; margin-top:10px; }
   .row { display:grid; grid-template-columns:118px 1fr 58px; align-items:center; gap:10px; margin:10px 0; font-size:14px; }
@@ -37,29 +44,7 @@
   .check { display:flex; align-items:center; gap:9px; font-size:15px; margin:10px 0 2px; }
   .check input { width:20px; height:20px; accent-color:#e10600; }
   .note { color:#bbb; font-size:13px; line-height:1.45; margin-top:10px; }
-  .panel h2 { margin:0 0 10px; font-size:19px; }
-  .panel .controls { margin:0; }
-  button:disabled { opacity:.45; }
-  #recordBtn.recording { background:#7a0000; box-shadow:inset 0 0 0 2px #ff4d42; }
-  audio { width:100%; margin-top:12px; }
-  .hidden { display:none !important; }
-  .download { display:inline-block; margin-top:10px; color:#fff; font-weight:700; }
-  .result-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; }
-  .metric { background:#0b0b0b; border:1px solid #2c2c2c; border-radius:12px; padding:9px 10px; text-align:center; }
-  .metric .num { font-size:25px; font-weight:800; }
-  select { width:100%; background:#0b0b0b; color:#fff; border:1px solid #3a3a3a; border-radius:10px; padding:11px; font-size:16px; font-weight:700; }
-  .fragment-bar { display:grid; grid-template-columns:86px 1fr 58px; align-items:center; gap:10px; background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:10px 12px; margin-top:10px; font-size:15px; font-weight:700; }
-  .fragment-bar span { text-align:right; color:#bbb; }
-  .map-head { display:flex; justify-content:space-between; align-items:end; gap:10px; margin:12px 2px 6px; font-size:15px; font-weight:800; }
-  .map-head span:last-child { color:#bbb; font-size:12px; font-weight:400; text-align:right; }
-  #overview { height:165px; touch-action:none; }
-  .map-tools { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:9px; }
-  .map-tools button { padding:11px 10px; font-size:14px; }
   .ok { color:#35d465 !important; } .near { color:#ffd23f !important; } .out { color:#ff4d42 !important; }
-  .study-nav { display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:9px; align-items:stretch; margin-top:9px; }
-  .study-nav button { padding:11px 8px; font-size:14px; }
-  #studyNoteLabel { display:flex; align-items:center; justify-content:center; text-align:center; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:12px; padding:8px; font-weight:800; font-size:15px; }
-  #strip.study { border-color:#35d465; }
   @media (max-width:520px) {
     h1 { font-size:24px; } .cue { font-size:21px; } .value { font-size:21px; }
     .row { grid-template-columns:96px 1fr 52px; }
@@ -69,7 +54,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 9</span></h1>
+    <h1>CANTO <span>PRUEBA 11</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -93,97 +78,26 @@
     <button class="secondary" id="octaveDownBtn">Canto una octava abajo</button>
   </div>
 
-  <canvas id="strip"></canvas>
-
-  <div class="map-head"><span>Mapa del coro</span><span id="mapStatus">Arrastra para elegir el loop · bloques tenues = caída de la misma sílaba</span></div>
-  <canvas id="overview"></canvas>
-  <div class="map-tools">
-    <button class="secondary" id="clearTraceBtn">Borrar trazo</button>
-    <button class="secondary" id="fullLoopBtn">Loop completo</button>
+  <div class="graph-wrap">
+    <canvas id="strip"></canvas>
+    <div id="playFlash">▶</div>
+    <button id="resetViewBtn" type="button">↺ Vista</button>
   </div>
-
-  <div class="fragment-bar">
-    <label for="fragment">Fragmento</label>
-    <select id="fragment">
-      <option value="full" selected>Completo · 3 líneas</option>
-      <option value="line1">Línea 1 · See the line</option>
-      <option value="line2">Línea 2 · And no one knows</option>
-      <option value="line3">Línea 3 · If the wind</option>
-      <option value="first5">Primeros 5 segundos</option>
-      <option value="first10">Primeros 10 segundos</option>
-      <option value="custom" id="customOption" disabled>Selección en gráfica</option>
-    </select>
-    <span id="fragmentDur">16.4s</span>
-  </div>
-
-  <section class="panel">
-    <h2>Estudio de sección · sin canción</h2>
-    <div class="controls">
-      <button id="studyZoomBtn">Acercar sección</button>
-      <button class="secondary" id="studyGuideBtn">Escuchar notas</button>
-      <button id="studyStepBtn">Practicar paso a paso</button>
-      <button class="secondary" id="studyExitBtn">Volver a la canción</button>
-    </div>
-    <div class="study-nav">
-      <button class="secondary" id="studyPrevBtn">← Nota</button>
-      <div id="studyNoteLabel">Elige un fragmento</div>
-      <button class="secondary" id="studyNextBtn">Nota →</button>
-    </div>
-    <div class="controls" style="margin-top:9px">
-      <button class="secondary" id="studyToneBtn">Escuchar esta nota</button>
-      <button class="secondary" id="studyRestartBtn">Reiniciar sección</button>
-    </div>
-    <div class="row"><label for="studySpeed">Guía lenta</label><input id="studySpeed" type="range" min="45" max="120" step="5" value="70"><span id="studySpeedVal">70%</span></div>
-    <div class="note" id="studyText">Elige Línea 1, 2, 3 o arrastra una parte en el mapa. “Acercar sección” pausa la canción y agranda solo esa parte en la franja. Toca un bloque verde para tomar esa nota y escucharla. En paso a paso avanzas cuando sostienes cada nota dentro de la tolerancia.</div>
-  </section>
+  <div class="gesture-hint"><b>Tap</b> en la gráfica: play / pause &nbsp;·&nbsp; <b>Arrastra</b>: adelante / atrás &nbsp;·&nbsp; <b>Pellizca</b>: acercar las notas</div>
 
   <div class="controls">
     <button id="micBtn">1 · Activar micrófono</button>
-    <button id="chorusBtn">2 · Ir al fragmento</button>
+    <button id="chorusBtn">2 · Ir al coro</button>
     <button class="secondary" id="markBtn">Marcar inicio del coro</button>
-    <button class="secondary" id="pauseBtn">Pausar video</button>
+    <button class="secondary" id="playBtn">Play / Pause</button>
   </div>
-
-  <section class="panel">
-    <h2>Grabar intento y ver resultado</h2>
-    <div class="controls">
-      <button id="recordBtn">● Grabar intento</button>
-      <button class="secondary" id="stopRecordBtn" disabled>Detener</button>
-    </div>
-    <audio id="playback" controls class="hidden"></audio>
-    <a id="downloadRec" class="download hidden" href="#" download="intento-canto.m4a">Descargar grabación</a>
-    <div class="result-grid">
-      <div class="metric"><div class="label">Dentro</div><div class="num ok" id="resultIn">—</div></div>
-      <div class="metric"><div class="label">Cerca</div><div class="num near" id="resultNear">—</div></div>
-      <div class="metric"><div class="label">Fuera</div><div class="num out" id="resultOut">—</div></div>
-    </div>
-    <div class="note" id="resultText">Toca “Grabar intento”: va al fragmento elegido, graba tu voz y al terminar deja el resultado y la grabación para escucharla. Con audífonos se graba solo tu voz; sin audífonos también entra la cantante y el resultado se puede inflar.</div>
-  </section>
-
-  <section class="panel">
-    <h2>Practicar una nota</h2>
-    <div class="row"><label for="practiceNote">Nota</label><select id="practiceNote">
-      <option value="59">B3 · Si3</option>
-      <option value="61">C#4 · Do#4</option>
-      <option value="64" selected>E4 · Mi4</option>
-      <option value="66">F#4 · Fa#4</option>
-      <option value="68">G#4 · Sol#4</option>
-      <option value="71">B4 · Si4</option>
-      <option value="73">C#5 · Do#5</option>
-    </select><span id="practiceFreq"></span></div>
-    <div class="controls">
-      <button class="secondary" id="toneBtn">Escuchar nota</button>
-      <button id="practiceBtn">Practicar nota</button>
-    </div>
-    <div class="note" id="practiceText">Escucha la nota, espera a que termine el tono y cántala sostenida. También acepta una octava abajo.</div>
-  </section>
 
   <section class="panel">
     <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
     <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="75"><span id="toleranceVal">75¢</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">Puedes cantar una octava abajo: la prueba acepta la misma nota en otra octava. Si la franja entra antes o después que la cantante, mueve “Ajuste coro”. Si el coro empieza en otro segundo, toca “Marcar inicio del coro” justo cuando entre.</div>
+    <div class="note" id="help">Una sola gráfica. Tócala para play/pause, arrástrala para moverte en la canción y pellizca con dos dedos para acercarte a las notas. Arrastrar arriba/abajo mueve la vista de notas.</div>
   </section>
 </main>
 
@@ -192,16 +106,15 @@
 (function(){
   "use strict";
   const VIDEO_ID = "_nVJl4-o2XA";
-  let chorusStart = 49.7;          // primer coro aprox. en versiones sincronizadas
-  const FRAGMENT_END = 16.4;       // segundos desde el inicio del coro
+  let chorusStart = 49.7;
+  const FRAGMENT_END = 16.4;
   const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
-  // Mapa comparado contra transcripciones de la melodía: 35/35 notas coinciden.
-  // Tercer valor 1 = nota secundaria (caída dentro de la misma sílaba): se dibuja tenue y no cuenta en el resultado.
-  // midi: E4=64, F#4=66, G#4=68, B4=71, C#4=61.
+  // midi: E4=64, F#4=66, G#4=68, B4=71, C#5=73. En "no one" sube a B4-C#5, no baja.
+  // Tercer valor 1 = caída secundaria de la misma sílaba, se dibuja tenue.
   const LINES = [
     { start:0.00, cue:"See the line…", notes:[[0.00,64],[0.35,66],[0.70,68],[1.05,64],[1.40,66],[1.75,68],[2.10,64],[2.45,66],[2.80,68],[3.50,64],[4.20,71],[4.70,66]] },
-    { start:5.16, cue:"And no one knows…", notes:[[5.16,64],[5.86,59],[6.21,61],[6.91,68],[7.91,66,1],[8.31,64],[9.01,59],[9.36,61],[10.06,68],[11.01,66,1]] },
+    { start:5.16, cue:"And no one knows…", notes:[[5.16,64],[5.86,71],[6.21,73],[6.91,68],[7.91,66,1],[8.31,64],[9.01,71],[9.36,73],[10.06,68],[11.01,66,1]] },
     { start:11.31, cue:"If the wind…", notes:[[11.31,64],[11.63,66],[11.95,68],[12.27,64],[12.59,66],[12.91,68],[13.23,64],[13.55,66],[13.87,68],[14.35,64],[15.31,71],[15.79,66]] }
   ];
   const EVENTS = [];
@@ -217,40 +130,9 @@
     videoStatus:$("videoStatus"), micStatus:$("micStatus"), cue:$("cue"),
     targetNote:$("targetNote"), voiceNote:$("voiceNote"), deviation:$("deviation"),
     offset:$("offset"), offsetVal:$("offsetVal"), tolerance:$("tolerance"), toleranceVal:$("toleranceVal"),
-    gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"), canvas:$("strip"),
-    recordBtn:$("recordBtn"), stopRecordBtn:$("stopRecordBtn"), playback:$("playback"), downloadRec:$("downloadRec"),
-    resultIn:$("resultIn"), resultNear:$("resultNear"), resultOut:$("resultOut"), resultText:$("resultText"),
-    practiceNote:$("practiceNote"), practiceFreq:$("practiceFreq"), toneBtn:$("toneBtn"), practiceBtn:$("practiceBtn"), practiceText:$("practiceText"),
-    fragment:$("fragment"), fragmentDur:$("fragmentDur"),
-    overview:$("overview"), mapStatus:$("mapStatus"), clearTraceBtn:$("clearTraceBtn"), fullLoopBtn:$("fullLoopBtn"), customOption:$("customOption"),
-    studyZoomBtn:$("studyZoomBtn"), studyGuideBtn:$("studyGuideBtn"), studyStepBtn:$("studyStepBtn"), studyExitBtn:$("studyExitBtn"),
-    studyPrevBtn:$("studyPrevBtn"), studyNextBtn:$("studyNextBtn"), studyNoteLabel:$("studyNoteLabel"),
-    studyToneBtn:$("studyToneBtn"), studyRestartBtn:$("studyRestartBtn"), studySpeed:$("studySpeed"), studySpeedVal:$("studySpeedVal"), studyText:$("studyText")
+    gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"),
+    canvas:$("strip"), playFlash:$("playFlash")
   };
-
-  const FRAGMENTS = {
-    full:   { start:0.00,  end:FRAGMENT_END, label:"Coro completo" },
-    line1:  { start:0.00,  end:5.16,         label:"Línea 1" },
-    line2:  { start:5.16,  end:11.31,        label:"Línea 2" },
-    line3:  { start:11.31, end:FRAGMENT_END, label:"Línea 3" },
-    first5: { start:0.00,  end:5.00,         label:"Primeros 5 segundos" },
-    first10:{ start:0.00,  end:10.00,        label:"Primeros 10 segundos" },
-    custom: { start:0.00,  end:FRAGMENT_END, label:"Selección en gráfica" }
-  };
-  function fragment(){ return FRAGMENTS[els.fragment.value] || FRAGMENTS.full; }
-  function leadIn(){
-    if (fragment().start <= 0) return 3;
-    return els.fragment.value === "custom" ? 1.0 : 1.5;
-  }
-  function syncFragment(){
-    const f = fragment();
-    els.fragmentDur.textContent = (f.end - f.start).toFixed(1) + "s";
-  }
-  function seekToFragment(){
-    if (!playerReady) return;
-    player.seekTo(Math.max(0, effectiveStart() + fragment().start - leadIn()), true);
-    player.playVideo();
-  }
 
   let player = null, playerReady = false;
   let audioCtx = null, analyser = null, gainNode = null, micStream = null;
@@ -259,13 +141,13 @@
   let voiceOffset = 0; // manual: 0 = misma octava, +12 = canta una octava abajo
   const pitchHistory = [];
   const trail = [];
-  let recorder = null, recChunks = [], recUrl = null, recording = false;
-  let attemptActive = false, attemptFinished = false, stats = null, frameCounter = 0;
-  let practiceMode = false, practiceTrail = [], practiceStats = null, toneUntil = 0;
-  let tracePoints = [], lastTraceRel = -999, dragSel = null;
-  let studyMode = false, studyStep = false, studyIndex = 0, studyHold = 0, studyLastMs = 0;
-  let studyTrail = [], studyDone = new Set(), studyTimers = [], studyOscs = [], guidePlaying = false, guideUntilMs = 0;
 
+  // Vista de la unica grafica: segundos visibles + rango de notas.
+  const DEFAULT_VIEW = { seconds:9, pitchCenter:68, pitchSpan:14 };
+  const view = { seconds:DEFAULT_VIEW.seconds, pitchCenter:DEFAULT_VIEW.pitchCenter, pitchSpan:DEFAULT_VIEW.pitchSpan };
+  const PAD = { l:38, r:8, t:12, b:20 }; // px CSS
+
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
   function fmtTime(sec){
     sec = Math.max(0, sec || 0);
     const m = Math.floor(sec/60), s = sec - m*60;
@@ -279,10 +161,17 @@
   function effectiveStart(){ return chorusStart + parseFloat(els.offset.value || 0); }
   function videoTime(){ return (playerReady && player && player.getCurrentTime) ? player.getCurrentTime() : 0; }
   function relTime(){ return videoTime() - effectiveStart(); }
+  function isPlaying(){
+    return !!(playerReady && player && player.getPlayerState && window.YT && player.getPlayerState() === YT.PlayerState.PLAYING);
+  }
   function targetAt(rel){
-    const f = fragment();
-    if (rel < f.start || rel >= f.end) return null;
+    if (rel < 0 || rel >= FRAGMENT_END) return null;
     return EVENTS.find(e => rel >= e.start && rel < e.end) || null;
+  }
+  function clampView(){
+    view.seconds = clamp(view.seconds, 2.5, 20);
+    view.pitchSpan = clamp(view.pitchSpan, 5, 18);
+    view.pitchCenter = clamp(view.pitchCenter, 60, 76);
   }
 
   window.onYouTubeIframeAPIReady = function(){
@@ -305,7 +194,6 @@
   };
 
   // Detector tipo YIN: busca el periodo fundamental de la voz.
-  // La autocorrelación anterior se brincaba a la quinta (ej. cantando B3 leía F#4).
   function autoCorrelate(buf, sampleRate){
     let rms = 0;
     for (let i=0;i<buf.length;i++) rms += buf[i]*buf[i];
@@ -412,675 +300,35 @@
     }
   }
 
-  function foldedDiff(userMidi, targetMidi){
-    let diff = userMidi - targetMidi;
-    while (diff > 6) diff -= 12;
-    while (diff < -6) diff += 12;
-    return diff;
-  }
   // La octava la elige el cantante con el boton y nunca cambia sola.
-  // Antes se aprendia de la nota acertada y se volteaba: B4 contra objetivo B3
-  // fijaba -12 y despues un E4 se dibujaba como E3, hasta abajo.
-  function displayVoiceMidi(targetMidi){
+  function displayVoiceMidi(){
     if (voiceMidi == null) return null;
     return voiceMidi + voiceOffset;
   }
   function voiceLabel(){
     if (voiceMidi == null) return "—";
-    return midiName(voiceMidi) + (voiceOffset > 0 ? " ↑" : (voiceOffset < 0 ? " ↓" : ""));
+    return midiName(voiceMidi) + (voiceOffset > 0 ? " ↑" : "");
   }
 
   function resizeCanvas(){
+    const rect = els.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    [els.canvas, els.overview].forEach(cv => {
-      const rect = cv.getBoundingClientRect();
-      cv.width = Math.round(rect.width * dpr);
-      cv.height = Math.round(rect.height * dpr);
-    });
+    els.canvas.width = Math.round(rect.width * dpr);
+    els.canvas.height = Math.round(rect.height * dpr);
   }
   window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("orientationchange", function(){ setTimeout(resizeCanvas, 250); });
 
-  function newStats(){ return { frames:0, totalFrames:0, ok:0, near:0, out:0, absCents:0, lines:{} }; }
-  function resetAttempt(){ stats = newStats(); attemptFinished = false; updateResult(false); }
-  function collectStats(target, cents, stateClass){
-    if (!attemptActive || !target || !stats || target.secondary) return;
-    stats.totalFrames++;
-    if (voiceMidi == null || cents == null) return;
-    stats.frames++;
-    stats[stateClass]++;
-    stats.absCents += Math.abs(cents);
-    if (!stats.lines[target.cue]) stats.lines[target.cue] = { frames:0, ok:0 };
-    stats.lines[target.cue].frames++;
-    if (stateClass === "ok") stats.lines[target.cue].ok++;
-  }
-  function pct(n, d){ return d ? Math.round((n/d)*100) + "%" : "—"; }
-  function updateResult(final){
-    if (!stats || !stats.frames){
-      els.resultIn.textContent = els.resultNear.textContent = els.resultOut.textContent = "—";
-      if (final) els.resultText.textContent = "No detecté voz suficiente para dar resultado. Acerca el teléfono o sube la sensibilidad.";
-      return;
-    }
-    els.resultIn.textContent = pct(stats.ok, stats.frames);
-    els.resultNear.textContent = pct(stats.near, stats.frames);
-    els.resultOut.textContent = pct(stats.out, stats.frames);
-    const avg = Math.round(stats.absCents / stats.frames);
-    const coverage = pct(stats.frames, stats.totalFrames);
-    let weakest = null, weakestPct = 101;
-    Object.keys(stats.lines).forEach(cue => {
-      const l = stats.lines[cue];
-      if (l.frames >= 20){
-        const p = (l.ok/l.frames)*100;
-        if (p < weakestPct){ weakestPct = p; weakest = cue; }
-      }
-    });
-    els.resultText.textContent = (final ? "Resultado: " : "En vivo: ") +
-      "desviación promedio " + avg + "¢ · voz detectada " + coverage + " del fragmento" +
-      (weakest ? " · línea más floja: " + weakest + " (" + Math.round(weakestPct) + "% dentro)" : "") + ".";
-  }
-  function finishAttempt(pauseVideo){
-    if (attemptActive){ attemptActive = false; attemptFinished = true; updateResult(true); }
-    if (recording) stopRecording();
-    if (pauseVideo && playerReady) player.pauseVideo();
-  }
-  function stopRecording(){
-    if (recorder && recording){ try{ recorder.stop(); }catch(e){} }
-    recording = false;
-    els.fragment.disabled = false;
-    els.recordBtn.textContent = "● Grabar intento";
-    els.recordBtn.classList.remove("recording");
-    els.stopRecordBtn.disabled = true;
-  }
-  async function startRecordingAttempt(){
-    if (recording){ finishAttempt(true); return; }
-    if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
-    if (!(await startMic())) return;
-    if (typeof MediaRecorder === "undefined"){
-      els.resultText.textContent = "Este navegador no deja grabar audio aquí, pero sí puedo darte el resultado de afinación.";
-    }
-    practiceMode = false;
-    els.practiceBtn.textContent = "Practicar nota";
-    exitStudy(false);
-    els.repeat.checked = false;
-    resetAttempt();
-    attemptActive = true;
-    trail.length = 0;
-    tracePoints = [];
-    lastTraceRel = -999;
-    els.mapStatus.textContent = "Grabando: tu trazo queda en el mapa";
-    els.fragment.disabled = true;
-    seekToFragment();
-
-    if (typeof MediaRecorder !== "undefined"){
-      const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
-      const mime = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
-      try{
-        recorder = mime ? new MediaRecorder(micStream, { mimeType:mime }) : new MediaRecorder(micStream);
-        recChunks = [];
-        recorder.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
-        recorder.onstop = function(){
-          const type = recorder.mimeType || mime || "audio/mp4";
-          const blob = new Blob(recChunks, { type:type });
-          if (recUrl) URL.revokeObjectURL(recUrl);
-          recUrl = URL.createObjectURL(blob);
-          els.playback.src = recUrl;
-          els.playback.classList.remove("hidden");
-          els.downloadRec.href = recUrl;
-          els.downloadRec.download = type.indexOf("mp4") >= 0 ? "intento-canto.m4a" : "intento-canto.webm";
-          els.downloadRec.classList.remove("hidden");
-        };
-        recorder.start(250);
-        recording = true;
-        els.recordBtn.textContent = "■ Grabando… toca para detener";
-        els.recordBtn.classList.add("recording");
-        els.stopRecordBtn.disabled = false;
-      }catch(e){
-        els.fragment.disabled = false;
-        els.resultText.textContent = "No pude iniciar la grabación, pero el resultado de afinación sí se va a medir.";
-      }
-    } else {
-      els.fragment.disabled = false;
-    }
-  }
-  function practiceMidi(){ return parseInt(els.practiceNote.value, 10); }
-  function midiFreq(midi){ return 440 * Math.pow(2, (midi-69)/12); }
-  function syncPracticeFreq(){ els.practiceFreq.textContent = Math.round(midiFreq(practiceMidi())) + " Hz"; }
-  async function ensureAudio(){
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    await audioCtx.resume();
-    return audioCtx;
-  }
-  async function playTone(){
-    const ctx = await ensureAudio();
-    const midi = practiceMidi();
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = midiFreq(midi);
-    const t = ctx.currentTime;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.18, t + 0.05);
-    g.gain.setValueAtTime(0.18, t + 1.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t); osc.stop(t + 1.45);
-    toneUntil = performance.now() + 1450;
-    els.practiceText.textContent = "Escucha " + midiName(midi) + "… cuando pare el tono, cántala sostenida.";
-  }
-  function resetPracticeStats(){
-    practiceTrail = [];
-    practiceStats = { frames:0, ok:0, streak:0, best:0, last:performance.now() };
-  }
-  async function togglePractice(){
-    if (!practiceMode && !(await startMic())) return;
-    if (!practiceMode) exitStudy(false);
-    practiceMode = !practiceMode;
-    if (practiceMode){
-      attemptActive = false;
-      if (playerReady) player.pauseVideo();
-      resetPracticeStats();
-      els.practiceBtn.textContent = "Salir de práctica";
-      els.cue.textContent = "Practica " + midiName(practiceMidi());
-      els.practiceText.textContent = "Canta " + midiName(practiceMidi()) + " sostenida. La racha cuenta los segundos seguidos dentro de la tolerancia.";
-    } else {
-      els.practiceBtn.textContent = "Practicar nota";
-      els.cue.textContent = "Activa el micrófono y ve al coro";
-    }
-  }
-  function drawPractice(nowSec, targetMidi, displayMidi, stateClass){
-    const ctx = els.canvas.getContext("2d");
-    const W = els.canvas.width, H = els.canvas.height;
-    const dpr = window.devicePixelRatio || 1;
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
-    const minMidi = 57, maxMidi = 74;
-    const y = midi => H - ((midi - minMidi) / (maxMidi - minMidi)) * H;
-    const nowX = W * 0.30;
-    const pxPerSec = W / 9;
-    const x = t => nowX + (t - nowSec) * pxPerSec;
-    const tolSemis = parseFloat(els.tolerance.value) / 100;
-    ctx.font = `${11*dpr}px Arial`;
-    for (let m=minMidi; m<=maxMidi; m++){
-      const yy = y(m);
-      ctx.strokeStyle = (m % 12 === 4) ? "#333" : "#1d1d1d";
-      ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
-      if ([59,61,64,66,68,71].includes(m)){ ctx.fillStyle = "#888"; ctx.fillText(midiName(m), 6*dpr, yy - 3*dpr); }
-    }
-    ctx.fillStyle = "rgba(53,212,101,.28)";
-    ctx.fillRect(0, y(targetMidi + tolSemis), W, Math.max(4*dpr, y(targetMidi - tolSemis) - y(targetMidi + tolSemis)));
-    ctx.fillStyle = "#35d465";
-    ctx.fillRect(0, y(targetMidi)-1*dpr, W, 2*dpr);
-    ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
-    ctx.beginPath(); ctx.moveTo(nowX,0); ctx.lineTo(nowX,H); ctx.stroke();
-    while (practiceTrail.length && practiceTrail[0].t < nowSec - 4) practiceTrail.shift();
-    if (displayMidi != null){
-      const last = practiceTrail[practiceTrail.length-1];
-      if (!last || nowSec - last.t > 0.03) practiceTrail.push({t:nowSec, midi:displayMidi});
-    }
-    ctx.lineWidth = 3*dpr;
-    for (let i=1;i<practiceTrail.length;i++){
-      const a = practiceTrail[i-1], b = practiceTrail[i];
-      if (b.t - a.t > 0.35) continue;
-      ctx.strokeStyle = "#fff";
-      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.midi)); ctx.lineTo(x(b.t), y(b.midi)); ctx.stroke();
-    }
-    if (displayMidi != null){
-      ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
-      ctx.beginPath(); ctx.arc(nowX, y(displayMidi), 7*dpr, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
-    }
-  }
-  function tickPractice(){
-    const nowMs = performance.now();
-    const nowSec = nowMs / 1000;
-    const targetMidi = practiceMidi();
-    els.cue.textContent = "Practica " + midiName(targetMidi);
-    els.targetNote.textContent = midiName(targetMidi);
-    els.voiceNote.textContent = voiceLabel();
-    if (!practiceStats) resetPracticeStats();
-    const dt = Math.min(0.1, Math.max(0, (nowMs - practiceStats.last) / 1000));
-    practiceStats.last = nowMs;
-    if (nowMs < toneUntil){
-      els.deviation.textContent = "♪";
-      els.deviation.className = "value small";
-      drawPractice(nowSec, targetMidi, null, "");
-      return;
-    }
-    let displayMidi = null, stateClass = "";
-    if (voiceMidi != null){
-      displayMidi = displayVoiceMidi(targetMidi);
-      const cents = Math.round((displayMidi - targetMidi) * 100);
-      const shownCents = cents;
-      const tol = parseFloat(els.tolerance.value);
-      stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
-      els.deviation.textContent = (shownCents > 0 ? "+" : "") + shownCents + "¢";
-      els.deviation.className = "value small " + stateClass;
-      practiceStats.frames++;
-      if (stateClass === "ok"){
-        practiceStats.ok++;
-        practiceStats.streak += dt;
-        practiceStats.best = Math.max(practiceStats.best, practiceStats.streak);
-      } else {
-        practiceStats.streak = 0;
-      }
-    } else {
-      els.deviation.textContent = "—";
-      els.deviation.className = "value small";
-      practiceStats.streak = 0;
-    }
-    els.practiceText.textContent = "Dentro " + pct(practiceStats.ok, practiceStats.frames) +
-      " · racha " + practiceStats.streak.toFixed(1) + "s · mejor racha " + practiceStats.best.toFixed(1) + "s.";
-    drawPractice(nowSec, targetMidi, displayMidi, stateClass);
-  }
-
-
-  function studyEvents(){
-    const f = fragment();
-    return EVENTS.filter(ev => !ev.secondary && ev.end > f.start && ev.start < f.end);
-  }
-  function studyEvent(){
-    const evs = studyEvents();
-    if (!evs.length) return null;
-    studyIndex = Math.max(0, Math.min(evs.length - 1, studyIndex));
-    return evs[studyIndex];
-  }
-  function studyHoldNeeded(ev){
-    if (!ev) return 0.7;
-    return Math.max(0.35, Math.min(0.75, (ev.end - ev.start) * 0.9));
-  }
-  function updateStudyLabel(){
-    const evs = studyEvents(), ev = studyEvent();
-    if (!ev){ els.studyNoteLabel.textContent = "Sin notas en el fragmento"; return; }
-    els.studyNoteLabel.textContent = "Nota " + (studyIndex + 1) + " de " + evs.length + " · " + midiName(ev.midi) + (studyDone.has(ev.start) ? " ✓" : "");
-  }
-  function setStudyIndex(i, hear){
-    const evs = studyEvents();
-    if (!evs.length) return;
-    studyIndex = Math.max(0, Math.min(evs.length - 1, i));
-    studyHold = 0;
-    studyTrail = [];
-    updateStudyLabel();
-    if (hear) playStudyTone(studyEvent().midi, 1.15);
-  }
-  function stopStudyGuide(){
-    studyTimers.forEach(t => clearTimeout(t));
-    studyTimers = [];
-    studyOscs.forEach(o => { try{ o.stop(); }catch(e){} });
-    studyOscs = [];
-    guidePlaying = false;
-  }
-  function exitStudy(playSong){
-    if (!studyMode && !guidePlaying) return;
-    stopStudyGuide();
-    studyMode = false;
-    studyStep = false;
-    els.canvas.classList.remove("study");
-    els.studyZoomBtn.textContent = "Acercar sección";
-    els.studyStepBtn.textContent = "Practicar paso a paso";
-    if (playSong){
-      practiceMode = false;
-      els.practiceBtn.textContent = "Practicar nota";
-      resetAttempt();
-      attemptActive = true;
-      attemptFinished = false;
-      trail.length = 0;
-      lastTraceRel = -999;
-      els.mapStatus.textContent = "De vuelta a la canción · " + fragment().label;
-      if (playerReady) seekToFragment();
-    }
-  }
-  async function enterStudy(step){
-    if (recording) return;
-    await startMic();
-    stopStudyGuide();
-    practiceMode = false;
-    els.practiceBtn.textContent = "Practicar nota";
-    attemptActive = false;
-    if (playerReady) player.pauseVideo();
-    studyMode = true;
-    studyStep = !!step;
-    if (step){ studyIndex = 0; studyDone = new Set(); }
-    studyHold = 0;
-    studyTrail = [];
-    studyLastMs = performance.now();
-    els.canvas.classList.add("study");
-    els.studyZoomBtn.textContent = "Sección acercada ✓";
-    els.studyStepBtn.textContent = step ? "Paso a paso activo" : "Practicar paso a paso";
-    updateStudyLabel();
-    const f = fragment(), ev = studyEvent();
-    els.mapStatus.textContent = "Estudio sin canción · " + f.label + " " + f.start.toFixed(1) + " a " + f.end.toFixed(1) + "s";
-    els.studyText.textContent = step
-      ? "Paso a paso: canta la nota marcada y sostenla dentro de la tolerancia. Al lograrlo avanza sola. Toca cualquier bloque para saltar a esa nota."
-      : "Sección acercada y canción en pausa. Toca un bloque para tomar esa nota, escúchala y cántala viendo dónde estás. “Escuchar notas” toca la línea completa con tonos guía.";
-    if (ev) els.cue.textContent = "Estudio · " + ev.cue;
-    els.canvas.scrollIntoView({ behavior:"smooth", block:"center" });
-  }
-  function toneAt(midi, startAt, dur){
-    const ctx = audioCtx;
-    if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = midiFreq(midi);
-    g.gain.setValueAtTime(0.0001, startAt);
-    g.gain.exponentialRampToValueAtTime(0.20, startAt + 0.04);
-    g.gain.setValueAtTime(0.20, Math.max(startAt + 0.04, startAt + dur - 0.12));
-    g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(startAt); osc.stop(startAt + dur + 0.05);
-    studyOscs.push(osc);
-    osc.onended = function(){ studyOscs = studyOscs.filter(o => o !== osc); };
-  }
-  async function playStudyTone(midi, dur){
-    const ctx = await ensureAudio();
-    toneAt(midi, ctx.currentTime + 0.02, dur || 1.15);
-    guideUntilMs = performance.now() + ((dur || 1.15) * 1000) + 200;
-    els.studyText.textContent = "Escucha " + midiName(midi) + "… cuando pare, cántala y mira el punto blanco sobre el bloque.";
-  }
-  async function playStudyGuide(){
-    if (!studyMode) await enterStudy(false);
-    const evs = studyEvents();
-    if (!evs.length) return;
-    stopStudyGuide();
-    const ctx = await ensureAudio();
-    const speed = parseFloat(els.studySpeed.value) / 100;
-    let t = ctx.currentTime + 0.18;
-    let delayMs = 180;
-    guidePlaying = true;
-    els.studyText.textContent = "Escuchando la línea con tonos guía. Sigue el bloque marcado; después cántala tú sin la canción.";
-    evs.forEach((ev, i) => {
-      const dur = Math.max(0.38, Math.min(1.05, ev.end - ev.start)) / speed;
-      toneAt(ev.midi, t, dur);
-      studyTimers.push(setTimeout(function(){ studyIndex = i; studyHold = 0; studyTrail = []; updateStudyLabel(); }, delayMs));
-      t += dur + 0.09;
-      delayMs += (dur + 0.09) * 1000;
-    });
-    guideUntilMs = performance.now() + delayMs + 250;
-    studyTimers.push(setTimeout(function(){
-      guidePlaying = false;
-      if (studyStep){ setStudyIndex(0, false); els.studyText.textContent = "Ahora tú: canta la primera nota y sostenla para avanzar."; }
-      else els.studyText.textContent = "Ahora tú, sin canción: toca una nota o practica paso a paso para recorrer la línea cantando.";
-    }, delayMs));
-  }
-  function drawStudy(displayMidi, stateClass){
-    const ctx = els.canvas.getContext("2d");
-    const W = els.canvas.width, H = els.canvas.height;
-    const dpr = window.devicePixelRatio || 1;
-    const f = fragment(), evs = studyEvents(), selected = studyEvent();
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
-    if (!evs.length || !selected) return;
-    const padL = 38*dpr, padR = 12*dpr, padT = 22*dpr, padB = 24*dpr;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-    let minMidi = Math.min(57, Math.min.apply(null, evs.map(e => e.midi)) - 3);
-    let maxMidi = Math.max(72, Math.max.apply(null, evs.map(e => e.midi)) + 3);
-    if (displayMidi != null){
-      minMidi = Math.min(minMidi, displayMidi - 2);
-      maxMidi = Math.max(maxMidi, displayMidi + 2);
-    }
-    if (maxMidi - minMidi < 11){ const c = (minMidi + maxMidi)/2; minMidi = c - 5.5; maxMidi = c + 5.5; }
-    const x = t => padL + ((Math.max(f.start, Math.min(f.end, t)) - f.start) / Math.max(0.1, f.end - f.start)) * plotW;
-    const y = midi => padT + (1 - (midi - minMidi) / (maxMidi - minMidi)) * plotH;
-    const tolSemis = parseFloat(els.tolerance.value) / 100;
-    ctx.font = `${10*dpr}px Arial`;
-    for (let m=Math.ceil(minMidi); m<=Math.floor(maxMidi); m++){
-      const yy = y(m);
-      ctx.strokeStyle = (m % 12 === 4) ? "#2c2c2c" : "#191919";
-      ctx.lineWidth = 1*dpr;
-      ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); ctx.stroke();
-      if (evs.some(e => e.midi === m)){
-        ctx.fillStyle = "#999";
-        ctx.fillText(midiName(m), 5*dpr, yy + 3*dpr);
-      }
-    }
-    ctx.fillStyle = "#bbb";
-    ctx.font = `700 ${11*dpr}px Arial`;
-    ctx.fillText("ZOOM · " + f.label + " · " + f.start.toFixed(1) + " a " + f.end.toFixed(1) + "s", padL, 14*dpr);
-    EVENTS.filter(ev => ev.end > f.start && ev.start < f.end).forEach(ev => {
-      const x1 = x(ev.start), x2 = x(ev.end);
-      const tol = ev.secondary ? tolSemis * 0.45 : tolSemis;
-      const top = y(ev.midi + tol), bottom = y(ev.midi - tol);
-      const isSel = ev === selected;
-      const done = studyDone.has(ev.start);
-      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.10)" : (done ? "rgba(53,212,101,.52)" : (isSel ? "rgba(53,212,101,.42)" : "rgba(53,212,101,.24)"));
-      ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
-      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : "#35d465";
-      ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
-      if (isSel){
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5*dpr;
-        ctx.strokeRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
-        const need = studyHoldNeeded(ev);
-        const frac = studyStep ? Math.max(0, Math.min(1, studyHold / need)) : 0;
-        if (frac > 0){
-          ctx.fillStyle = "#fff";
-          ctx.fillRect(x1, bottom + 4*dpr, (x2-x1) * frac, 4*dpr);
-        }
-      }
-      if (!ev.secondary && x2-x1 > 25*dpr){
-        ctx.fillStyle = isSel ? "#fff" : "#b9f5cb";
-        ctx.font = `700 ${11*dpr}px Arial`;
-        ctx.fillText(midiName(ev.midi), x1 + 4*dpr, top - 4*dpr);
-      }
-      if (done){
-        ctx.fillStyle = "#fff";
-        ctx.font = `700 ${12*dpr}px Arial`;
-        ctx.fillText("✓", x1 + 4*dpr, bottom + 14*dpr);
-      }
-    });
-    const selX = (x(selected.start) + x(selected.end)) / 2;
-    ctx.strokeStyle = "rgba(225,6,0,.85)"; ctx.lineWidth = 2*dpr;
-    ctx.beginPath(); ctx.moveTo(selX,padT); ctx.lineTo(selX,padT+plotH); ctx.stroke();
-    const nowSec = performance.now() / 1000;
-    while (studyTrail.length && studyTrail[0].t < nowSec - 3) studyTrail.shift();
-    ctx.lineWidth = 3*dpr;
-    for (let i=1;i<studyTrail.length;i++){
-      const a = studyTrail[i-1], b = studyTrail[i];
-      if (b.t - a.t > 0.35) continue;
-      ctx.strokeStyle = "rgba(255,255,255,.9)";
-      ctx.beginPath();
-      ctx.moveTo(selX - (nowSec-a.t) * (W/6), y(a.midi));
-      ctx.lineTo(selX - (nowSec-b.t) * (W/6), y(b.midi));
-      ctx.stroke();
-    }
-    if (displayMidi != null){
-      ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
-      ctx.beginPath(); ctx.arc(selX, y(displayMidi), 8*dpr, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5*dpr; ctx.stroke();
-    }
-    ctx.fillStyle = "#888";
-    ctx.font = `${10*dpr}px Arial`;
-    ctx.fillText(f.start.toFixed(1) + "s", padL, H-7*dpr);
-    ctx.fillText(f.end.toFixed(1) + "s", W-padR-28*dpr, H-7*dpr);
-  }
-  function tickStudy(){
-    const nowMs = performance.now(), nowSec = nowMs / 1000;
-    const dt = Math.min(0.1, Math.max(0, (nowMs - studyLastMs) / 1000));
-    studyLastMs = nowMs;
-    const evs = studyEvents(), ev = studyEvent();
-    if (!ev){ drawStudy(null, ""); return; }
-    els.cue.textContent = "Estudio · " + ev.cue;
-    els.targetNote.textContent = midiName(ev.midi);
-    els.voiceNote.textContent = voiceLabel();
-    updateStudyLabel();
-    if (guidePlaying || nowMs < guideUntilMs){
-      els.deviation.textContent = "♪";
-      els.deviation.className = "value small";
-      drawStudy(null, "");
-      return;
-    }
-    let displayMidi = null, stateClass = "";
-    if (voiceMidi != null){
-      displayMidi = displayVoiceMidi(ev.midi);
-      const cents = Math.round((displayMidi - ev.midi) * 100);
-      const shownCents = cents;
-      const tol = parseFloat(els.tolerance.value);
-      stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
-      els.deviation.textContent = (shownCents > 0 ? "+" : "") + shownCents + "¢";
-      els.deviation.className = "value small " + stateClass;
-      const last = studyTrail[studyTrail.length-1];
-      if (!last || nowSec - last.t > 0.03) studyTrail.push({ t:nowSec, midi:displayMidi });
-      if (studyStep){
-        if (stateClass === "ok") studyHold += dt;
-        else studyHold = Math.max(0, studyHold - dt * 2);
-        const need = studyHoldNeeded(ev);
-        if (studyHold >= need){
-          studyDone.add(ev.start);
-          if (studyIndex < evs.length - 1){
-            setStudyIndex(studyIndex + 1, false);
-            els.studyText.textContent = "Bien. Siguiente: " + midiName(studyEvent().midi) + ". Cántala y sostenla.";
-          } else {
-            studyStep = false;
-            els.studyStepBtn.textContent = "Practicar paso a paso";
-            els.studyText.textContent = "Sección completa sin la canción: " + studyDone.size + " de " + evs.length + " notas. Escucha la guía otra vez o vuelve a la canción a probarla en el loop.";
-          }
-          drawStudy(displayMidi, stateClass);
-          return;
-        }
-        els.studyText.textContent = "Nota " + (studyIndex+1) + " de " + evs.length + " · canta " + midiName(ev.midi) + " y sostenla " + studyHold.toFixed(1) + " / " + need.toFixed(1) + "s.";
-      } else {
-        els.studyText.textContent = "Tomaste " + midiName(ev.midi) + ". Cántala y mira el punto: verde dentro, amarillo cerca, rojo fuera. Toca otro bloque para cambiar de nota.";
-      }
-    } else {
-      els.deviation.textContent = "—";
-      els.deviation.className = "value small";
-      if (studyStep) studyHold = Math.max(0, studyHold - dt * 2);
-    }
-    drawStudy(displayMidi, stateClass);
-  }
-  function drawOverview(rel){
-    const cv = els.overview;
-    if (!cv.width) return;
-    const ctx = cv.getContext("2d");
-    const W = cv.width, H = cv.height;
-    const dpr = window.devicePixelRatio || 1;
-    const padL = 36*dpr, padR = 10*dpr, padT = 20*dpr, padB = 22*dpr;
-    const plotW = W - padL - padR, plotH = H - padT - padB;
-    const minMidi = 57, maxMidi = 74;
-    const x = t => padL + (Math.max(0, Math.min(FRAGMENT_END, t)) / FRAGMENT_END) * plotW;
-    const y = midi => padT + (1 - (midi - minMidi) / (maxMidi - minMidi)) * plotH;
-    const frag = fragment();
-    const tolSemis = parseFloat(els.tolerance.value) / 100;
-
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
-
-    // Selección / loop actual
-    ctx.fillStyle = "rgba(225,6,0,.16)";
-    ctx.fillRect(x(frag.start), padT, Math.max(2*dpr, x(frag.end)-x(frag.start)), plotH);
-    ctx.strokeStyle = "rgba(255,77,66,.9)"; ctx.lineWidth = 1.5*dpr;
-    [frag.start, frag.end].forEach(t => { ctx.beginPath(); ctx.moveTo(x(t),padT); ctx.lineTo(x(t),padT+plotH); ctx.stroke(); });
-    if (dragSel){
-      const a = Math.min(dragSel.a, dragSel.b), b = Math.max(dragSel.a, dragSel.b);
-      ctx.fillStyle = "rgba(255,255,255,.20)";
-      ctx.fillRect(x(a), padT, Math.max(2*dpr, x(b)-x(a)), plotH);
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr;
-      [a,b].forEach(t => { ctx.beginPath(); ctx.moveTo(x(t),padT); ctx.lineTo(x(t),padT+plotH); ctx.stroke(); });
-    }
-
-    // Rejilla y notas
-    ctx.font = `${10*dpr}px Arial`;
-    for (let m=minMidi; m<=maxMidi; m++){
-      const yy = y(m);
-      ctx.strokeStyle = (m % 12 === 4) ? "#2c2c2c" : "#191919";
-      ctx.lineWidth = 1*dpr;
-      ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); ctx.stroke();
-      if ([59,61,64,66,68,71].includes(m)){
-        ctx.fillStyle = "#888";
-        ctx.fillText(midiName(m), 5*dpr, yy + 3*dpr);
-      }
-    }
-
-    // Líneas del coro
-    ctx.font = `700 ${11*dpr}px Arial`;
-    LINES.forEach((line, i) => {
-      const end = LINES[i+1] ? LINES[i+1].start : FRAGMENT_END;
-      if (i > 0){
-        ctx.strokeStyle = "#3a3a3a"; ctx.lineWidth = 1*dpr;
-        ctx.beginPath(); ctx.moveTo(x(line.start),padT); ctx.lineTo(x(line.start),padT+plotH); ctx.stroke();
-      }
-      ctx.fillStyle = "#bbb";
-      ctx.fillText("L" + (i+1), x((line.start+end)/2) - 7*dpr, 14*dpr);
-    });
-
-    // Objetivo
-    EVENTS.forEach(ev => {
-      const inside = ev.end > frag.start && ev.start < frag.end;
-      const tol = ev.secondary ? tolSemis * 0.45 : tolSemis;
-      const top = y(ev.midi + tol), bottom = y(ev.midi - tol);
-      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.12)" : (inside ? "rgba(53,212,101,.30)" : "rgba(53,212,101,.10)");
-      ctx.fillRect(x(ev.start), top, Math.max(2*dpr, x(ev.end)-x(ev.start)), Math.max(3*dpr, bottom-top));
-      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : (inside ? "#35d465" : "rgba(53,212,101,.35)");
-      ctx.fillRect(x(ev.start), y(ev.midi)-1*dpr, Math.max(2*dpr, x(ev.end)-x(ev.start)), 2*dpr);
-    });
-
-    // Trazo grabado de la voz: línea blanca + puntos por afinación
-    ctx.lineWidth = 2.5*dpr;
-    ctx.strokeStyle = "rgba(255,255,255,.92)";
-    for (let i=1;i<tracePoints.length;i++){
-      const a = tracePoints[i-1], b = tracePoints[i];
-      if (b.t - a.t > 0.35 || b.t < a.t) continue;
-      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.midi)); ctx.lineTo(x(b.t), y(b.midi)); ctx.stroke();
-    }
-    tracePoints.forEach(pt => {
-      ctx.fillStyle = pt.state === "ok" ? "#35d465" : (pt.state === "near" ? "#ffd23f" : "#ff4d42");
-      ctx.beginPath(); ctx.arc(x(pt.t), y(pt.midi), 2.1*dpr, 0, Math.PI*2); ctx.fill();
-    });
-
-    // Tiempos y marcas A/B
-    ctx.font = `${10*dpr}px Arial`;
-    ctx.fillStyle = "#888";
-    [0,5,10,15].forEach(t => ctx.fillText(t + "s", x(t)-6*dpr, H-6*dpr));
-    ctx.fillStyle = "#ff8a80";
-    ctx.fillText(frag.start.toFixed(1) + "s", Math.max(padL, x(frag.start)-8*dpr), H-6*dpr);
-    ctx.fillText(frag.end.toFixed(1) + "s", Math.min(W-34*dpr, x(frag.end)-8*dpr), H-6*dpr);
-
-    // Playhead: dónde vas
-    if (rel >= -3 && rel <= FRAGMENT_END + 0.5){
-      const xx = x(Math.max(0, rel));
-      ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2.5*dpr;
-      ctx.beginPath(); ctx.moveTo(xx,padT-4*dpr); ctx.lineTo(xx,padT+plotH); ctx.stroke();
-      ctx.fillStyle = "#e10600";
-      ctx.beginPath();
-      ctx.moveTo(xx-6*dpr, padT-8*dpr); ctx.lineTo(xx+6*dpr, padT-8*dpr); ctx.lineTo(xx, padT-1*dpr);
-      ctx.closePath(); ctx.fill();
-    }
-  }
-  function overviewTime(e){
-    const rect = els.overview.getBoundingClientRect();
-    const padL = 36, padR = 10;
-    const ratio = (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR);
-    return Math.max(0, Math.min(FRAGMENT_END, ratio * FRAGMENT_END));
-  }
-  function setCustomFragment(a, b){
-    let start = Math.max(0, Math.min(a,b));
-    let end = Math.min(FRAGMENT_END, Math.max(a,b));
-    if (end - start < 0.5) end = Math.min(FRAGMENT_END, start + 0.5);
-    FRAGMENTS.custom = { start:start, end:end, label:"Selección en gráfica" };
-    els.customOption.disabled = false;
-    els.customOption.textContent = "Selección " + start.toFixed(1) + " a " + end.toFixed(1) + "s";
-    els.fragment.value = "custom";
-    syncFragment();
-    practiceMode = false;
-    els.practiceBtn.textContent = "Practicar nota";
-    if (studyMode){
-      stopStudyGuide();
-      studyIndex = 0; studyDone = new Set(); studyHold = 0; studyTrail = [];
-      updateStudyLabel();
-      els.mapStatus.textContent = "Estudio sin canción · selección " + start.toFixed(1) + " a " + end.toFixed(1) + "s";
-      els.studyText.textContent = "Nueva parte acercada en estudio. Toca un bloque para tomar la nota, escucha la guía o practica paso a paso.";
-      if (playerReady) player.pauseVideo();
-      return;
-    }
-    exitStudy(false);
-    els.repeat.checked = true;
-    resetAttempt();
-    attemptActive = true;
-    attemptFinished = false;
-    trail.length = 0;
-    lastTraceRel = -999;
-    els.mapStatus.textContent = "Loop " + start.toFixed(1) + " a " + end.toFixed(1) + "s · " + (end-start).toFixed(1) + "s";
-    els.resultText.textContent = "Loop elegido en la gráfica: " + start.toFixed(1) + " a " + end.toFixed(1) + "s. El trazo anterior se queda para comparar; usa Borrar trazo si quieres empezar limpio.";
-    if (playerReady) seekToFragment();
-    else els.cue.textContent = "Loop " + start.toFixed(1) + " a " + end.toFixed(1) + "s";
+  function geometry(){
+    const rect = els.canvas.getBoundingClientRect();
+    const plotW = Math.max(50, rect.width - PAD.l - PAD.r);
+    const plotH = Math.max(50, rect.height - PAD.t - PAD.b);
+    return {
+      rect:rect, plotW:plotW, plotH:plotH,
+      nowX: PAD.l + plotW * 0.30,
+      pxPerSec: plotW / view.seconds,
+      pxPerSemi: plotH / view.pitchSpan
+    };
   }
 
   function draw(rel, target, displayMidi, stateClass){
@@ -1090,129 +338,309 @@
     ctx.clearRect(0,0,W,H);
     ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
 
-    const minMidi = 57, maxMidi = 74;
-    const y = midi => H - ((midi - minMidi) / (maxMidi - minMidi)) * H;
-    const nowX = W * 0.30;
-    const pxPerSec = W / 9;
+    const g = geometry();
+    const padL = PAD.l*dpr, padT = PAD.t*dpr;
+    const plotW = g.plotW*dpr, plotH = g.plotH*dpr;
+    const nowX = g.nowX*dpr;
+    const pxPerSec = g.pxPerSec*dpr;
+    const minMidi = view.pitchCenter - view.pitchSpan/2;
+    const maxMidi = view.pitchCenter + view.pitchSpan/2;
     const x = t => nowX + (t - rel) * pxPerSec;
+    const y = midi => padT + (1 - (midi - minMidi) / view.pitchSpan) * plotH;
     const tolSemis = parseFloat(els.tolerance.value) / 100;
 
+    // Rejilla de notas
     ctx.font = `${11*dpr}px Arial`;
-    for (let m=minMidi; m<=maxMidi; m++){
+    for (let m=Math.ceil(minMidi); m<=Math.floor(maxMidi); m++){
       const yy = y(m);
       ctx.strokeStyle = (m % 12 === 4) ? "#333" : "#1d1d1d";
-      ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
-      if ([59,61,64,66,68,71].includes(m)){
-        ctx.fillStyle = "#888";
-        ctx.fillText(midiName(m), 6*dpr, yy - 3*dpr);
+      ctx.lineWidth = 1*dpr;
+      ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke();
+      if ([64,66,68,71,73].includes(m) || view.pitchSpan <= 8){
+        ctx.fillStyle = "#999";
+        ctx.fillText(midiName(m), 5*dpr, yy + 3*dpr);
       }
     }
 
-    const frag = fragment();
+    // Nombre de cada linea arriba de su inicio
+    ctx.font = `700 ${11*dpr}px Arial`;
+    LINES.forEach(line => {
+      const xx = x(line.start);
+      if (xx < padL - 40*dpr || xx > padL + plotW) return;
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.fillText(line.cue, Math.max(padL + 4*dpr, xx + 4*dpr), padT + 12*dpr);
+    });
+
+    // Bloques de notas objetivo
     EVENTS.forEach(ev => {
       const x1 = x(ev.start), x2 = x(ev.end);
-      if (x2 < 0 || x1 > W) return;
-      const inside = ev.end > frag.start && ev.start < frag.end;
-      const tol = ev.secondary ? tolSemis * 0.45 : tolSemis;
-      const top = y(ev.midi + tol), bottom = y(ev.midi - tol);
-      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.10)" : (!inside ? "rgba(53,212,101,.05)" : ((target && ev === target) ? "rgba(53,212,101,.38)" : "rgba(53,212,101,.20)"));
+      if (x2 < padL || x1 > padL + plotW) return;
+      const top = y(ev.midi + tolSemis), bottom = y(ev.midi - tolSemis);
+      const isTarget = target && ev === target;
+      ctx.fillStyle = ev.secondary
+        ? "rgba(53,212,101,.10)"
+        : (isTarget ? "rgba(53,212,101,.42)" : "rgba(53,212,101,.22)");
       ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
-      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : (inside ? "#35d465" : "rgba(53,212,101,.25)");
+      ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : "#35d465";
       ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
+      if (x2 - x1 > 36*dpr && !ev.secondary){
+        ctx.fillStyle = "rgba(255,255,255,.85)";
+        ctx.font = `700 ${11*dpr}px Arial`;
+        ctx.fillText(midiName(ev.midi), x1 + 4*dpr, y(ev.midi) - 5*dpr);
+      }
     });
-    ctx.strokeStyle = "#666"; ctx.lineWidth = 1*dpr; ctx.setLineDash([5*dpr,5*dpr]);
-    [frag.start, frag.end].forEach(t => {
+
+    // Regla de segundos abajo
+    ctx.font = `${10*dpr}px Arial`;
+    const t0 = Math.ceil(rel - (nowX-padL)/pxPerSec);
+    const t1 = Math.floor(rel + (padL+plotW-nowX)/pxPerSec);
+    for (let t=t0; t<=t1; t++){
       const xx = x(t);
-      if (xx >= 0 && xx <= W){ ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,H); ctx.stroke(); }
-    });
-    ctx.setLineDash([]);
-
-    ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
-    ctx.beginPath(); ctx.moveTo(nowX,0); ctx.lineTo(nowX,H); ctx.stroke();
-
-    while (trail.length && trail[0].t < rel - 4) trail.shift();
-    if (displayMidi != null && rel > frag.start - 4 && rel < frag.end + 1){
-      const last = trail[trail.length-1];
-      if (!last || Math.abs(rel-last.t) > 0.03) trail.push({t:rel, midi:displayMidi});
+      ctx.strokeStyle = "#2a2a2a";
+      ctx.beginPath(); ctx.moveTo(xx, padT+plotH); ctx.lineTo(xx, padT+plotH+5*dpr); ctx.stroke();
+      ctx.fillStyle = "#777";
+      ctx.fillText(t + "s", xx - 7*dpr, padT + plotH + 16*dpr);
     }
+
+    // Linea de ahora
+    ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
+    ctx.beginPath(); ctx.moveTo(nowX,padT); ctx.lineTo(nowX,padT+plotH); ctx.stroke();
+    ctx.fillStyle = "#e10600";
+    ctx.beginPath();
+    ctx.moveTo(nowX - 6*dpr, padT); ctx.lineTo(nowX + 6*dpr, padT); ctx.lineTo(nowX, padT + 9*dpr);
+    ctx.closePath(); ctx.fill();
+
+    // Trazo de la voz
+    while (trail.length && trail[0].t < rel - 25) trail.shift();
     ctx.lineWidth = 3*dpr;
+    ctx.strokeStyle = "#fff";
     for (let i=1;i<trail.length;i++){
       const a = trail[i-1], b = trail[i];
       if (b.t - a.t > 0.35) continue;
-      ctx.strokeStyle = "#fff";
       ctx.beginPath(); ctx.moveTo(x(a.t), y(a.midi)); ctx.lineTo(x(b.t), y(b.midi)); ctx.stroke();
     }
     if (displayMidi != null){
+      const yy = clamp(y(displayMidi), padT + 8*dpr, padT + plotH - 8*dpr);
       ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
-      ctx.beginPath(); ctx.arc(nowX, y(displayMidi), 7*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(nowX, yy, 7*dpr, 0, Math.PI*2); ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
     }
   }
 
+  // ---- Gestos sobre la grafica ----
+  // Tap: play/pause. Arrastrar: adelante/atras (+ arriba/abajo mueve notas).
+  // Pellizcar con 2 dedos: zoom a las notas, anclado entre los dedos.
+  const pointers = new Map();
+  let gesture = null;
+  let scrubRel = null;
+  let flashTimer = null;
+
+  function flash(icon){
+    els.playFlash.textContent = icon;
+    els.playFlash.classList.add("show");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function(){ els.playFlash.classList.remove("show"); }, 420);
+  }
+  function togglePlay(){
+    if (!playerReady) return;
+    if (isPlaying()){
+      player.pauseVideo();
+      flash("❚❚");
+    } else {
+      const rel = relTime();
+      if (rel < -3.2 || rel > FRAGMENT_END){
+        trail.length = 0;
+        player.seekTo(Math.max(0, effectiveStart() - 3), true);
+      }
+      player.playVideo();
+      flash("▶");
+    }
+  }
+  function seekRel(rel, allowSeekAhead){
+    if (!playerReady) return;
+    player.seekTo(Math.max(0, effectiveStart() + rel), allowSeekAhead !== false);
+  }
+  function pointerPos(e){
+    const rect = els.canvas.getBoundingClientRect();
+    return { x:e.clientX - rect.left, y:e.clientY - rect.top };
+  }
+  function beginGesture(){
+    const pts = [...pointers.values()];
+    const g = geometry();
+    const mid = pts.length === 2
+      ? { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 }
+      : { x:pts[0].x, y:pts[0].y };
+    const dist = pts.length === 2 ? Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y) : 0;
+    const startRel = scrubRel != null ? scrubRel : relTime();
+    gesture = {
+      mode: pts.length === 2 ? "pinch" : "maybeTap",
+      startAt: performance.now(),
+      startMid: mid,
+      startDist: Math.max(20, dist),
+      startRel: startRel,
+      startSeconds: view.seconds,
+      startPitchSpan: view.pitchSpan,
+      startPitchCenter: view.pitchCenter,
+      // Nota y segundo que estan bajo los dedos al empezar: quedan anclados ahi.
+      anchorTime: startRel + (mid.x - g.nowX) / g.pxPerSec,
+      anchorMidi: (view.pitchCenter + view.pitchSpan/2) - ((mid.y - PAD.t) / g.plotH) * view.pitchSpan,
+      wasPlaying: gesture ? gesture.wasPlaying : isPlaying(),
+      pausedForScrub: gesture ? gesture.pausedForScrub : false,
+      moved: 0,
+      lastSeekAt: 0
+    };
+    if (gesture.mode === "pinch") startScrub();
+  }
+  function startScrub(){
+    if (!gesture || gesture.pausedForScrub) return;
+    gesture.pausedForScrub = true;
+    scrubRel = gesture.startRel;
+    trail.length = 0;
+    if (gesture.wasPlaying && playerReady) player.pauseVideo();
+  }
+  function applyGesture(){
+    if (!gesture) return;
+    const pts = [...pointers.values()];
+    if (!pts.length) return;
+    const mid = pts.length === 2
+      ? { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 }
+      : { x:pts[0].x, y:pts[0].y };
+    gesture.moved = Math.max(gesture.moved, Math.hypot(mid.x-gesture.startMid.x, mid.y-gesture.startMid.y));
+
+    if (gesture.mode === "maybeTap"){
+      if (gesture.moved < 10) return;
+      gesture.mode = "drag";
+      startScrub();
+    }
+    if (pts.length === 2){
+      const dist = Math.max(20, Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y));
+      const scale = dist / gesture.startDist;
+      view.seconds = gesture.startSeconds / scale;
+      view.pitchSpan = gesture.startPitchSpan / scale;
+      clampView();
+    }
+    const g = geometry();
+    // El segundo anclado sigue bajo los dedos: eso mueve adelante/atras y centra el zoom.
+    scrubRel = clamp(gesture.anchorTime - (mid.x - g.nowX) / g.pxPerSec, -3, FRAGMENT_END - 0.1);
+    // La nota anclada sigue bajo los dedos: eso centra el zoom y mueve arriba/abajo.
+    const fracFromTop = clamp((mid.y - PAD.t) / g.plotH, 0, 1);
+    view.pitchCenter = gesture.anchorMidi + (fracFromTop - 0.5) * view.pitchSpan;
+    clampView();
+
+    const now = performance.now();
+    if (now - gesture.lastSeekAt > 160){
+      gesture.lastSeekAt = now;
+      seekRel(scrubRel, true);
+    }
+  }
+  function endGesture(cancelled){
+    if (!gesture) return;
+    const wasTap = !cancelled && gesture.mode === "maybeTap" && gesture.moved < 10 && (performance.now() - gesture.startAt) < 400;
+    const wasScrub = gesture.mode === "drag" || gesture.mode === "pinch";
+    const resume = gesture.wasPlaying && gesture.pausedForScrub;
+    const finalRel = scrubRel;
+    gesture = null;
+    scrubRel = null;
+    if (wasTap){ togglePlay(); return; }
+    if (wasScrub && finalRel != null){
+      seekRel(finalRel, true);
+      if (resume && playerReady) player.playVideo();
+    }
+  }
+
+  els.canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    try { els.canvas.setPointerCapture(e.pointerId); } catch(err){}
+    pointers.set(e.pointerId, pointerPos(e));
+    if (pointers.size <= 2) beginGesture();
+  });
+  els.canvas.addEventListener("pointermove", function(e){
+    if (!pointers.has(e.pointerId)) return;
+    e.preventDefault();
+    pointers.set(e.pointerId, pointerPos(e));
+    applyGesture();
+  });
+  function pointerEnd(e, cancelled){
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1 && gesture && (gesture.mode === "pinch" || gesture.mode === "drag")){
+      // Queda un dedo: reanclar sin brinco y seguir arrastrando.
+      const keepWasPlaying = gesture.wasPlaying;
+      const keepPaused = gesture.pausedForScrub;
+      beginGesture();
+      gesture.mode = "drag";
+      gesture.wasPlaying = keepWasPlaying;
+      gesture.pausedForScrub = keepPaused;
+      return;
+    }
+    if (pointers.size === 0) endGesture(cancelled);
+  }
+  els.canvas.addEventListener("pointerup", function(e){ pointerEnd(e, false); });
+  els.canvas.addEventListener("pointercancel", function(e){ pointerEnd(e, true); });
+  els.canvas.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+
+  // Rueda del mouse en computadora: zoom anclado al cursor.
+  els.canvas.addEventListener("wheel", function(e){
+    e.preventDefault();
+    const pos = pointerPos(e);
+    const g = geometry();
+    const rel = scrubRel != null ? scrubRel : relTime();
+    const anchorTime = rel + (pos.x - g.nowX) / g.pxPerSec;
+    const anchorMidi = (view.pitchCenter + view.pitchSpan/2) - ((pos.y - PAD.t) / g.plotH) * view.pitchSpan;
+    const scale = Math.exp(-e.deltaY * 0.0015);
+    view.seconds /= scale;
+    view.pitchSpan /= scale;
+    clampView();
+    const g2 = geometry();
+    const newRel = clamp(anchorTime - (pos.x - g2.nowX) / g2.pxPerSec, -3, FRAGMENT_END - 0.1);
+    const fracFromTop = clamp((pos.y - PAD.t) / g2.plotH, 0, 1);
+    view.pitchCenter = anchorMidi + (fracFromTop - 0.5) * view.pitchSpan;
+    clampView();
+    seekRel(newRel, true);
+  }, { passive:false });
+  els.canvas.addEventListener("dblclick", function(e){ e.preventDefault(); resetView(); });
+
+  function resetView(){
+    view.seconds = DEFAULT_VIEW.seconds;
+    view.pitchCenter = DEFAULT_VIEW.pitchCenter;
+    view.pitchSpan = DEFAULT_VIEW.pitchSpan;
+  }
+  $("resetViewBtn").addEventListener("click", resetView);
+
   function tick(){
     readPitch();
-    if (studyMode){
-      tickStudy();
-      const ev = studyEvent();
-      drawOverview(ev ? ev.start : fragment().start);
-      requestAnimationFrame(tick);
-      return;
-    }
-    if (practiceMode){
-      tickPractice();
-      drawOverview(relTime());
-      requestAnimationFrame(tick);
-      return;
-    }
-    const rel = relTime();
-    const frag = fragment();
+    const rel = scrubRel != null ? scrubRel : relTime();
     const target = targetAt(rel);
 
-    if (playerReady && rel > frag.end && attemptActive){
-      if (els.repeat.checked && !recording){
-        updateResult(true);
-        resetAttempt();
-        attemptActive = true;
-        trail.length = 0;
-        seekToFragment();
-      } else {
-        finishAttempt(true);
-      }
+    if (scrubRel == null && els.repeat.checked && playerReady && isPlaying() && rel > FRAGMENT_END){
+      trail.length = 0;
+      player.seekTo(Math.max(0, effectiveStart() - 3), true);
+      player.playVideo();
     }
 
-    els.cue.textContent = target ? target.cue : (rel < frag.start ? "Prepárate… " + frag.label : (attemptFinished ? "Resultado listo" : "Fragmento terminado"));
+    els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro" : "Fragmento terminado");
     els.targetNote.textContent = target ? midiName(target.midi) : "—";
     els.voiceNote.textContent = voiceLabel();
 
-    let displayMidi = null, stateClass = "", cents = null;
-    if (voiceMidi != null && target){
-      const rawDisplay = displayVoiceMidi(target.midi);
-      cents = Math.round((rawDisplay - target.midi) * 100);
-      displayMidi = Math.max(57, Math.min(74, rawDisplay));
-      const shownCents = cents;
+    const displayMidi = displayVoiceMidi();
+    let stateClass = "";
+    if (displayMidi != null && target){
+      const cents = Math.round((displayMidi - target.midi) * 100);
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
-      els.deviation.textContent = (shownCents > 0 ? "+" : "") + shownCents + "¢";
+      els.deviation.textContent = (cents > 0 ? "+" : "") + cents + "¢";
       els.deviation.className = "value small " + stateClass;
     } else {
-      if (voiceMidi != null) displayMidi = Math.max(57, Math.min(74, voiceMidi + voiceOffset));
       els.deviation.textContent = "—";
       els.deviation.className = "value small";
     }
 
-    if (target && rel >= frag.start && rel < frag.end) collectStats(target, cents, stateClass);
-    if (rel < lastTraceRel - 0.5) lastTraceRel = -999;
-    if (target && voiceMidi != null && displayMidi != null && rel >= frag.start && rel < frag.end && rel - lastTraceRel >= 0.03){
-      tracePoints.push({ t:rel, midi:displayMidi, state:stateClass });
-      if (tracePoints.length > 4000) tracePoints.shift();
-      lastTraceRel = rel;
+    if (displayMidi != null && scrubRel == null && rel > -4 && rel < FRAGMENT_END + 1){
+      const last = trail[trail.length-1];
+      if (!last || Math.abs(rel-last.t) > 0.03) trail.push({t:rel, midi:displayMidi});
     }
-    frameCounter++;
-    if (attemptActive && frameCounter % 12 === 0) updateResult(false);
 
-    const relDraw = attemptFinished ? frag.end : rel;
-    draw(relDraw, target, displayMidi, stateClass);
-    drawOverview(relDraw);
+    draw(rel, target, displayMidi, stateClass);
     requestAnimationFrame(tick);
   }
 
@@ -1224,33 +652,11 @@
   }
   ["offset","tolerance","gain"].forEach(id => $(id).addEventListener("input", syncLabels));
 
-  $("micBtn").addEventListener("click", startMic);
-  $("chorusBtn").addEventListener("click", function(){
-    if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
-    practiceMode = false;
-    els.practiceBtn.textContent = "Practicar nota";
-    exitStudy(false);
-    resetAttempt();
-    attemptActive = true;
-    trail.length = 0;
-    tracePoints = [];
-    lastTraceRel = -999;
-    els.mapStatus.textContent = "Trazo nuevo desde cero";
-    seekToFragment();
-  });
-  $("markBtn").addEventListener("click", function(){
-    if (!playerReady) return;
-    chorusStart = videoTime();
-    els.offset.value = 0; syncLabels(); trail.length = 0; tracePoints = []; lastTraceRel = -999;
-    els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al fragmento” y canta.";
-  });
-  $("pauseBtn").addEventListener("click", function(){ if (playerReady) player.pauseVideo(); });
   function setVoiceOffset(value){
     voiceOffset = value;
     $("octaveSameBtn").classList.toggle("active", value === 0);
     $("octaveDownBtn").classList.toggle("active", value === 12);
-    tracePoints.length = 0;
-    studyTrail.length = 0;
+    trail.length = 0;
     try { localStorage.setItem("cantoVoiceOffset", String(value)); } catch(e){}
   }
   $("octaveSameBtn").addEventListener("click", function(){ setVoiceOffset(0); });
@@ -1258,122 +664,25 @@
   try {
     if (localStorage.getItem("cantoVoiceOffset") === "12") setVoiceOffset(12);
   } catch(e){}
-  els.recordBtn.addEventListener("click", startRecordingAttempt);
-  els.stopRecordBtn.addEventListener("click", function(){ finishAttempt(true); });
-  els.toneBtn.addEventListener("click", playTone);
-  els.practiceBtn.addEventListener("click", togglePractice);
-  els.fragment.addEventListener("change", function(){
-    syncFragment();
-    attemptActive = false;
-    attemptFinished = false;
+
+  $("micBtn").addEventListener("click", startMic);
+  $("chorusBtn").addEventListener("click", function(){
+    if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
     trail.length = 0;
-    resetAttempt();
-    const f = fragment();
-    els.cue.textContent = f.label + " · " + (f.end - f.start).toFixed(1) + "s";
-    els.resultText.textContent = "Fragmento listo: " + f.label + ". Toca “Ir al fragmento” para repetirlo o “Grabar intento” para medir solo esa parte.";
-    els.mapStatus.textContent = f.label + " · " + f.start.toFixed(1) + " a " + f.end.toFixed(1) + "s";
-    studyIndex = 0; studyDone = new Set(); studyHold = 0; studyTrail = [];
-    updateStudyLabel();
-    if (studyMode) els.studyText.textContent = "Nueva sección acercada: " + f.label + ". Toca un bloque para tomar la nota o escucha la línea completa.";
-    drawOverview(relTime());
+    player.seekTo(Math.max(0, effectiveStart() - 3), true);
+    player.playVideo();
+    flash("▶");
   });
-  els.overview.addEventListener("pointerdown", function(e){
-    if (recording) return;
-    e.preventDefault();
-    try{ els.overview.setPointerCapture(e.pointerId); }catch(err){}
-    const t = overviewTime(e);
-    dragSel = { a:t, b:t };
-    els.mapStatus.textContent = "Suelta para repetir esa parte";
-    drawOverview(relTime());
+  $("markBtn").addEventListener("click", function(){
+    if (!playerReady) return;
+    chorusStart = videoTime();
+    els.offset.value = 0; syncLabels(); trail.length = 0;
+    els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al coro” y canta el fragmento.";
   });
-  els.overview.addEventListener("pointermove", function(e){
-    if (!dragSel) return;
-    e.preventDefault();
-    dragSel.b = overviewTime(e);
-    const a = Math.min(dragSel.a, dragSel.b), b = Math.max(dragSel.a, dragSel.b);
-    els.mapStatus.textContent = a.toFixed(1) + " a " + b.toFixed(1) + "s · " + (b-a).toFixed(1) + "s";
-    drawOverview(relTime());
-  });
-  els.overview.addEventListener("pointerup", function(e){
-    if (!dragSel) return;
-    e.preventDefault();
-    const a = dragSel.a, b = overviewTime(e);
-    dragSel = null;
-    if (Math.abs(b-a) >= 0.5){
-      setCustomFragment(a,b);
-    } else if (playerReady){
-      practiceMode = false;
-      els.practiceBtn.textContent = "Practicar nota";
-      resetAttempt();
-      attemptActive = true;
-      attemptFinished = false;
-      trail.length = 0;
-      lastTraceRel = -999;
-      player.seekTo(Math.max(0, effectiveStart() + a), true);
-      player.playVideo();
-      els.mapStatus.textContent = "Salté a " + a.toFixed(1) + "s del coro";
-    }
-    drawOverview(relTime());
-  });
-  els.overview.addEventListener("pointercancel", function(){ dragSel = null; drawOverview(relTime()); });
-  els.clearTraceBtn.addEventListener("click", function(){
-    tracePoints = [];
-    lastTraceRel = -999;
-    els.mapStatus.textContent = "Trazo borrado";
-    drawOverview(relTime());
-  });
-  els.fullLoopBtn.addEventListener("click", function(){
-    els.fragment.value = "full";
-    syncFragment();
-    practiceMode = false;
-    els.practiceBtn.textContent = "Practicar nota";
-    exitStudy(false);
-    els.repeat.checked = true;
-    resetAttempt();
-    attemptActive = true;
-    attemptFinished = false;
-    trail.length = 0;
-    lastTraceRel = -999;
-    els.mapStatus.textContent = "Loop completo · el trazo se queda";
-    if (playerReady) seekToFragment();
-  });
-  els.studyZoomBtn.addEventListener("click", function(){ enterStudy(false); });
-  els.studyGuideBtn.addEventListener("click", playStudyGuide);
-  els.studyStepBtn.addEventListener("click", function(){ enterStudy(true); });
-  els.studyExitBtn.addEventListener("click", function(){ exitStudy(true); });
-  els.studyPrevBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); setStudyIndex(studyIndex - 1, true); });
-  els.studyNextBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); setStudyIndex(studyIndex + 1, true); });
-  els.studyToneBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); const ev = studyEvent(); if (ev) playStudyTone(ev.midi, 1.3); });
-  els.studyRestartBtn.addEventListener("click", async function(){ if (!studyMode) await enterStudy(false); studyDone = new Set(); setStudyIndex(0, false); els.studyText.textContent = "Sección reiniciada. Escucha la guía o practica paso a paso desde la primera nota."; });
-  els.studySpeed.addEventListener("input", function(){ els.studySpeedVal.textContent = els.studySpeed.value + "%"; });
-  els.canvas.addEventListener("pointerdown", async function(e){
-    if (!studyMode) return;
-    const rect = els.canvas.getBoundingClientRect();
-    const padL = 38, padR = 12;
-    const f = fragment();
-    const ratio = (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR);
-    const t = f.start + Math.max(0, Math.min(1, ratio)) * (f.end - f.start);
-    const evs = studyEvents();
-    let best = 0, bestDist = 999;
-    evs.forEach((ev, i) => {
-      const center = (ev.start + ev.end) / 2;
-      const d = (t >= ev.start && t < ev.end) ? 0 : Math.abs(t - center);
-      if (d < bestDist){ bestDist = d; best = i; }
-    });
-    setStudyIndex(best, true);
-  });
-  els.practiceNote.addEventListener("change", function(){
-    syncPracticeFreq();
-    if (practiceMode){ resetPracticeStats(); els.cue.textContent = "Practica " + midiName(practiceMidi()); }
-  });
+  $("playBtn").addEventListener("click", togglePlay);
 
   resizeCanvas();
   syncLabels();
-  syncFragment();
-  syncPracticeFreq();
-  updateStudyLabel();
-  resetAttempt();
-  drawOverview(0);
   requestAnimationFrame(tick);
 })();
 </script>
