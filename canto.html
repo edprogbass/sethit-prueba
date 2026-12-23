@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto · Moana</title>
+<title>Prueba canto 3 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; }
@@ -34,6 +34,19 @@
   .check { display:flex; align-items:center; gap:9px; font-size:15px; margin:10px 0 2px; }
   .check input { width:20px; height:20px; accent-color:#e10600; }
   .note { color:#bbb; font-size:13px; line-height:1.45; margin-top:10px; }
+  .panel h2 { margin:0 0 10px; font-size:19px; }
+  .panel .controls { margin:0; }
+  button:disabled { opacity:.45; }
+  #recordBtn.recording { background:#7a0000; box-shadow:inset 0 0 0 2px #ff4d42; }
+  audio { width:100%; margin-top:12px; }
+  .hidden { display:none !important; }
+  .download { display:inline-block; margin-top:10px; color:#fff; font-weight:700; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; }
+  .metric { background:#0b0b0b; border:1px solid #2c2c2c; border-radius:12px; padding:9px 10px; text-align:center; }
+  .metric .num { font-size:25px; font-weight:800; }
+  select { width:100%; background:#0b0b0b; color:#fff; border:1px solid #3a3a3a; border-radius:10px; padding:11px; font-size:16px; font-weight:700; }
+  .fragment-bar { display:grid; grid-template-columns:86px 1fr 58px; align-items:center; gap:10px; background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:10px 12px; margin-top:10px; font-size:15px; font-weight:700; }
+  .fragment-bar span { text-align:right; color:#bbb; }
   .ok { color:#35d465 !important; } .near { color:#ffd23f !important; } .out { color:#ff4d42 !important; }
   @media (max-width:520px) {
     h1 { font-size:24px; } .cue { font-size:21px; } .value { font-size:21px; }
@@ -44,7 +57,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 1</span></h1>
+    <h1>CANTO <span>PRUEBA 3</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -65,12 +78,59 @@
 
   <canvas id="strip"></canvas>
 
+  <div class="fragment-bar">
+    <label for="fragment">Fragmento</label>
+    <select id="fragment">
+      <option value="full" selected>Completo · 3 líneas</option>
+      <option value="line1">Línea 1 · See the line</option>
+      <option value="line2">Línea 2 · And no one knows</option>
+      <option value="line3">Línea 3 · If the wind</option>
+      <option value="first5">Primeros 5 segundos</option>
+      <option value="first10">Primeros 10 segundos</option>
+    </select>
+    <span id="fragmentDur">16.4s</span>
+  </div>
+
   <div class="controls">
     <button id="micBtn">1 · Activar micrófono</button>
-    <button id="chorusBtn">2 · Ir al coro</button>
+    <button id="chorusBtn">2 · Ir al fragmento</button>
     <button class="secondary" id="markBtn">Marcar inicio del coro</button>
     <button class="secondary" id="pauseBtn">Pausar video</button>
   </div>
+
+  <section class="panel">
+    <h2>Grabar intento y ver resultado</h2>
+    <div class="controls">
+      <button id="recordBtn">● Grabar intento</button>
+      <button class="secondary" id="stopRecordBtn" disabled>Detener</button>
+    </div>
+    <audio id="playback" controls class="hidden"></audio>
+    <a id="downloadRec" class="download hidden" href="#" download="intento-canto.m4a">Descargar grabación</a>
+    <div class="result-grid">
+      <div class="metric"><div class="label">Dentro</div><div class="num ok" id="resultIn">—</div></div>
+      <div class="metric"><div class="label">Cerca</div><div class="num near" id="resultNear">—</div></div>
+      <div class="metric"><div class="label">Fuera</div><div class="num out" id="resultOut">—</div></div>
+    </div>
+    <div class="note" id="resultText">Toca “Grabar intento”: va al fragmento elegido, graba tu voz y al terminar deja el resultado y la grabación para escucharla. Con audífonos se graba solo tu voz; sin audífonos también entra la cantante y el resultado se puede inflar.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Practicar una nota</h2>
+    <div class="row"><label for="practiceNote">Nota</label><select id="practiceNote">
+      <option value="59">B3 · Si3</option>
+      <option value="61">C#4 · Do#4</option>
+      <option value="64" selected>E4 · Mi4</option>
+      <option value="66">F#4 · Fa#4</option>
+      <option value="68">G#4 · Sol#4</option>
+      <option value="71">B4 · Si4</option>
+      <option value="73">C#5 · Do#5</option>
+    </select><span id="practiceFreq"></span></div>
+    <div class="controls">
+      <button class="secondary" id="toneBtn">Escuchar nota</button>
+      <button id="practiceBtn">Practicar nota</button>
+    </div>
+    <div class="note" id="practiceText">Escucha la nota, espera a que termine el tono y cántala sostenida. También acepta una octava abajo.</div>
+  </section>
 
   <section class="panel">
     <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
@@ -109,14 +169,41 @@
     videoStatus:$("videoStatus"), micStatus:$("micStatus"), cue:$("cue"),
     targetNote:$("targetNote"), voiceNote:$("voiceNote"), deviation:$("deviation"),
     offset:$("offset"), offsetVal:$("offsetVal"), tolerance:$("tolerance"), toleranceVal:$("toleranceVal"),
-    gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"), canvas:$("strip")
+    gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"), canvas:$("strip"),
+    recordBtn:$("recordBtn"), stopRecordBtn:$("stopRecordBtn"), playback:$("playback"), downloadRec:$("downloadRec"),
+    resultIn:$("resultIn"), resultNear:$("resultNear"), resultOut:$("resultOut"), resultText:$("resultText"),
+    practiceNote:$("practiceNote"), practiceFreq:$("practiceFreq"), toneBtn:$("toneBtn"), practiceBtn:$("practiceBtn"), practiceText:$("practiceText"),
+    fragment:$("fragment"), fragmentDur:$("fragmentDur")
   };
+
+  const FRAGMENTS = {
+    full:   { start:0.00,  end:FRAGMENT_END, label:"Coro completo" },
+    line1:  { start:0.00,  end:5.16,         label:"Línea 1" },
+    line2:  { start:5.16,  end:11.31,        label:"Línea 2" },
+    line3:  { start:11.31, end:FRAGMENT_END, label:"Línea 3" },
+    first5: { start:0.00,  end:5.00,         label:"Primeros 5 segundos" },
+    first10:{ start:0.00,  end:10.00,        label:"Primeros 10 segundos" }
+  };
+  function fragment(){ return FRAGMENTS[els.fragment.value] || FRAGMENTS.full; }
+  function leadIn(){ return fragment().start > 0 ? 1.5 : 3; }
+  function syncFragment(){
+    const f = fragment();
+    els.fragmentDur.textContent = (f.end - f.start).toFixed(1) + "s";
+  }
+  function seekToFragment(){
+    if (!playerReady) return;
+    player.seekTo(Math.max(0, effectiveStart() + fragment().start - leadIn()), true);
+    player.playVideo();
+  }
 
   let player = null, playerReady = false;
   let audioCtx = null, analyser = null, gainNode = null, micStream = null;
   let voiceMidi = null, voiceFreq = null, lastVoiceAt = 0;
   const pitchHistory = [];
   const trail = [];
+  let recorder = null, recChunks = [], recUrl = null, recording = false;
+  let attemptActive = false, attemptFinished = false, stats = null, frameCounter = 0;
+  let practiceMode = false, practiceTrail = [], practiceStats = null, toneUntil = 0;
 
   function fmtTime(sec){
     sec = Math.max(0, sec || 0);
@@ -132,6 +219,8 @@
   function videoTime(){ return (playerReady && player && player.getCurrentTime) ? player.getCurrentTime() : 0; }
   function relTime(){ return videoTime() - effectiveStart(); }
   function targetAt(rel){
+    const f = fragment();
+    if (rel < f.start || rel >= f.end) return null;
     return EVENTS.find(e => rel >= e.start && rel < e.end) || null;
   }
 
@@ -190,6 +279,7 @@
   }
 
   async function startMic(){
+    if (micStream && analyser && audioCtx){ await audioCtx.resume(); return true; }
     try{
       els.micStatus.textContent = "pidiendo permiso…";
       micStream = await navigator.mediaDevices.getUserMedia({
@@ -206,9 +296,11 @@
       gainNode.connect(analyser);
       els.micStatus.textContent = "activo";
       $("micBtn").textContent = "Micrófono activo";
+      return true;
     }catch(err){
       els.micStatus.textContent = "sin permiso";
       els.help.textContent = "No se pudo abrir el micrófono. Revisa que estés en Safari/Chrome sobre sethitapp.com y que el permiso del micrófono esté permitido para este sitio.";
+      return false;
     }
   }
 
@@ -246,6 +338,233 @@
   }
   window.addEventListener("resize", resizeCanvas);
 
+  function newStats(){ return { frames:0, totalFrames:0, ok:0, near:0, out:0, absCents:0, lines:{} }; }
+  function resetAttempt(){ stats = newStats(); attemptFinished = false; updateResult(false); }
+  function collectStats(target, cents, stateClass){
+    if (!attemptActive || !target || !stats) return;
+    stats.totalFrames++;
+    if (voiceMidi == null || cents == null) return;
+    stats.frames++;
+    stats[stateClass]++;
+    stats.absCents += Math.abs(cents);
+    if (!stats.lines[target.cue]) stats.lines[target.cue] = { frames:0, ok:0 };
+    stats.lines[target.cue].frames++;
+    if (stateClass === "ok") stats.lines[target.cue].ok++;
+  }
+  function pct(n, d){ return d ? Math.round((n/d)*100) + "%" : "—"; }
+  function updateResult(final){
+    if (!stats || !stats.frames){
+      els.resultIn.textContent = els.resultNear.textContent = els.resultOut.textContent = "—";
+      if (final) els.resultText.textContent = "No detecté voz suficiente para dar resultado. Acerca el teléfono o sube la sensibilidad.";
+      return;
+    }
+    els.resultIn.textContent = pct(stats.ok, stats.frames);
+    els.resultNear.textContent = pct(stats.near, stats.frames);
+    els.resultOut.textContent = pct(stats.out, stats.frames);
+    const avg = Math.round(stats.absCents / stats.frames);
+    const coverage = pct(stats.frames, stats.totalFrames);
+    let weakest = null, weakestPct = 101;
+    Object.keys(stats.lines).forEach(cue => {
+      const l = stats.lines[cue];
+      if (l.frames >= 20){
+        const p = (l.ok/l.frames)*100;
+        if (p < weakestPct){ weakestPct = p; weakest = cue; }
+      }
+    });
+    els.resultText.textContent = (final ? "Resultado: " : "En vivo: ") +
+      "desviación promedio " + avg + "¢ · voz detectada " + coverage + " del fragmento" +
+      (weakest ? " · línea más floja: " + weakest + " (" + Math.round(weakestPct) + "% dentro)" : "") + ".";
+  }
+  function finishAttempt(pauseVideo){
+    if (attemptActive){ attemptActive = false; attemptFinished = true; updateResult(true); }
+    if (recording) stopRecording();
+    if (pauseVideo && playerReady) player.pauseVideo();
+  }
+  function stopRecording(){
+    if (recorder && recording){ try{ recorder.stop(); }catch(e){} }
+    recording = false;
+    els.fragment.disabled = false;
+    els.recordBtn.textContent = "● Grabar intento";
+    els.recordBtn.classList.remove("recording");
+    els.stopRecordBtn.disabled = true;
+  }
+  async function startRecordingAttempt(){
+    if (recording){ finishAttempt(true); return; }
+    if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
+    if (!(await startMic())) return;
+    if (typeof MediaRecorder === "undefined"){
+      els.resultText.textContent = "Este navegador no deja grabar audio aquí, pero sí puedo darte el resultado de afinación.";
+    }
+    practiceMode = false;
+    els.practiceBtn.textContent = "Practicar nota";
+    els.repeat.checked = false;
+    resetAttempt();
+    attemptActive = true;
+    trail.length = 0;
+    els.fragment.disabled = true;
+    seekToFragment();
+
+    if (typeof MediaRecorder !== "undefined"){
+      const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+      const mime = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+      try{
+        recorder = mime ? new MediaRecorder(micStream, { mimeType:mime }) : new MediaRecorder(micStream);
+        recChunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+        recorder.onstop = function(){
+          const type = recorder.mimeType || mime || "audio/mp4";
+          const blob = new Blob(recChunks, { type:type });
+          if (recUrl) URL.revokeObjectURL(recUrl);
+          recUrl = URL.createObjectURL(blob);
+          els.playback.src = recUrl;
+          els.playback.classList.remove("hidden");
+          els.downloadRec.href = recUrl;
+          els.downloadRec.download = type.indexOf("mp4") >= 0 ? "intento-canto.m4a" : "intento-canto.webm";
+          els.downloadRec.classList.remove("hidden");
+        };
+        recorder.start(250);
+        recording = true;
+        els.recordBtn.textContent = "■ Grabando… toca para detener";
+        els.recordBtn.classList.add("recording");
+        els.stopRecordBtn.disabled = false;
+      }catch(e){
+        els.fragment.disabled = false;
+        els.resultText.textContent = "No pude iniciar la grabación, pero el resultado de afinación sí se va a medir.";
+      }
+    } else {
+      els.fragment.disabled = false;
+    }
+  }
+  function practiceMidi(){ return parseInt(els.practiceNote.value, 10); }
+  function midiFreq(midi){ return 440 * Math.pow(2, (midi-69)/12); }
+  function syncPracticeFreq(){ els.practiceFreq.textContent = Math.round(midiFreq(practiceMidi())) + " Hz"; }
+  async function ensureAudio(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume();
+    return audioCtx;
+  }
+  async function playTone(){
+    const ctx = await ensureAudio();
+    const midi = practiceMidi();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = midiFreq(midi);
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.05);
+    g.gain.setValueAtTime(0.18, t + 1.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + 1.45);
+    toneUntil = performance.now() + 1450;
+    els.practiceText.textContent = "Escucha " + midiName(midi) + "… cuando pare el tono, cántala sostenida.";
+  }
+  function resetPracticeStats(){
+    practiceTrail = [];
+    practiceStats = { frames:0, ok:0, streak:0, best:0, last:performance.now() };
+  }
+  async function togglePractice(){
+    if (!practiceMode && !(await startMic())) return;
+    practiceMode = !practiceMode;
+    if (practiceMode){
+      attemptActive = false;
+      if (playerReady) player.pauseVideo();
+      resetPracticeStats();
+      els.practiceBtn.textContent = "Salir de práctica";
+      els.cue.textContent = "Practica " + midiName(practiceMidi());
+      els.practiceText.textContent = "Canta " + midiName(practiceMidi()) + " sostenida. La racha cuenta los segundos seguidos dentro de la tolerancia.";
+    } else {
+      els.practiceBtn.textContent = "Practicar nota";
+      els.cue.textContent = "Activa el micrófono y ve al coro";
+    }
+  }
+  function drawPractice(nowSec, targetMidi, displayMidi, stateClass){
+    const ctx = els.canvas.getContext("2d");
+    const W = els.canvas.width, H = els.canvas.height;
+    const dpr = window.devicePixelRatio || 1;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
+    const minMidi = 57, maxMidi = 74;
+    const y = midi => H - ((midi - minMidi) / (maxMidi - minMidi)) * H;
+    const nowX = W * 0.30;
+    const pxPerSec = W / 9;
+    const x = t => nowX + (t - nowSec) * pxPerSec;
+    const tolSemis = parseFloat(els.tolerance.value) / 100;
+    ctx.font = `${11*dpr}px Arial`;
+    for (let m=minMidi; m<=maxMidi; m++){
+      const yy = y(m);
+      ctx.strokeStyle = (m % 12 === 4) ? "#333" : "#1d1d1d";
+      ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
+      if ([59,61,64,66,68,71].includes(m)){ ctx.fillStyle = "#888"; ctx.fillText(midiName(m), 6*dpr, yy - 3*dpr); }
+    }
+    ctx.fillStyle = "rgba(53,212,101,.28)";
+    ctx.fillRect(0, y(targetMidi + tolSemis), W, Math.max(4*dpr, y(targetMidi - tolSemis) - y(targetMidi + tolSemis)));
+    ctx.fillStyle = "#35d465";
+    ctx.fillRect(0, y(targetMidi)-1*dpr, W, 2*dpr);
+    ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
+    ctx.beginPath(); ctx.moveTo(nowX,0); ctx.lineTo(nowX,H); ctx.stroke();
+    while (practiceTrail.length && practiceTrail[0].t < nowSec - 4) practiceTrail.shift();
+    if (displayMidi != null){
+      const last = practiceTrail[practiceTrail.length-1];
+      if (!last || nowSec - last.t > 0.03) practiceTrail.push({t:nowSec, midi:displayMidi});
+    }
+    ctx.lineWidth = 3*dpr;
+    for (let i=1;i<practiceTrail.length;i++){
+      const a = practiceTrail[i-1], b = practiceTrail[i];
+      if (b.t - a.t > 0.35) continue;
+      ctx.strokeStyle = "#fff";
+      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.midi)); ctx.lineTo(x(b.t), y(b.midi)); ctx.stroke();
+    }
+    if (displayMidi != null){
+      ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
+      ctx.beginPath(); ctx.arc(nowX, y(displayMidi), 7*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
+    }
+  }
+  function tickPractice(){
+    const nowMs = performance.now();
+    const nowSec = nowMs / 1000;
+    const targetMidi = practiceMidi();
+    els.cue.textContent = "Practica " + midiName(targetMidi);
+    els.targetNote.textContent = midiName(targetMidi);
+    els.voiceNote.textContent = voiceMidi != null ? midiName(voiceMidi) : "—";
+    if (!practiceStats) resetPracticeStats();
+    const dt = Math.min(0.1, Math.max(0, (nowMs - practiceStats.last) / 1000));
+    practiceStats.last = nowMs;
+    if (nowMs < toneUntil){
+      els.deviation.textContent = "♪";
+      els.deviation.className = "value small";
+      drawPractice(nowSec, targetMidi, null, "");
+      return;
+    }
+    let displayMidi = null, stateClass = "";
+    if (voiceMidi != null){
+      const diff = foldedDiff(voiceMidi, targetMidi);
+      const cents = Math.round(diff * 100);
+      displayMidi = targetMidi + diff;
+      const tol = parseFloat(els.tolerance.value);
+      stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
+      els.deviation.textContent = (cents > 0 ? "+" : "") + cents + "¢";
+      els.deviation.className = "value small " + stateClass;
+      practiceStats.frames++;
+      if (stateClass === "ok"){
+        practiceStats.ok++;
+        practiceStats.streak += dt;
+        practiceStats.best = Math.max(practiceStats.best, practiceStats.streak);
+      } else {
+        practiceStats.streak = 0;
+      }
+    } else {
+      els.deviation.textContent = "—";
+      els.deviation.className = "value small";
+      practiceStats.streak = 0;
+    }
+    els.practiceText.textContent = "Dentro " + pct(practiceStats.ok, practiceStats.frames) +
+      " · racha " + practiceStats.streak.toFixed(1) + "s · mejor racha " + practiceStats.best.toFixed(1) + "s.";
+    drawPractice(nowSec, targetMidi, displayMidi, stateClass);
+  }
+
   function draw(rel, target, displayMidi, stateClass){
     const ctx = els.canvas.getContext("2d");
     const W = els.canvas.width, H = els.canvas.height;
@@ -271,21 +590,29 @@
       }
     }
 
+    const frag = fragment();
     EVENTS.forEach(ev => {
       const x1 = x(ev.start), x2 = x(ev.end);
       if (x2 < 0 || x1 > W) return;
+      const inside = ev.end > frag.start && ev.start < frag.end;
       const top = y(ev.midi + tolSemis), bottom = y(ev.midi - tolSemis);
-      ctx.fillStyle = (target && ev === target) ? "rgba(53,212,101,.38)" : "rgba(53,212,101,.20)";
+      ctx.fillStyle = !inside ? "rgba(53,212,101,.05)" : ((target && ev === target) ? "rgba(53,212,101,.38)" : "rgba(53,212,101,.20)");
       ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
-      ctx.fillStyle = "#35d465";
+      ctx.fillStyle = inside ? "#35d465" : "rgba(53,212,101,.25)";
       ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
     });
+    ctx.strokeStyle = "#666"; ctx.lineWidth = 1*dpr; ctx.setLineDash([5*dpr,5*dpr]);
+    [frag.start, frag.end].forEach(t => {
+      const xx = x(t);
+      if (xx >= 0 && xx <= W){ ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,H); ctx.stroke(); }
+    });
+    ctx.setLineDash([]);
 
     ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
     ctx.beginPath(); ctx.moveTo(nowX,0); ctx.lineTo(nowX,H); ctx.stroke();
 
     while (trail.length && trail[0].t < rel - 4) trail.shift();
-    if (displayMidi != null && rel > -4 && rel < FRAGMENT_END + 1){
+    if (displayMidi != null && rel > frag.start - 4 && rel < frag.end + 1){
       const last = trail[trail.length-1];
       if (!last || Math.abs(rel-last.t) > 0.03) trail.push({t:rel, midi:displayMidi});
     }
@@ -305,23 +632,35 @@
 
   function tick(){
     readPitch();
+    if (practiceMode){
+      tickPractice();
+      requestAnimationFrame(tick);
+      return;
+    }
     const rel = relTime();
+    const frag = fragment();
     const target = targetAt(rel);
 
-    if (els.repeat.checked && playerReady && rel > FRAGMENT_END){
-      trail.length = 0;
-      player.seekTo(Math.max(0, effectiveStart() - 3), true);
-      player.playVideo();
+    if (playerReady && rel > frag.end && attemptActive){
+      if (els.repeat.checked && !recording){
+        updateResult(true);
+        resetAttempt();
+        attemptActive = true;
+        trail.length = 0;
+        seekToFragment();
+      } else {
+        finishAttempt(true);
+      }
     }
 
-    els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro" : "Fragmento terminado");
+    els.cue.textContent = target ? target.cue : (rel < frag.start ? "Prepárate… " + frag.label : (attemptFinished ? "Resultado listo" : "Fragmento terminado"));
     els.targetNote.textContent = target ? midiName(target.midi) : "—";
     els.voiceNote.textContent = voiceMidi != null ? midiName(voiceMidi) : "—";
 
-    let displayMidi = null, stateClass = "";
+    let displayMidi = null, stateClass = "", cents = null;
     if (voiceMidi != null && target){
       const diff = foldedDiff(voiceMidi, target.midi);
-      const cents = Math.round(diff * 100);
+      cents = Math.round(diff * 100);
       displayMidi = target.midi + diff;
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
@@ -333,7 +672,12 @@
       els.deviation.className = "value small";
     }
 
-    draw(rel, target, displayMidi, stateClass);
+    if (target && rel >= frag.start && rel < frag.end) collectStats(target, cents, stateClass);
+    frameCounter++;
+    if (attemptActive && frameCounter % 12 === 0) updateResult(false);
+
+    const relDraw = attemptFinished ? frag.end : rel;
+    draw(relDraw, target, displayMidi, stateClass);
     requestAnimationFrame(tick);
   }
 
@@ -348,20 +692,44 @@
   $("micBtn").addEventListener("click", startMic);
   $("chorusBtn").addEventListener("click", function(){
     if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
+    practiceMode = false;
+    els.practiceBtn.textContent = "Practicar nota";
+    resetAttempt();
+    attemptActive = true;
     trail.length = 0;
-    player.seekTo(Math.max(0, effectiveStart() - 3), true);
-    player.playVideo();
+    seekToFragment();
   });
   $("markBtn").addEventListener("click", function(){
     if (!playerReady) return;
     chorusStart = videoTime();
     els.offset.value = 0; syncLabels(); trail.length = 0;
-    els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al coro” y canta el fragmento.";
+    els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al fragmento” y canta.";
   });
   $("pauseBtn").addEventListener("click", function(){ if (playerReady) player.pauseVideo(); });
+  els.recordBtn.addEventListener("click", startRecordingAttempt);
+  els.stopRecordBtn.addEventListener("click", function(){ finishAttempt(true); });
+  els.toneBtn.addEventListener("click", playTone);
+  els.practiceBtn.addEventListener("click", togglePractice);
+  els.fragment.addEventListener("change", function(){
+    syncFragment();
+    attemptActive = false;
+    attemptFinished = false;
+    trail.length = 0;
+    resetAttempt();
+    const f = fragment();
+    els.cue.textContent = f.label + " · " + (f.end - f.start).toFixed(1) + "s";
+    els.resultText.textContent = "Fragmento listo: " + f.label + ". Toca “Ir al fragmento” para repetirlo o “Grabar intento” para medir solo esa parte.";
+  });
+  els.practiceNote.addEventListener("change", function(){
+    syncPracticeFreq();
+    if (practiceMode){ resetPracticeStats(); els.cue.textContent = "Practica " + midiName(practiceMidi()); }
+  });
 
   resizeCanvas();
   syncLabels();
+  syncFragment();
+  syncPracticeFreq();
+  resetAttempt();
   requestAnimationFrame(tick);
 })();
 </script>
