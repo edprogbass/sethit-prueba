@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 12 · Moana</title>
+<title>Prueba canto 13 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -60,7 +60,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 12</span></h1>
+    <h1>CANTO <span>PRUEBA 13</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -110,11 +110,12 @@
 
   <section class="panel">
     <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
-    <div class="row"><label for="smooth">Suavidad</label><input id="smooth" type="range" min="0" max="100" step="10" value="60"><span id="smoothVal">60%</span></div>
-    <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="75"><span id="toleranceVal">75¢</span></div>
+    <div class="row"><label for="smooth">Suavidad</label><input id="smooth" type="range" min="0" max="100" step="10" value="80"><span id="smoothVal">80%</span></div>
+    <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="90"><span id="toleranceVal">90¢</span></div>
+    <div class="row"><label for="latency">Retraso BT</label><input id="latency" type="range" min="0" max="400" step="10" value="200"><span id="latencyVal">200ms</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba.</div>
+    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0.</div>
   </section>
 </main>
 
@@ -149,6 +150,7 @@
     offset:$("offset"), offsetVal:$("offsetVal"), tolerance:$("tolerance"), toleranceVal:$("toleranceVal"),
     gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"),
     smooth:$("smooth"), smoothVal:$("smoothVal"), guideBtn:$("guideBtn"),
+    latency:$("latency"), latencyVal:$("latencyVal"),
     canvas:$("strip"), playFlash:$("playFlash")
   };
 
@@ -182,7 +184,10 @@
   }
   function effectiveStart(){ return chorusStart + parseFloat(els.offset.value || 0); }
   function videoTime(){ return (playerReady && player && player.getCurrentTime) ? player.getCurrentTime() : 0; }
-  function relTime(){ return videoTime() - effectiveStart(); }
+  function latencySec(){ return parseFloat(els.latency.value || 0) / 1000; }
+  // Tiempo de la grafica: con Bluetooth oyes la cancion tarde, asi que la
+  // grafica se atrasa lo mismo y tu voz llega junto con la nota.
+  function relTime(){ return videoTime() - effectiveStart() - latencySec(); }
   function isPlaying(){
     return !!(playerReady && player && player.getPlayerState && window.YT && player.getPlayerState() === YT.PlayerState.PLAYING);
   }
@@ -307,20 +312,20 @@
     const freq = autoCorrelate(buf, audioCtx.sampleRate);
     if (freq){
       const midi = 69 + 12*Math.log2(freq/440);
-      // Brinco grande: se confirma con 3 lecturas seguidas antes de mover la linea.
+      // Brinco grande: se confirma con 4 lecturas seguidas antes de mover la linea.
       // Asi un error corto del detector no la dispara, pero un salto real de la
       // melodia (E4 a B4) entra casi sin retraso.
-      const bigJump = smoothMidi != null && (now - lastVoiceAt) < 350 && Math.abs(midi - smoothMidi) >= 3;
+      const bigJump = smoothMidi != null && (now - lastVoiceAt) < 350 && Math.abs(midi - smoothMidi) >= 2.2;
       if (bigJump){
         if (pendingMidi != null && Math.abs(midi - pendingMidi) <= 0.8) pendingCount++;
         else { pendingMidi = midi; pendingCount = 1; }
         lastVoiceAt = now;
-        if (pendingCount < 3) return;
+        if (pendingCount < 4) return;
         pitchHistory.length = 0;
       }
       pendingMidi = null; pendingCount = 0;
       pitchHistory.push(midi);
-      if (pitchHistory.length > 5) pitchHistory.shift();
+      if (pitchHistory.length > 7) pitchHistory.shift();
       const sorted = [...pitchHistory].sort((a,b)=>a-b);
       const median = sorted[Math.floor(sorted.length/2)];
       // Suavizado: la linea se acerca a la lectura en vez de brincar a ella.
@@ -329,14 +334,14 @@
         smoothMidi = median;
       } else {
         const delta = median - smoothMidi;
-        let alpha = Math.abs(delta) > 2 ? (0.95 - 0.45*soft) : (0.85 - 0.63*soft);
-        if (Math.abs(delta) < 0.05) alpha *= 0.4; // temblor chiquito: casi no mueve
+        let alpha = Math.abs(delta) > 1.5 ? (0.90 - 0.50*soft) : (0.75 - 0.60*soft);
+        if (Math.abs(delta) < 0.08) alpha *= 0.3; // temblor chiquito: casi no mueve
         smoothMidi += alpha * delta;
       }
       voiceMidi = smoothMidi;
       voiceFreq = freq;
       lastVoiceAt = now;
-    } else if (now - lastVoiceAt > 320){
+    } else if (now - lastVoiceAt > 450){
       // Aguanta un poco entre silabas para que la linea no se corte y reentre brincando.
       voiceMidi = null; voiceFreq = null; smoothMidi = null; pitchHistory.length = 0;
       pendingMidi = null; pendingCount = 0;
@@ -485,7 +490,7 @@
     for (let i=0;i<trail.length;i++){
       const p = trail[i];
       const px = x(p.t), py = y(p.midi);
-      if (i === 0 || p.t - trail[i-1].t > 0.35){
+      if (i === 0 || p.t - trail[i-1].t > 0.35 || Math.abs(p.midi - trail[i-1].midi) > 2.5){
         if (drawing) ctx.stroke();
         ctx.beginPath(); ctx.moveTo(px, py); drawing = true;
       } else {
@@ -529,7 +534,7 @@
     harmGain.gain.value = 0.16;
     harm.connect(harmGain); harmGain.connect(gain);
     harm.start(t0); harm.stop(t0 + dur + 0.05);
-    toneUntil = performance.now() + dur * 1000;
+    toneUntil = performance.now() + dur * 1000 + parseFloat(els.latency.value || 0);
   }
   function highlightNoteBtn(midi){
     document.querySelectorAll(".note-btn").forEach(btn => {
@@ -601,7 +606,7 @@
       const rel = relTime();
       if (rel < -3.2 || rel > FRAGMENT_END){
         trail.length = 0;
-        player.seekTo(Math.max(0, effectiveStart() - 3), true);
+        player.seekTo(Math.max(0, effectiveStart() - 3 + latencySec()), true);
       }
       player.playVideo();
       flash("▶");
@@ -609,7 +614,7 @@
   }
   function seekRel(rel, allowSeekAhead){
     if (!playerReady) return;
-    player.seekTo(Math.max(0, effectiveStart() + rel), allowSeekAhead !== false);
+    player.seekTo(Math.max(0, effectiveStart() + rel + latencySec()), allowSeekAhead !== false);
   }
   function pointerPos(e){
     const rect = els.canvas.getBoundingClientRect();
@@ -790,7 +795,7 @@
 
     if (scrubRel == null && els.repeat.checked && playerReady && isPlaying() && rel > FRAGMENT_END){
       trail.length = 0;
-      player.seekTo(Math.max(0, effectiveStart() - 3), true);
+      player.seekTo(Math.max(0, effectiveStart() - 3 + latencySec()), true);
       player.playVideo();
     }
 
@@ -816,7 +821,8 @@
       const cents = Math.round(diff * 100);
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
-      els.deviation.textContent = (cents > 0 ? "+" : "") + cents + "¢";
+      const centsShown = Math.round(cents / 5) * 5;
+      els.deviation.textContent = (centsShown > 0 ? "+" : "") + centsShown + "¢";
       els.deviation.className = "value small " + stateClass;
       // Perdon visual: dentro de la tolerancia la linea se acerca un poco al
       // centro de la nota. La desviacion en centavos sigue siendo la real.
@@ -824,10 +830,10 @@
       if (soft > 0){
         const tolSemis = tol / 100;
         const adiff = Math.abs(diff);
-        const inside = 1 - 0.55 * soft;
+        const inside = 1 - 0.75 * soft;
         let factor = 1;
         if (adiff <= tolSemis) factor = inside;
-        else if (adiff < tolSemis + 0.6) factor = inside + (1 - inside) * ((adiff - tolSemis) / 0.6);
+        else if (adiff < tolSemis + 0.8) factor = inside + (1 - inside) * ((adiff - tolSemis) / 0.8);
         displayMidi = effTargetMidi + diff * factor;
       }
     } else {
@@ -849,13 +855,19 @@
     els.toleranceVal.textContent = els.tolerance.value + "¢";
     els.gainVal.textContent = parseFloat(els.gain.value).toFixed(1) + "x";
     els.smoothVal.textContent = els.smooth.value + "%";
-    try { localStorage.setItem("cantoSmooth", els.smooth.value); } catch(e){}
+    els.latencyVal.textContent = els.latency.value + "ms";
+    try {
+      localStorage.setItem("cantoSmooth2", els.smooth.value);
+      localStorage.setItem("cantoLatency", els.latency.value);
+    } catch(e){}
     if (gainNode) gainNode.gain.value = parseFloat(els.gain.value);
   }
-  ["offset","tolerance","gain","smooth"].forEach(id => $(id).addEventListener("input", syncLabels));
+  ["offset","tolerance","gain","smooth","latency"].forEach(id => $(id).addEventListener("input", syncLabels));
   try {
-    const savedSmooth = localStorage.getItem("cantoSmooth");
+    const savedSmooth = localStorage.getItem("cantoSmooth2");
     if (savedSmooth != null) els.smooth.value = savedSmooth;
+    const savedLatency = localStorage.getItem("cantoLatency");
+    if (savedLatency != null) els.latency.value = savedLatency;
   } catch(e){}
 
   function setVoiceOffset(value){
@@ -876,13 +888,13 @@
     if (guidePlaying){ stopGuide(); practiceNote = null; }
     if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
     trail.length = 0;
-    player.seekTo(Math.max(0, effectiveStart() - 3), true);
+    player.seekTo(Math.max(0, effectiveStart() - 3 + latencySec()), true);
     player.playVideo();
     flash("▶");
   });
   $("markBtn").addEventListener("click", function(){
     if (!playerReady) return;
-    chorusStart = videoTime();
+    chorusStart = videoTime() - latencySec();
     els.offset.value = 0; syncLabels(); trail.length = 0;
     els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al coro” y canta el fragmento.";
   });
