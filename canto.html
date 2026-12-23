@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prueba canto · Moana</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:14px 14px 28px; }
+  header { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:2px 0 12px; }
+  h1 { margin:0; font-size:28px; letter-spacing:.04em; }
+  h1 span { color:#e10600; }
+  .sub { color:#bbb; font-size:13px; text-align:right; }
+  .player-wrap { width:100%; aspect-ratio:16/9; background:#111; border:1px solid #2a2a2a; border-radius:14px; overflow:hidden; }
+  #player, .player-wrap iframe { width:100%; height:100%; border:0; display:block; }
+  .status { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+  .pill { border:1px solid #2c2c2c; background:#101010; border-radius:999px; padding:8px 11px; font-size:13px; color:#ddd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pill b { color:#fff; }
+  .cue { min-height:34px; font-size:24px; font-weight:700; line-height:1.15; margin:12px 2px 4px; }
+  .readout { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:8px 0 10px; }
+  .box { background:#101010; border:1px solid #2c2c2c; border-radius:12px; padding:9px 10px; }
+  .label { font-size:11px; letter-spacing:.12em; color:#aaa; text-transform:uppercase; }
+  .value { font-size:24px; font-weight:800; margin-top:2px; }
+  .value.small { font-size:19px; padding-top:3px; }
+  canvas { width:100%; height:210px; display:block; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:14px; }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
+  button { appearance:none; border:0; border-radius:12px; padding:15px 12px; font-size:16px; font-weight:800; background:#e10600; color:#fff; }
+  button.secondary { background:#222; border:1px solid #3a3a3a; }
+  button:active { transform:scale(.99); }
+  .panel { background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:12px; margin-top:10px; }
+  .row { display:grid; grid-template-columns:118px 1fr 58px; align-items:center; gap:10px; margin:10px 0; font-size:14px; }
+  input[type=range] { width:100%; accent-color:#e10600; }
+  .check { display:flex; align-items:center; gap:9px; font-size:15px; margin:10px 0 2px; }
+  .check input { width:20px; height:20px; accent-color:#e10600; }
+  .note { color:#bbb; font-size:13px; line-height:1.45; margin-top:10px; }
+  .ok { color:#35d465 !important; } .near { color:#ffd23f !important; } .out { color:#ff4d42 !important; }
+  @media (max-width:520px) {
+    h1 { font-size:24px; } .cue { font-size:21px; } .value { font-size:21px; }
+    .row { grid-template-columns:96px 1fr 52px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CANTO <span>PRUEBA 1</span></h1>
+    <div class="sub">Moana<br>primer coro</div>
+  </header>
+
+  <div class="player-wrap"><div id="player"></div></div>
+
+  <div class="status">
+    <div class="pill">Video: <b id="videoStatus">cargando…</b></div>
+    <div class="pill">Micrófono: <b id="micStatus">apagado</b></div>
+  </div>
+
+  <div class="cue" id="cue">Activa el micrófono y ve al coro</div>
+
+  <div class="readout">
+    <div class="box"><div class="label">Objetivo</div><div class="value" id="targetNote">—</div></div>
+    <div class="box"><div class="label">Tu voz</div><div class="value" id="voiceNote">—</div></div>
+    <div class="box"><div class="label">Desviación</div><div class="value small" id="deviation">—</div></div>
+  </div>
+
+  <canvas id="strip"></canvas>
+
+  <div class="controls">
+    <button id="micBtn">1 · Activar micrófono</button>
+    <button id="chorusBtn">2 · Ir al coro</button>
+    <button class="secondary" id="markBtn">Marcar inicio del coro</button>
+    <button class="secondary" id="pauseBtn">Pausar video</button>
+  </div>
+
+  <section class="panel">
+    <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
+    <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="75"><span id="toleranceVal">75¢</span></div>
+    <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
+    <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
+    <div class="note" id="help">Puedes cantar una octava abajo: la prueba acepta la misma nota en otra octava. Si la franja entra antes o después que la cantante, mueve “Ajuste coro”. Si el coro empieza en otro segundo, toca “Marcar inicio del coro” justo cuando entre.</div>
+  </section>
+</main>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+(function(){
+  "use strict";
+  const VIDEO_ID = "_nVJl4-o2XA";
+  let chorusStart = 49.7;          // primer coro aprox. en versiones sincronizadas
+  const FRAGMENT_END = 16.4;       // segundos desde el inicio del coro
+  const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+
+  // Mapa de prueba: primeras 3 líneas del coro. midi: E4=64, F#4=66, G#4=68, B4=71, C#4=61.
+  const LINES = [
+    { start:0.00, cue:"See the line…", notes:[[0.00,64],[0.35,66],[0.70,68],[1.05,64],[1.40,66],[1.75,68],[2.10,64],[2.45,66],[2.80,68],[3.50,64],[4.20,71],[4.70,66]] },
+    { start:5.16, cue:"And no one knows…", notes:[[5.16,64],[5.86,59],[6.21,61],[6.91,68],[7.61,66],[8.31,64],[9.01,59],[9.36,61],[10.06,68],[10.76,66]] },
+    { start:11.31, cue:"If the wind…", notes:[[11.31,64],[11.63,66],[11.95,68],[12.27,64],[12.59,66],[12.91,68],[13.23,64],[13.55,66],[13.87,68],[14.35,64],[14.83,64],[15.31,71],[15.79,66]] }
+  ];
+  const EVENTS = [];
+  LINES.forEach((line, li) => {
+    line.notes.forEach((n, ni) => {
+      const next = line.notes[ni+1] ? line.notes[ni+1][0] : (LINES[li+1] ? LINES[li+1].start : FRAGMENT_END);
+      EVENTS.push({ start:n[0], end:Math.max(n[0]+0.18, next), midi:n[1], cue:line.cue });
+    });
+  });
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    videoStatus:$("videoStatus"), micStatus:$("micStatus"), cue:$("cue"),
+    targetNote:$("targetNote"), voiceNote:$("voiceNote"), deviation:$("deviation"),
+    offset:$("offset"), offsetVal:$("offsetVal"), tolerance:$("tolerance"), toleranceVal:$("toleranceVal"),
+    gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"), canvas:$("strip")
+  };
+
+  let player = null, playerReady = false;
+  let audioCtx = null, analyser = null, gainNode = null, micStream = null;
+  let voiceMidi = null, voiceFreq = null, lastVoiceAt = 0;
+  const pitchHistory = [];
+  const trail = [];
+
+  function fmtTime(sec){
+    sec = Math.max(0, sec || 0);
+    const m = Math.floor(sec/60), s = sec - m*60;
+    return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
+  }
+  function midiName(midi){
+    if (midi == null || !isFinite(midi)) return "—";
+    const m = Math.round(midi);
+    return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m/12) - 1);
+  }
+  function effectiveStart(){ return chorusStart + parseFloat(els.offset.value || 0); }
+  function videoTime(){ return (playerReady && player && player.getCurrentTime) ? player.getCurrentTime() : 0; }
+  function relTime(){ return videoTime() - effectiveStart(); }
+  function targetAt(rel){
+    return EVENTS.find(e => rel >= e.start && rel < e.end) || null;
+  }
+
+  window.onYouTubeIframeAPIReady = function(){
+    player = new YT.Player("player", {
+      videoId: VIDEO_ID,
+      playerVars: { playsinline:1, rel:0, modestbranding:1 },
+      events: {
+        onReady: function(){ playerReady = true; els.videoStatus.textContent = "listo"; },
+        onStateChange: function(e){
+          const names = {}; names[YT.PlayerState.PLAYING]="sonando"; names[YT.PlayerState.PAUSED]="pausado";
+          names[YT.PlayerState.BUFFERING]="cargando"; names[YT.PlayerState.ENDED]="terminó";
+          if (names[e.data]) els.videoStatus.textContent = names[e.data];
+        },
+        onError: function(e){
+          els.videoStatus.textContent = "bloqueado";
+          els.help.textContent = "Este video no dejó incrustarse (error " + e.data + "). No es tu micrófono: hay que probar otra versión de la misma canción.";
+        }
+      }
+    });
+  };
+
+  function autoCorrelate(buf, sampleRate){
+    let rms = 0;
+    for (let i=0;i<buf.length;i++) rms += buf[i]*buf[i];
+    rms = Math.sqrt(rms/buf.length);
+    if (rms < 0.012) return null;
+    let r1 = 0, r2 = buf.length - 1;
+    const threshold = 0.2;
+    for (let i=0;i<buf.length/2;i++){ if (Math.abs(buf[i]) < threshold){ r1 = i; break; } }
+    for (let i=1;i<buf.length/2;i++){ if (Math.abs(buf[buf.length-i]) < threshold){ r2 = buf.length-i; break; } }
+    const b = buf.slice(r1, r2);
+    if (b.length < 64) return null;
+    const c = new Array(b.length).fill(0);
+    for (let lag=0; lag<b.length; lag++){
+      let sum = 0;
+      for (let i=0;i<b.length-lag;i++) sum += b[i]*b[i+lag];
+      c[lag] = sum;
+    }
+    let d = 0;
+    while (d < c.length-1 && c[d] > c[d+1]) d++;
+    let maxVal = -1, maxLag = -1;
+    for (let i=d;i<c.length;i++){
+      if (c[i] > maxVal){ maxVal = c[i]; maxLag = i; }
+    }
+    if (maxLag <= 0) return null;
+    let lag = maxLag;
+    if (lag > 0 && lag < c.length-1){
+      const a = c[lag-1], bb = c[lag], cc = c[lag+1];
+      const shift = (a - cc) / (2*(a - 2*bb + cc));
+      if (isFinite(shift)) lag += shift;
+    }
+    const freq = sampleRate / lag;
+    if (freq < 70 || freq > 1200) return null;
+    return freq;
+  }
+
+  async function startMic(){
+    try{
+      els.micStatus.textContent = "pidiendo permiso…";
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+      });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
+      const source = audioCtx.createMediaStreamSource(micStream);
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = parseFloat(els.gain.value);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(gainNode);
+      gainNode.connect(analyser);
+      els.micStatus.textContent = "activo";
+      $("micBtn").textContent = "Micrófono activo";
+    }catch(err){
+      els.micStatus.textContent = "sin permiso";
+      els.help.textContent = "No se pudo abrir el micrófono. Revisa que estés en Safari/Chrome sobre sethitapp.com y que el permiso del micrófono esté permitido para este sitio.";
+    }
+  }
+
+  function readPitch(){
+    if (!analyser || !audioCtx) return;
+    const buf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(buf);
+    const freq = autoCorrelate(buf, audioCtx.sampleRate);
+    const now = performance.now();
+    if (freq){
+      const midi = 69 + 12*Math.log2(freq/440);
+      pitchHistory.push(midi);
+      if (pitchHistory.length > 5) pitchHistory.shift();
+      const sorted = [...pitchHistory].sort((a,b)=>a-b);
+      voiceMidi = sorted[Math.floor(sorted.length/2)];
+      voiceFreq = freq;
+      lastVoiceAt = now;
+    } else if (now - lastVoiceAt > 220){
+      voiceMidi = null; voiceFreq = null; pitchHistory.length = 0;
+    }
+  }
+
+  function foldedDiff(userMidi, targetMidi){
+    let diff = userMidi - targetMidi;
+    while (diff > 6) diff -= 12;
+    while (diff < -6) diff += 12;
+    return diff;
+  }
+
+  function resizeCanvas(){
+    const rect = els.canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    els.canvas.width = Math.round(rect.width * dpr);
+    els.canvas.height = Math.round(rect.height * dpr);
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  function draw(rel, target, displayMidi, stateClass){
+    const ctx = els.canvas.getContext("2d");
+    const W = els.canvas.width, H = els.canvas.height;
+    const dpr = window.devicePixelRatio || 1;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
+
+    const minMidi = 57, maxMidi = 74;
+    const y = midi => H - ((midi - minMidi) / (maxMidi - minMidi)) * H;
+    const nowX = W * 0.30;
+    const pxPerSec = W / 9;
+    const x = t => nowX + (t - rel) * pxPerSec;
+    const tolSemis = parseFloat(els.tolerance.value) / 100;
+
+    ctx.font = `${11*dpr}px Arial`;
+    for (let m=minMidi; m<=maxMidi; m++){
+      const yy = y(m);
+      ctx.strokeStyle = (m % 12 === 4) ? "#333" : "#1d1d1d";
+      ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
+      if ([59,61,64,66,68,71].includes(m)){
+        ctx.fillStyle = "#888";
+        ctx.fillText(midiName(m), 6*dpr, yy - 3*dpr);
+      }
+    }
+
+    EVENTS.forEach(ev => {
+      const x1 = x(ev.start), x2 = x(ev.end);
+      if (x2 < 0 || x1 > W) return;
+      const top = y(ev.midi + tolSemis), bottom = y(ev.midi - tolSemis);
+      ctx.fillStyle = (target && ev === target) ? "rgba(53,212,101,.38)" : "rgba(53,212,101,.20)";
+      ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+      ctx.fillStyle = "#35d465";
+      ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
+    });
+
+    ctx.strokeStyle = "#e10600"; ctx.lineWidth = 2*dpr;
+    ctx.beginPath(); ctx.moveTo(nowX,0); ctx.lineTo(nowX,H); ctx.stroke();
+
+    while (trail.length && trail[0].t < rel - 4) trail.shift();
+    if (displayMidi != null && rel > -4 && rel < FRAGMENT_END + 1){
+      const last = trail[trail.length-1];
+      if (!last || Math.abs(rel-last.t) > 0.03) trail.push({t:rel, midi:displayMidi});
+    }
+    ctx.lineWidth = 3*dpr;
+    for (let i=1;i<trail.length;i++){
+      const a = trail[i-1], b = trail[i];
+      if (b.t - a.t > 0.35) continue;
+      ctx.strokeStyle = "#fff";
+      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.midi)); ctx.lineTo(x(b.t), y(b.midi)); ctx.stroke();
+    }
+    if (displayMidi != null){
+      ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
+      ctx.beginPath(); ctx.arc(nowX, y(displayMidi), 7*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
+    }
+  }
+
+  function tick(){
+    readPitch();
+    const rel = relTime();
+    const target = targetAt(rel);
+
+    if (els.repeat.checked && playerReady && rel > FRAGMENT_END){
+      trail.length = 0;
+      player.seekTo(Math.max(0, effectiveStart() - 3), true);
+      player.playVideo();
+    }
+
+    els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro" : "Fragmento terminado");
+    els.targetNote.textContent = target ? midiName(target.midi) : "—";
+    els.voiceNote.textContent = voiceMidi != null ? midiName(voiceMidi) : "—";
+
+    let displayMidi = null, stateClass = "";
+    if (voiceMidi != null && target){
+      const diff = foldedDiff(voiceMidi, target.midi);
+      const cents = Math.round(diff * 100);
+      displayMidi = target.midi + diff;
+      const tol = parseFloat(els.tolerance.value);
+      stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
+      els.deviation.textContent = (cents > 0 ? "+" : "") + cents + "¢";
+      els.deviation.className = "value small " + stateClass;
+    } else {
+      if (voiceMidi != null) displayMidi = Math.max(57, Math.min(74, voiceMidi));
+      els.deviation.textContent = "—";
+      els.deviation.className = "value small";
+    }
+
+    draw(rel, target, displayMidi, stateClass);
+    requestAnimationFrame(tick);
+  }
+
+  function syncLabels(){
+    els.offsetVal.textContent = parseFloat(els.offset.value).toFixed(1) + "s";
+    els.toleranceVal.textContent = els.tolerance.value + "¢";
+    els.gainVal.textContent = parseFloat(els.gain.value).toFixed(1) + "x";
+    if (gainNode) gainNode.gain.value = parseFloat(els.gain.value);
+  }
+  ["offset","tolerance","gain"].forEach(id => $(id).addEventListener("input", syncLabels));
+
+  $("micBtn").addEventListener("click", startMic);
+  $("chorusBtn").addEventListener("click", function(){
+    if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
+    trail.length = 0;
+    player.seekTo(Math.max(0, effectiveStart() - 3), true);
+    player.playVideo();
+  });
+  $("markBtn").addEventListener("click", function(){
+    if (!playerReady) return;
+    chorusStart = videoTime();
+    els.offset.value = 0; syncLabels(); trail.length = 0;
+    els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al coro” y canta el fragmento.";
+  });
+  $("pauseBtn").addEventListener("click", function(){ if (playerReady) player.pauseVideo(); });
+
+  resizeCanvas();
+  syncLabels();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
