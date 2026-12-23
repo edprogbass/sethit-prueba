@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 11 · Moana</title>
+<title>Prueba canto 12 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -34,6 +34,12 @@
   #resetViewBtn { position:absolute; top:10px; right:10px; width:auto; padding:8px 11px; font-size:13px; background:rgba(20,20,20,.88); border:1px solid #444; border-radius:999px; }
   .gesture-hint { color:#aaa; font-size:13px; text-align:center; margin:8px 2px 0; line-height:1.4; }
   .gesture-hint b { color:#fff; }
+  .note-bar { display:grid; grid-template-columns:auto repeat(5,1fr); gap:7px; align-items:center; margin:12px 0 0; }
+  .note-bar .note-label { color:#aaa; font-size:13px; }
+  .note-bar button { padding:12px 4px; font-size:15px; }
+  .note-bar button.active { background:#3a2f05; border:1px solid #ffd23f; color:#ffd23f; }
+  #guideBtn { width:100%; margin-top:8px; padding:13px 12px; font-size:15px; }
+  #guideBtn.playing { background:#3a2f05; border:1px solid #ffd23f; color:#ffd23f; }
   .controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
   button { appearance:none; border:0; border-radius:12px; padding:15px 12px; font-size:16px; font-weight:800; background:#e10600; color:#fff; }
   button.secondary { background:#222; border:1px solid #3a3a3a; }
@@ -54,7 +60,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 11</span></h1>
+    <h1>CANTO <span>PRUEBA 12</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -83,7 +89,17 @@
     <div id="playFlash">▶</div>
     <button id="resetViewBtn" type="button">↺ Vista</button>
   </div>
-  <div class="gesture-hint"><b>Tap</b> en la gráfica: play / pause &nbsp;·&nbsp; <b>Arrastra</b>: adelante / atrás &nbsp;·&nbsp; <b>Pellizca</b>: acercar las notas</div>
+  <div class="gesture-hint"><b>Tap</b>: play / pause &nbsp;·&nbsp; <b>Arrastra</b>: adelante / atrás &nbsp;·&nbsp; <b>Pellizca</b>: acercar &nbsp;·&nbsp; <b>Mantén presionada una nota</b>: oírla</div>
+
+  <div class="note-bar">
+    <span class="note-label">Oír nota:</span>
+    <button class="secondary note-btn" data-midi="64">E4</button>
+    <button class="secondary note-btn" data-midi="66">F#4</button>
+    <button class="secondary note-btn" data-midi="68">G#4</button>
+    <button class="secondary note-btn" data-midi="71">B4</button>
+    <button class="secondary note-btn" data-midi="73">C#5</button>
+  </div>
+  <button class="secondary" id="guideBtn">♪ Escuchar notas una por una</button>
 
   <div class="controls">
     <button id="micBtn">1 · Activar micrófono</button>
@@ -94,10 +110,11 @@
 
   <section class="panel">
     <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
+    <div class="row"><label for="smooth">Suavidad</label><input id="smooth" type="range" min="0" max="100" step="10" value="60"><span id="smoothVal">60%</span></div>
     <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="75"><span id="toleranceVal">75¢</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">Una sola gráfica. Tócala para play/pause, arrástrala para moverte en la canción y pellizca con dos dedos para acercarte a las notas. Arrastrar arriba/abajo mueve la vista de notas.</div>
+    <div class="note" id="help">La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba.</div>
   </section>
 </main>
 
@@ -131,6 +148,7 @@
     targetNote:$("targetNote"), voiceNote:$("voiceNote"), deviation:$("deviation"),
     offset:$("offset"), offsetVal:$("offsetVal"), tolerance:$("tolerance"), toleranceVal:$("toleranceVal"),
     gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"),
+    smooth:$("smooth"), smoothVal:$("smoothVal"), guideBtn:$("guideBtn"),
     canvas:$("strip"), playFlash:$("playFlash")
   };
 
@@ -139,6 +157,10 @@
   let voiceMidi = null, voiceFreq = null, lastVoiceAt = 0;
   let pendingMidi = null, pendingCount = 0;
   let voiceOffset = 0; // manual: 0 = misma octava, +12 = canta una octava abajo
+  let smoothMidi = null; // voz suavizada que se dibuja
+  let toneUntil = 0; // mientras suena un tono de practica, el microfono no lo sigue
+  let practiceNote = null; // {midi, until} nota que se esta practicando
+  let guideEvent = null, guideTimer = null, guidePlaying = false;
   const pitchHistory = [];
   const trail = [];
 
@@ -252,7 +274,7 @@
       micStream = await navigator.mediaDevices.getUserMedia({
         audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
       });
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       await audioCtx.resume();
       const source = audioCtx.createMediaStreamSource(micStream);
       gainNode = audioCtx.createGain();
@@ -273,29 +295,50 @@
 
   function readPitch(){
     if (!analyser || !audioCtx) return;
+    const now = performance.now();
+    if (now < toneUntil){
+      // Suena el tono de practica: no seguirlo con el microfono.
+      voiceMidi = null; smoothMidi = null; pitchHistory.length = 0;
+      pendingMidi = null; pendingCount = 0;
+      return;
+    }
     const buf = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(buf);
     const freq = autoCorrelate(buf, audioCtx.sampleRate);
-    const now = performance.now();
     if (freq){
       const midi = 69 + 12*Math.log2(freq/440);
-      const bigJump = voiceMidi != null && (now - lastVoiceAt) < 350 && Math.abs(midi - voiceMidi) >= 4.5;
+      // Brinco grande: se confirma con 3 lecturas seguidas antes de mover la linea.
+      // Asi un error corto del detector no la dispara, pero un salto real de la
+      // melodia (E4 a B4) entra casi sin retraso.
+      const bigJump = smoothMidi != null && (now - lastVoiceAt) < 350 && Math.abs(midi - smoothMidi) >= 3;
       if (bigJump){
         if (pendingMidi != null && Math.abs(midi - pendingMidi) <= 0.8) pendingCount++;
         else { pendingMidi = midi; pendingCount = 1; }
         lastVoiceAt = now;
-        if (pendingCount < 5) return;
+        if (pendingCount < 3) return;
         pitchHistory.length = 0;
       }
       pendingMidi = null; pendingCount = 0;
       pitchHistory.push(midi);
       if (pitchHistory.length > 5) pitchHistory.shift();
       const sorted = [...pitchHistory].sort((a,b)=>a-b);
-      voiceMidi = sorted[Math.floor(sorted.length/2)];
+      const median = sorted[Math.floor(sorted.length/2)];
+      // Suavizado: la linea se acerca a la lectura en vez de brincar a ella.
+      const soft = parseFloat(els.smooth.value) / 100;
+      if (smoothMidi == null || (now - lastVoiceAt) > 400){
+        smoothMidi = median;
+      } else {
+        const delta = median - smoothMidi;
+        let alpha = Math.abs(delta) > 2 ? (0.95 - 0.45*soft) : (0.85 - 0.63*soft);
+        if (Math.abs(delta) < 0.05) alpha *= 0.4; // temblor chiquito: casi no mueve
+        smoothMidi += alpha * delta;
+      }
+      voiceMidi = smoothMidi;
       voiceFreq = freq;
       lastVoiceAt = now;
-    } else if (now - lastVoiceAt > 220){
-      voiceMidi = null; voiceFreq = null; pitchHistory.length = 0;
+    } else if (now - lastVoiceAt > 320){
+      // Aguanta un poco entre silabas para que la linea no se corte y reentre brincando.
+      voiceMidi = null; voiceFreq = null; smoothMidi = null; pitchHistory.length = 0;
       pendingMidi = null; pendingCount = 0;
     }
   }
@@ -377,10 +420,17 @@
       if (x2 < padL || x1 > padL + plotW) return;
       const top = y(ev.midi + tolSemis), bottom = y(ev.midi - tolSemis);
       const isTarget = target && ev === target;
-      ctx.fillStyle = ev.secondary
-        ? "rgba(53,212,101,.10)"
-        : (isTarget ? "rgba(53,212,101,.42)" : "rgba(53,212,101,.22)");
+      const isGuide = guideEvent && ev === guideEvent;
+      ctx.fillStyle = isGuide
+        ? "rgba(255,210,63,.50)"
+        : (ev.secondary
+          ? "rgba(53,212,101,.10)"
+          : (isTarget ? "rgba(53,212,101,.42)" : "rgba(53,212,101,.22)"));
       ctx.fillRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+      if (isGuide){
+        ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2*dpr;
+        ctx.strokeRect(x1, top, Math.max(3*dpr, x2-x1), Math.max(4*dpr, bottom-top));
+      }
       ctx.fillStyle = ev.secondary ? "rgba(53,212,101,.55)" : "#35d465";
       ctx.fillRect(x1, y(ev.midi)-1*dpr, Math.max(3*dpr, x2-x1), 2*dpr);
       if (x2 - x1 > 36*dpr && !ev.secondary){
@@ -410,15 +460,42 @@
     ctx.moveTo(nowX - 6*dpr, padT); ctx.lineTo(nowX + 6*dpr, padT); ctx.lineTo(nowX, padT + 9*dpr);
     ctx.closePath(); ctx.fill();
 
-    // Trazo de la voz
+    // Nota en practica: linea amarilla punteada para cantarla despues de oirla
+    if (practiceNote && performance.now() < practiceNote.until){
+      const yy = y(practiceNote.midi);
+      if (yy > padT && yy < padT + plotH){
+        ctx.strokeStyle = "rgba(255,210,63,.85)";
+        ctx.lineWidth = 2*dpr;
+        ctx.setLineDash([7*dpr, 6*dpr]);
+        ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#ffd23f";
+        ctx.font = `700 ${12*dpr}px Arial`;
+        ctx.fillText("♪ " + midiName(practiceNote.midi), padL + plotW - 52*dpr, yy - 6*dpr);
+      }
+    }
+
+    // Trazo de la voz, con curvas para que no se vea quebrado
     while (trail.length && trail[0].t < rel - 25) trail.shift();
     ctx.lineWidth = 3*dpr;
     ctx.strokeStyle = "#fff";
-    for (let i=1;i<trail.length;i++){
-      const a = trail[i-1], b = trail[i];
-      if (b.t - a.t > 0.35) continue;
-      ctx.beginPath(); ctx.moveTo(x(a.t), y(a.midi)); ctx.lineTo(x(b.t), y(b.midi)); ctx.stroke();
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    let drawing = false;
+    ctx.beginPath();
+    for (let i=0;i<trail.length;i++){
+      const p = trail[i];
+      const px = x(p.t), py = y(p.midi);
+      if (i === 0 || p.t - trail[i-1].t > 0.35){
+        if (drawing) ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, py); drawing = true;
+      } else {
+        const prev = trail[i-1];
+        const mx = (x(prev.t) + px) / 2, my = (y(prev.midi) + py) / 2;
+        ctx.quadraticCurveTo(x(prev.t), y(prev.midi), mx, my);
+        if (i === trail.length - 1) ctx.lineTo(px, py);
+      }
     }
+    if (drawing) ctx.stroke();
     if (displayMidi != null){
       const yy = clamp(y(displayMidi), padT + 8*dpr, padT + plotH - 8*dpr);
       ctx.fillStyle = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : "#ff4d42");
@@ -426,6 +503,79 @@
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2*dpr; ctx.stroke();
     }
   }
+
+
+  // ---- Escuchar notas por separado ----
+  function ensureAudio(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(soundMidi, dur){
+    const ctx = ensureAudio();
+    const freq = 440 * Math.pow(2, (soundMidi - 69) / 12);
+    const t0 = ctx.currentTime + 0.02;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(0.42, t0 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    gain.connect(ctx.destination);
+    const osc = ctx.createOscillator();
+    osc.type = "sine"; osc.frequency.value = freq;
+    osc.connect(gain); osc.start(t0); osc.stop(t0 + dur + 0.05);
+    const harm = ctx.createOscillator();
+    const harmGain = ctx.createGain();
+    harm.type = "triangle"; harm.frequency.value = freq * 2;
+    harmGain.gain.value = 0.16;
+    harm.connect(harmGain); harmGain.connect(gain);
+    harm.start(t0); harm.stop(t0 + dur + 0.05);
+    toneUntil = performance.now() + dur * 1000;
+  }
+  function highlightNoteBtn(midi){
+    document.querySelectorAll(".note-btn").forEach(btn => {
+      btn.classList.toggle("active", parseInt(btn.dataset.midi, 10) === midi);
+    });
+  }
+  function playSingleNote(midi, ev){
+    stopGuide();
+    guideEvent = ev || null;
+    practiceNote = { midi:midi, until:performance.now() + 3400 };
+    highlightNoteBtn(midi);
+    playTone(midi - voiceOffset, 1.15);
+    flash("♪");
+    setTimeout(function(){ if (!guidePlaying) highlightNoteBtn(-1); }, 1300);
+    setTimeout(function(){ if (!guidePlaying) guideEvent = null; }, 3400);
+  }
+  function stopGuide(){
+    if (guideTimer) clearTimeout(guideTimer);
+    guideTimer = null; guidePlaying = false; guideEvent = null;
+    els.guideBtn.textContent = "♪ Escuchar notas una por una";
+    els.guideBtn.classList.remove("playing");
+    highlightNoteBtn(-1);
+  }
+  function guideStep(i){
+    const notes = EVENTS.filter(e => !e.secondary);
+    if (!guidePlaying || i >= notes.length){ stopGuide(); practiceNote = null; return; }
+    const ev = notes[i];
+    const dur = clamp((ev.end - ev.start) * 1.5, 0.5, 0.9);
+    guideEvent = ev;
+    practiceNote = { midi:ev.midi, until:performance.now() + dur*1000 + 350 };
+    highlightNoteBtn(ev.midi);
+    playTone(ev.midi - voiceOffset, dur * 0.92);
+    guideTimer = setTimeout(function(){ guideStep(i + 1); }, dur * 1000);
+  }
+  function toggleGuide(){
+    if (guidePlaying){ stopGuide(); practiceNote = null; return; }
+    if (isPlaying()) player.pauseVideo();
+    guidePlaying = true;
+    els.guideBtn.textContent = "■ Detener notas";
+    els.guideBtn.classList.add("playing");
+    guideStep(0);
+  }
+  document.querySelectorAll(".note-btn").forEach(btn => {
+    btn.addEventListener("click", function(){ playSingleNote(parseInt(btn.dataset.midi, 10), null); });
+  });
+  els.guideBtn.addEventListener("click", toggleGuide);
 
   // ---- Gestos sobre la grafica ----
   // Tap: play/pause. Arrastrar: adelante/atras (+ arriba/abajo mueve notas).
@@ -442,6 +592,7 @@
     flashTimer = setTimeout(function(){ els.playFlash.classList.remove("show"); }, 420);
   }
   function togglePlay(){
+    if (guidePlaying){ stopGuide(); practiceNote = null; }
     if (!playerReady) return;
     if (isPlaying()){
       player.pauseVideo();
@@ -465,6 +616,7 @@
     return { x:e.clientX - rect.left, y:e.clientY - rect.top };
   }
   function beginGesture(){
+    if (gesture && gesture.longTimer) clearTimeout(gesture.longTimer);
     const pts = [...pointers.values()];
     const g = geometry();
     const mid = pts.length === 2
@@ -487,11 +639,32 @@
       wasPlaying: gesture ? gesture.wasPlaying : isPlaying(),
       pausedForScrub: gesture ? gesture.pausedForScrub : false,
       moved: 0,
-      lastSeekAt: 0
+      lastSeekAt: 0,
+      longTimer: null
     };
     if (gesture.mode === "pinch") startScrub();
+    if (gesture.mode === "maybeTap"){
+      const pos = { x:mid.x, y:mid.y };
+      gesture.longTimer = setTimeout(function(){
+        if (!gesture || gesture.mode !== "maybeTap" || pointers.size !== 1) return;
+        const g = geometry();
+        const tAt = relTime() + (pos.x - g.nowX) / g.pxPerSec;
+        const midiAt = (view.pitchCenter + view.pitchSpan/2) - ((pos.y - PAD.t) / g.plotH) * view.pitchSpan;
+        let ev = EVENTS.find(e => tAt >= e.start && tAt < e.end) || null;
+        if (!ev){
+          ev = EVENTS.reduce((best,e) =>
+            Math.abs((e.start+e.end)/2 - tAt) < Math.abs((best.start+best.end)/2 - tAt) ? e : best, EVENTS[0]);
+          if (Math.abs((ev.start+ev.end)/2 - tAt) > 0.8) ev = null;
+        }
+        if (ev && Math.abs(midiAt - ev.midi) <= 3){
+          gesture.mode = "longPress";
+          playSingleNote(ev.midi, ev);
+        }
+      }, 480);
+    }
   }
   function startScrub(){
+    if (guidePlaying){ stopGuide(); practiceNote = null; }
     if (!gesture || gesture.pausedForScrub) return;
     gesture.pausedForScrub = true;
     scrubRel = gesture.startRel;
@@ -506,6 +679,7 @@
       ? { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 }
       : { x:pts[0].x, y:pts[0].y };
     gesture.moved = Math.max(gesture.moved, Math.hypot(mid.x-gesture.startMid.x, mid.y-gesture.startMid.y));
+    if (gesture.moved >= 10 && gesture.longTimer){ clearTimeout(gesture.longTimer); gesture.longTimer = null; }
 
     if (gesture.mode === "maybeTap"){
       if (gesture.moved < 10) return;
@@ -535,6 +709,7 @@
   }
   function endGesture(cancelled){
     if (!gesture) return;
+    if (gesture.longTimer) clearTimeout(gesture.longTimer);
     const wasTap = !cancelled && gesture.mode === "maybeTap" && gesture.moved < 10 && (performance.now() - gesture.startAt) < 400;
     const wasScrub = gesture.mode === "drag" || gesture.mode === "pinch";
     const resume = gesture.wasPlaying && gesture.pausedForScrub;
@@ -550,6 +725,7 @@
 
   els.canvas.addEventListener("pointerdown", function(e){
     e.preventDefault();
+    try { ensureAudio(); } catch(err){} // para que el tono de nota presionada suene en iPhone
     try { els.canvas.setPointerCapture(e.pointerId); } catch(err){}
     pointers.set(e.pointerId, pointerPos(e));
     if (pointers.size <= 2) beginGesture();
@@ -618,18 +794,42 @@
       player.playVideo();
     }
 
-    els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro" : "Fragmento terminado");
-    els.targetNote.textContent = target ? midiName(target.midi) : "—";
+    const practiceActive = !!(practiceNote && performance.now() < practiceNote.until);
+    const effTargetMidi = (guidePlaying && guideEvent)
+      ? guideEvent.midi
+      : (practiceActive && !isPlaying() ? practiceNote.midi : (target ? target.midi : null));
+    if (guidePlaying && guideEvent){
+      els.cue.textContent = "♪ " + midiName(guideEvent.midi) + " · " + guideEvent.cue;
+    } else if (practiceActive && !isPlaying()){
+      els.cue.textContent = "Practica: " + midiName(practiceNote.midi) + " — óyela y cántala";
+    } else {
+      els.cue.textContent = target ? target.cue : (rel < 0 ? "Prepárate… entra el coro" : "Fragmento terminado");
+    }
+    els.targetNote.textContent = effTargetMidi != null ? midiName(effTargetMidi) : "—";
     els.voiceNote.textContent = voiceLabel();
 
-    const displayMidi = displayVoiceMidi();
+    const rawDisplay = displayVoiceMidi();
+    let displayMidi = rawDisplay;
     let stateClass = "";
-    if (displayMidi != null && target){
-      const cents = Math.round((displayMidi - target.midi) * 100);
+    if (rawDisplay != null && effTargetMidi != null){
+      const diff = rawDisplay - effTargetMidi;
+      const cents = Math.round(diff * 100);
       const tol = parseFloat(els.tolerance.value);
       stateClass = Math.abs(cents) <= tol ? "ok" : (Math.abs(cents) <= tol + 50 ? "near" : "out");
       els.deviation.textContent = (cents > 0 ? "+" : "") + cents + "¢";
       els.deviation.className = "value small " + stateClass;
+      // Perdon visual: dentro de la tolerancia la linea se acerca un poco al
+      // centro de la nota. La desviacion en centavos sigue siendo la real.
+      const soft = parseFloat(els.smooth.value) / 100;
+      if (soft > 0){
+        const tolSemis = tol / 100;
+        const adiff = Math.abs(diff);
+        const inside = 1 - 0.55 * soft;
+        let factor = 1;
+        if (adiff <= tolSemis) factor = inside;
+        else if (adiff < tolSemis + 0.6) factor = inside + (1 - inside) * ((adiff - tolSemis) / 0.6);
+        displayMidi = effTargetMidi + diff * factor;
+      }
     } else {
       els.deviation.textContent = "—";
       els.deviation.className = "value small";
@@ -648,9 +848,15 @@
     els.offsetVal.textContent = parseFloat(els.offset.value).toFixed(1) + "s";
     els.toleranceVal.textContent = els.tolerance.value + "¢";
     els.gainVal.textContent = parseFloat(els.gain.value).toFixed(1) + "x";
+    els.smoothVal.textContent = els.smooth.value + "%";
+    try { localStorage.setItem("cantoSmooth", els.smooth.value); } catch(e){}
     if (gainNode) gainNode.gain.value = parseFloat(els.gain.value);
   }
-  ["offset","tolerance","gain"].forEach(id => $(id).addEventListener("input", syncLabels));
+  ["offset","tolerance","gain","smooth"].forEach(id => $(id).addEventListener("input", syncLabels));
+  try {
+    const savedSmooth = localStorage.getItem("cantoSmooth");
+    if (savedSmooth != null) els.smooth.value = savedSmooth;
+  } catch(e){}
 
   function setVoiceOffset(value){
     voiceOffset = value;
@@ -667,6 +873,7 @@
 
   $("micBtn").addEventListener("click", startMic);
   $("chorusBtn").addEventListener("click", function(){
+    if (guidePlaying){ stopGuide(); practiceNote = null; }
     if (!playerReady){ els.help.textContent = "El video todavía está cargando o fue bloqueado."; return; }
     trail.length = 0;
     player.seekTo(Math.max(0, effectiveStart() - 3), true);
