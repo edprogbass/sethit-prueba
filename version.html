@@ -7,149 +7,307 @@
 <style>
   body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:18px;text-align:center}
   button{border:0;border-radius:999px;font-weight:800;cursor:pointer}
-  #btn{width:100%;padding:17px;font-size:20px;background:#ffb300;color:#111}
-  #estado{font-size:16px;margin:13px 0;color:#ccc;min-height:22px}
+  button:disabled{opacity:.3}
+  #estado{font-size:16px;margin:4px 0 13px;color:#ccc;min-height:22px}
   .fila{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-  .fila button{flex:1;padding:13px 4px;font-size:15px;background:#2a2a2a;color:#fff;min-width:60px}
-  #reiniciar{background:#ff5252;color:#fff}
+  .fila button{flex:1;padding:15px 4px;font-size:16px;background:#2a2a2a;color:#fff;min-width:60px}
+  #rec{background:#ff3b30;color:#fff}
+  #play{background:#37d67a;color:#111}
+  #pause{background:#ffb300;color:#111}
+  .fila.partes button{padding:13px 4px;font-size:15px}
   #nota{font-size:64px;font-weight:900;line-height:1.1;margin-top:8px}
-  #hz{color:#aaa;font-size:17px}
+  #hz{color:#aaa;font-size:17px;min-height:22px}
   #tiempo{font-size:20px;font-weight:800;color:#ffb300;margin-top:6px}
   #caja{height:18px;background:#333;border-radius:999px;overflow:hidden;margin:12px 0}
   #nivel{height:100%;width:0;background:#37d67a}
   canvas{width:100%;height:280px;background:#1a1a1a;border-radius:14px}
+  #ayuda{color:#888;font-size:14px;margin-top:8px}
   #marcas{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px}
-  .marca{background:#2a2a2a;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:700}
+  .marca{background:#2a2a2a;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:700;cursor:pointer}
   .marca b{color:#ffb300}
+  audio{width:100%;margin-top:16px;display:none}
+  #audioLabel{color:#aaa;font-size:14px;margin-top:16px;display:none}
 </style>
 </head>
 <body>
-  <button id="btn">🎤 Encender micrófono</button>
-  <div id="estado">Pon el cover en la tele u otra bocina. Tú no cantes.</div>
+  <div id="estado">Pon el cover en la tele u otra bocina y toca ● REC. Tú no cantes.</div>
+  <div class="fila">
+    <button id="rec">● REC</button>
+    <button id="play" disabled>▶ Play</button>
+    <button id="pause" disabled>⏸ Pause</button>
+    <button id="stop" disabled>⏹ Stop</button>
+  </div>
   <div id="nota">—</div>
   <div id="hz"></div>
   <div id="tiempo">0:00</div>
   <div id="caja"><div id="nivel"></div></div>
   <canvas id="grafica"></canvas>
-  <div class="fila">
+  <div id="ayuda">Al detener, toca la gráfica para saltar a ese momento</div>
+  <div class="fila partes">
     <button data-parte="Intro">Intro</button>
     <button data-parte="Verso">Verso</button>
     <button data-parte="Pre">Pre</button>
     <button data-parte="Coro">Coro</button>
     <button data-parte="Puente">Puente</button>
   </div>
-  <div class="fila"><button id="reiniciar">↺ Reiniciar prueba</button></div>
   <div id="marcas"></div>
+  <div id="audioLabel">Audio que escuchó el teléfono:</div>
+  <audio id="audio" controls></audio>
 <script>
 const $=id=>document.getElementById(id);
 const nombres=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
-let ctx=null,inicio=null,puntos=[],marcas=[],suave=null;
+let ctx=null,stream=null,an=null,buf=null,loopOn=false;
+let estado='espera'; // grabando, pausaGrab, detenido, reproduciendo, pausaPlay
+let puntos=[],marcas=[],suave=null;
+let recAccum=0,recStart=0,duracion=0;
+let playPos=0,playStart=0,playIdx=0;
+let osc=null,oscGain=null;
+let mediaRec=null,chunks=[];
 
 function fmt(ms){
-  const s=Math.floor(ms/1000);
+  const s=Math.max(0,Math.floor(ms/1000));
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
+function tiempoGrab(){
+  return estado==='grabando'?recAccum+performance.now()-recStart:recAccum;
+}
+function posPlay(){
+  return estado==='reproduciendo'?playPos+performance.now()-playStart:playPos;
+}
+function actualizarBotones(){
+  $('play').disabled=!['detenido','pausaPlay','pausaGrab'].includes(estado);
+  $('pause').disabled=!['grabando','reproduciendo','pausaGrab'].includes(estado);
+  $('stop').disabled=!['grabando','pausaGrab','reproduciendo','pausaPlay'].includes(estado);
+  $('pause').textContent=estado==='pausaGrab'?'▶ Seguir':'⏸ Pause';
+}
+function mostrarMidi(midi){
+  if(midi===null){$('nota').textContent='—';$('hz').textContent='';return;}
+  const c=Math.round(midi);
+  $('nota').textContent=nombres[((c%12)+12)%12];
+  $('hz').textContent=(440*Math.pow(2,(midi-69)/12)).toFixed(1)+' Hz';
+}
+function buscarIndice(t){
+  let i=0;
+  while(i<puntos.length-1&&puntos[i+1].t<=t)i++;
+  return i;
+}
+function saltarA(t){
+  if(duracion<=0)return;
+  playPos=Math.max(0,Math.min(duracion,t));
+  playIdx=buscarIndice(playPos);
+  if(estado==='reproduciendo')playStart=performance.now();
+  else estado='pausaPlay';
+  if(puntos[playIdx])mostrarMidi(puntos[playIdx].midi);
+  actualizarBotones();dibujar();
+}
+$('grafica').onclick=e=>{
+  if(!['detenido','pausaPlay','reproduciendo'].includes(estado))return;
+  const r=e.target.getBoundingClientRect();
+  saltarA((e.clientX-r.left)/r.width*duracion);
+};
 document.querySelectorAll('[data-parte]').forEach(b=>{
   b.onclick=()=>{
-    if(!inicio){$('estado').textContent='Primero enciende el micrófono';return;}
-    const t=performance.now();
+    if(!['grabando','pausaGrab'].includes(estado)){
+      $('estado').textContent='Las partes se marcan mientras grabas';return;
+    }
+    const t=tiempoGrab();
     marcas.push({parte:b.dataset.parte,t});
     const d=document.createElement('div');d.className='marca';
-    d.innerHTML=b.dataset.parte+' · <b>'+fmt(t-inicio)+'</b>';
+    d.innerHTML=b.dataset.parte+' · <b>'+fmt(t)+'</b>';
+    d.onclick=()=>saltarA(t);
     $('marcas').appendChild(d);
   };
 });
-$('reiniciar').onclick=()=>{
-  puntos=[];marcas=[];suave=null;inicio=performance.now();
-  $('marcas').innerHTML='';
-  $('estado').textContent='Prueba reiniciada. Marca cada parte cuando entre.';
-};
 
-function detectar(buf,sr){
-  let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);
+function detectar(b,sr){
+  let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);
   if(rms<0.008)return{rms,freq:-1};
-  let r1=0,r2=buf.length-1;
-  while(r1<buf.length/2&&Math.abs(buf)<0.2)r1++;
-  while(r2>buf.length/2&&Math.abs(buf)<0.2)r2--;
-  buf=buf.slice(r1,r2);
-  const c=new Array(buf.length).fill(0);
-  for(let i=0;i<buf.length;i++)
-    for(let j=0;j<buf.length-i;j++)c[i]+=buf[j]*buf[j+i];
+  let r1=0,r2=b.length-1;
+  while(r1<b.length/2&&Math.abs(b)<0.2)r1++;
+  while(r2>b.length/2&&Math.abs(b)<0.2)r2--;
+  b=b.slice(r1,r2);
+  const c=new Array(b.length).fill(0);
+  for(let i=0;i<b.length;i++)
+    for(let j=0;j<b.length-i;j++)c[i]+=b[j]*b[j+i];
   let d=0;while(d<c.length-1&&c[d]>c[d+1])d++;
   let max=-1,pos=-1;
   for(let i=d;i<c.length;i++)if(c[i]>max){max=c[i];pos=i;}
   return{rms,freq:pos>0?sr/pos:-1};
 }
 
-function dibujar(ahora){
+function dibujar(){
   const cv=$('grafica'),g=cv.getContext('2d');
   const w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2;
   g.clearRect(0,0,w,h);
-  const minM=45,maxM=84,ventana=20000;
-  const y=m=>h-(m-minM)/(maxM-minM)*h;
+  const revision=['detenido','reproduciendo','pausaPlay'].includes(estado);
+  let ini,fin;
+  if(revision){ini=0;fin=Math.max(duracion,1000);}
+  else{fin=Math.max(20000,tiempoGrab());ini=fin-20000;}
+  const x=t=>(t-ini)/(fin-ini)*w;
+  const minM=45,maxM=84;
+  const y=m=>h-(Math.max(minM,Math.min(maxM,m))-minM)/(maxM-minM)*h;
   for(let m=minM;m<=maxM;m++){
     g.strokeStyle=m%12===0?'#444':'#262626';
     g.lineWidth=m%12===0?2:1;
     g.beginPath();g.moveTo(0,y(m));g.lineTo(w,y(m));g.stroke();
-    if(m%12===0){
-      g.fillStyle='#777';g.font='22px system-ui';
-      g.fillText('Do',8,y(m)-6);
-    }
+    if(m%12===0){g.fillStyle='#777';g.font='22px system-ui';g.fillText('Do',8,y(m)-6);}
   }
   marcas.forEach(mk=>{
-    const x=w-(ahora-mk.t)/ventana*w;
-    if(x<0||x>w)return;
+    const mx=x(mk.t);if(mx<0||mx>w)return;
     g.strokeStyle='#ffb300';g.lineWidth=3;
-    g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();
+    g.beginPath();g.moveTo(mx,0);g.lineTo(mx,h);g.stroke();
     g.fillStyle='#ffb300';g.font='bold 24px system-ui';
-    g.fillText(mk.parte,x+8,30);
+    g.fillText(mk.parte,mx+8,30);
   });
   g.strokeStyle='#37d67a';g.lineWidth=5;g.lineJoin='round';
-  g.beginPath();let dibujando=false;
+  g.beginPath();let dib=false;
   puntos.forEach(p=>{
-    const x=w-(ahora-p.t)/ventana*w;
-    if(x<0)return;
-    if(p.midi===null){dibujando=false;return;}
-    if(!dibujando){g.moveTo(x,y(p.midi));dibujando=true;}
-    else g.lineTo(x,y(p.midi));
+    const px=x(p.t);if(px<0||px>w)return;
+    if(p.midi===null){dib=false;return;}
+    if(!dib){g.moveTo(px,y(p.midi));dib=true;}
+    else g.lineTo(px,y(p.midi));
   });
   g.stroke();
+  if(revision&&(estado!=='detenido'||playPos>0)){
+    const px=x(posPlay());
+    g.strokeStyle='#fff';g.lineWidth=4;
+    g.beginPath();g.moveTo(px,0);g.lineTo(px,h);g.stroke();
+  }
 }
 
-$('btn').onclick=async()=>{
+async function encenderMic(){
+  if(ctx){if(ctx.state==='suspended')await ctx.resume();return true;}
   try{
     ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const stream=await navigator.mediaDevices.getUserMedia({audio:{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{
       echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const src=ctx.createMediaStreamSource(stream);
-    const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
-    const buf=new Float32Array(an.fftSize);
-    inicio=performance.now();
-    $('estado').textContent='✅ Escuchando la versión. Marca Intro, Verso, Coro...';
-    $('btn').textContent='Micrófono encendido';
-    (function loop(){
-      const ahora=performance.now();
-      an.getFloatTimeDomainData(buf);
-      const{rms,freq}=detectar(buf,ctx.sampleRate);
-      $('nivel').style.width=Math.min(100,rms*1200)+'%';
-      $('tiempo').textContent=fmt(ahora-inicio);
-      let midi=null;
-      if(freq>60&&freq<1200){
-        midi=69+12*Math.log2(freq/440);
-        if(suave===null||Math.abs(midi-suave)>6)suave=midi;
-        else suave=suave*0.6+midi*0.4;
-        midi=suave;
-        const cercano=Math.round(midi);
-        $('nota').textContent=nombres[((cercano%12)+12)%12];
-        $('hz').textContent=freq.toFixed(1)+' Hz';
-      }else suave=null;
-      puntos.push({t:ahora,midi});
-      puntos=puntos.filter(p=>ahora-p.t<21000);
-      dibujar(ahora);
-      requestAnimationFrame(loop);
-    })();
-  }catch(e){$('estado').textContent='❌ '+e.name+': '+e.message;}
+    an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
+    buf=new Float32Array(an.fftSize);
+    if(!loopOn){loopOn=true;requestAnimationFrame(loop);}
+    return true;
+  }catch(e){
+    $('estado').textContent='❌ '+e.name+': '+e.message;
+    return false;
+  }
+}
+function pararOsc(){
+  if(osc){try{osc.stop();}catch(e){}osc.disconnect();osc=null;oscGain=null;}
+}
+function silencio(){
+  if(oscGain)oscGain.gain.setTargetAtTime(0,ctx.currentTime,0.03);
+}
+
+$('rec').onclick=async()=>{
+  if(!await encenderMic())return;
+  pararOsc();
+  puntos=[];marcas=[];suave=null;playPos=0;duracion=0;
+  recAccum=0;recStart=performance.now();
+  $('marcas').innerHTML='';
+  $('audio').pause();$('audio').removeAttribute('src');
+  $('audio').style.display='none';$('audioLabel').style.display='none';
+  try{
+    chunks=[];mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    mediaRec.onstop=()=>{
+      const blob=new Blob(chunks,{type:mediaRec.mimeType||'audio/mp4'});
+      $('audio').src=URL.createObjectURL(blob);
+      $('audio').style.display='block';
+      $('audioLabel').style.display='block';
+    };
+    mediaRec.start();
+  }catch(e){mediaRec=null;}
+  estado='grabando';
+  $('estado').textContent='🔴 Grabando la versión. Marca Intro, Verso, Coro...';
+  actualizarBotones();
 };
+$('pause').onclick=()=>{
+  if(estado==='grabando'){
+    recAccum=tiempoGrab();estado='pausaGrab';suave=null;
+    try{mediaRec.pause();}catch(e){}
+    $('estado').textContent='⏸ Grabación en pausa';
+  }else if(estado==='pausaGrab'){
+    recStart=performance.now();estado='grabando';
+    try{mediaRec.resume();}catch(e){}
+    $('estado').textContent='🔴 Grabando...';
+  }else if(estado==='reproduciendo'){
+    playPos=posPlay();estado='pausaPlay';silencio();
+    $('estado').textContent='⏸ Notas en pausa en '+fmt(playPos);
+  }
+  actualizarBotones();dibujar();
+};
+$('stop').onclick=()=>{
+  if(['grabando','pausaGrab'].includes(estado)){
+    recAccum=tiempoGrab();duracion=recAccum;playPos=0;estado='detenido';
+    try{if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();}catch(e){}
+    $('estado').textContent='⏹ Grabado: '+fmt(duracion)+'. ▶ Play toca las notas detectadas.';
+  }else if(['reproduciendo','pausaPlay'].includes(estado)){
+    pararOsc();playPos=0;estado='detenido';
+    $('estado').textContent='⏹ Reproducción detenida';
+  }
+  actualizarBotones();dibujar();
+};
+$('play').onclick=async()=>{
+  if(estado==='pausaGrab'){$('pause').onclick();return;}
+  if(!['detenido','pausaPlay'].includes(estado))return;
+  await encenderMic();
+  if(!osc){
+    osc=ctx.createOscillator();osc.type='triangle';
+    oscGain=ctx.createGain();oscGain.gain.value=0;
+    osc.connect(oscGain).connect(ctx.destination);osc.start();
+  }
+  playIdx=buscarIndice(playPos);
+  playStart=performance.now();estado='reproduciendo';
+  $('estado').textContent='▶ Tocando las notas detectadas. Tócalas con el bajo.';
+  actualizarBotones();
+};
+
+function loop(){
+  an.getFloatTimeDomainData(buf);
+  const{rms,freq}=detectar(buf,ctx.sampleRate);
+  $('nivel').style.width=Math.min(100,rms*1200)+'%';
+  if(estado==='grabando'){
+    let midi=null;
+    if(freq>60&&freq<1200){
+      midi=69+12*Math.log2(freq/440);
+      if(suave===null||Math.abs(midi-suave)>6)suave=midi;
+      else suave=suave*0.6+midi*0.4;
+      midi=suave;
+    }else suave=null;
+    puntos.push({t:tiempoGrab(),midi});
+    mostrarMidi(midi);
+    $('tiempo').textContent=fmt(tiempoGrab());
+    dibujar();
+  }else if(estado==='pausaGrab'){
+    $('tiempo').textContent=fmt(recAccum);
+  }else if(estado==='reproduciendo'){
+    const pos=posPlay();
+    while(playIdx<puntos.length-1&&puntos[playIdx+1].t<=pos)playIdx++;
+    const p=puntos[playIdx];
+    if(p){
+      mostrarMidi(p.midi);
+      if(osc){
+        if(p.midi===null)silencio();
+        else{
+          osc.frequency.setTargetAtTime(
+            440*Math.pow(2,(p.midi-69)/12),ctx.currentTime,0.03);
+          oscGain.gain.setTargetAtTime(0.22,ctx.currentTime,0.03);
+        }
+      }
+    }
+    $('tiempo').textContent=fmt(pos)+' / '+fmt(duracion);
+    dibujar();
+    if(pos>=duracion){
+      pararOsc();playPos=0;estado='detenido';
+      $('estado').textContent='Fin de las notas detectadas';
+      actualizarBotones();dibujar();
+    }
+  }else if(['detenido','pausaPlay'].includes(estado)){
+    $('tiempo').textContent=fmt(posPlay())+' / '+fmt(duracion);
+  }
+  requestAnimationFrame(loop);
+}
+dibujar();actualizarBotones();
 </script>
 </body>
 </html>
