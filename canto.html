@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 6 · Moana</title>
+<title>Prueba canto 7 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; }
@@ -66,7 +66,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 6</span></h1>
+    <h1>CANTO <span>PRUEBA 7</span></h1>
     <div class="sub">Moana<br>primer coro</div>
   </header>
 
@@ -247,6 +247,7 @@
   let player = null, playerReady = false;
   let audioCtx = null, analyser = null, gainNode = null, micStream = null;
   let voiceMidi = null, voiceFreq = null, lastVoiceAt = 0;
+  let pendingMidi = null, pendingCount = 0;
   const pitchHistory = [];
   const trail = [];
   let recorder = null, recChunks = [], recUrl = null, recording = false;
@@ -294,38 +295,56 @@
     });
   };
 
+  // Detector tipo YIN: busca el periodo fundamental de la voz.
+  // La autocorrelación anterior se brincaba a la quinta (ej. cantando B3 leía F#4).
   function autoCorrelate(buf, sampleRate){
     let rms = 0;
     for (let i=0;i<buf.length;i++) rms += buf[i]*buf[i];
     rms = Math.sqrt(rms/buf.length);
     if (rms < 0.012) return null;
-    let r1 = 0, r2 = buf.length - 1;
-    const threshold = 0.2;
-    for (let i=0;i<buf.length/2;i++){ if (Math.abs(buf[i]) < threshold){ r1 = i; break; } }
-    for (let i=1;i<buf.length/2;i++){ if (Math.abs(buf[buf.length-i]) < threshold){ r2 = buf.length-i; break; } }
-    const b = buf.slice(r1, r2);
-    if (b.length < 64) return null;
-    const c = new Array(b.length).fill(0);
-    for (let lag=0; lag<b.length; lag++){
+    const W = 1024;
+    const tauMin = Math.max(2, Math.floor(sampleRate / 1000));
+    const tauMax = Math.min(Math.floor(sampleRate / 65), buf.length - W - 1);
+    if (tauMax <= tauMin) return null;
+    const d = new Float32Array(tauMax + 1);
+    for (let tau=1; tau<=tauMax; tau++){
       let sum = 0;
-      for (let i=0;i<b.length-lag;i++) sum += b[i]*b[i+lag];
-      c[lag] = sum;
+      for (let i=0;i<W;i++){
+        const diff = buf[i] - buf[i+tau];
+        sum += diff * diff;
+      }
+      d[tau] = sum;
     }
-    let d = 0;
-    while (d < c.length-1 && c[d] > c[d+1]) d++;
-    let maxVal = -1, maxLag = -1;
-    for (let i=d;i<c.length;i++){
-      if (c[i] > maxVal){ maxVal = c[i]; maxLag = i; }
+    const cmnd = new Float32Array(tauMax + 1);
+    cmnd[0] = 1;
+    let running = 0;
+    for (let tau=1; tau<=tauMax; tau++){
+      running += d[tau];
+      cmnd[tau] = running > 0 ? (d[tau] * tau) / running : 1;
     }
-    if (maxLag <= 0) return null;
-    let lag = maxLag;
-    if (lag > 0 && lag < c.length-1){
-      const a = c[lag-1], bb = c[lag], cc = c[lag+1];
-      const shift = (a - cc) / (2*(a - 2*bb + cc));
-      if (isFinite(shift)) lag += shift;
+    let tau = -1;
+    for (let cand=tauMin; cand<tauMax; cand++){
+      if (cmnd[cand] < 0.12){
+        while (cand + 1 <= tauMax && cmnd[cand+1] < cmnd[cand]) cand++;
+        tau = cand;
+        break;
+      }
     }
-    const freq = sampleRate / lag;
-    if (freq < 70 || freq > 1200) return null;
+    if (tau < 0){
+      let best = tauMin;
+      for (let cand=tauMin; cand<=tauMax; cand++) if (cmnd[cand] < cmnd[best]) best = cand;
+      if (cmnd[best] > 0.30) return null;
+      tau = best;
+    }
+    let shift = 0;
+    if (tau > 0 && tau < tauMax){
+      const a = cmnd[tau-1], b = cmnd[tau], c = cmnd[tau+1];
+      const denom = a - 2*b + c;
+      if (denom !== 0) shift = 0.5 * (a - c) / denom;
+      if (!isFinite(shift) || shift < -1 || shift > 1) shift = 0;
+    }
+    const freq = sampleRate / (tau + shift);
+    if (freq < 65 || freq > 1000) return null;
     return freq;
   }
 
@@ -363,6 +382,15 @@
     const now = performance.now();
     if (freq){
       const midi = 69 + 12*Math.log2(freq/440);
+      const bigJump = voiceMidi != null && (now - lastVoiceAt) < 350 && Math.abs(midi - voiceMidi) >= 4.5;
+      if (bigJump){
+        if (pendingMidi != null && Math.abs(midi - pendingMidi) <= 0.8) pendingCount++;
+        else { pendingMidi = midi; pendingCount = 1; }
+        lastVoiceAt = now;
+        if (pendingCount < 5) return;
+        pitchHistory.length = 0;
+      }
+      pendingMidi = null; pendingCount = 0;
       pitchHistory.push(midi);
       if (pitchHistory.length > 5) pitchHistory.shift();
       const sorted = [...pitchHistory].sort((a,b)=>a-b);
@@ -371,6 +399,7 @@
       lastVoiceAt = now;
     } else if (now - lastVoiceAt > 220){
       voiceMidi = null; voiceFreq = null; pitchHistory.length = 0;
+      pendingMidi = null; pendingCount = 0;
     }
   }
 
