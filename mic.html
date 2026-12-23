@@ -3,84 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Afina - prueba</title>
+<title>Afina - objetivo</title>
 <style>
-  body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:24px;text-align:center}
-  button{width:100%;padding:22px;font-size:22px;font-weight:800;border:0;border-radius:999px;background:#ffb300;color:#111}
-  #estado{font-size:18px;margin:20px 0;color:#ccc}
-  #nota{font-size:96px;font-weight:900;line-height:1;margin:10px 0}
-  #hz{font-size:20px;color:#aaa}
-  #caja{height:26px;background:#333;border-radius:999px;overflow:hidden;margin:22px 0}
+  body{font-family:system-ui;background:#111;color:#fff;margin:0;padding:20px;text-align:center}
+  button{border:0;border-radius:999px;font-weight:800;cursor:pointer}
+  #btn{width:100%;padding:20px;font-size:21px;background:#ffb300;color:#111}
+  #estado{font-size:17px;margin:16px 0;color:#ccc}
+  .notas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  .notas button{padding:16px 0;font-size:19px;background:#2a2a2a;color:#fff}
+  .notas button.activa{background:#ffb300;color:#111}
+  #azar{width:100%;padding:15px;font-size:18px;background:#2a2a2a;color:#fff}
+  #objetivo{font-size:26px;margin-top:22px;color:#aaa}
+  #objetivo b{color:#fff;font-size:34px}
+  #tunota{font-size:64px;font-weight:900;line-height:1.1}
+  #caja{height:22px;background:#333;border-radius:999px;overflow:hidden;margin:16px 0}
   #nivel{height:100%;width:0;background:#37d67a}
-  #riel{position:relative;height:54px;background:#222;border-radius:14px;margin-top:26px}
+  #riel{position:relative;height:54px;background:#222;border-radius:14px;margin-top:20px}
   #centro{position:absolute;left:50%;top:0;width:4px;height:100%;background:#37d67a;transform:translateX(-50%)}
   #aguja{position:absolute;top:4px;width:8px;height:46px;border-radius:99px;background:#ffb300;left:50%;transform:translateX(-50%)}
   .lados{display:flex;justify-content:space-between;color:#888;margin-top:8px;font-size:15px}
-  #cents{font-size:24px;font-weight:800;margin-top:16px}
+  #cents{font-size:24px;font-weight:800;margin-top:14px;min-height:32px}
+  #progreso{height:14px;background:#333;border-radius:999px;overflow:hidden;margin-top:14px}
+  #barra{height:100%;width:0;background:#37d67a}
 </style>
 </head>
 <body>
   <button id="btn">🎤 Encender micrófono</button>
-  <div id="estado">Apagado</div>
-  <div id="nota">—</div>
-  <div id="hz"></div>
+  <div id="estado">Primero enciende el micrófono</div>
+  <div class="notas" id="notas"></div>
+  <button id="azar">🎲 Nota al azar</button>
+  <div id="objetivo">Objetivo: <b>Do</b></div>
+  <div id="tunota">—</div>
   <div id="caja"><div id="nivel"></div></div>
   <div id="riel"><div id="centro"></div><div id="aguja"></div></div>
-  <div class="lados"><span>← abajo</span><span>afinado</span><span>arriba →</span></div>
+  <div class="lados"><span>← abajo</span><span>objetivo</span><span>arriba →</span></div>
   <div id="cents"></div>
+  <div id="progreso"><div id="barra"></div></div>
 <script>
-const btn=document.getElementById('btn'),estado=document.getElementById('estado'),
-nota=document.getElementById('nota'),hz=document.getElementById('hz'),
-nivel=document.getElementById('nivel'),aguja=document.getElementById('aguja'),
-centsEl=document.getElementById('cents');
+const $=id=>document.getElementById(id);
 const nombres=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const escala=[['Do',60],['Re',62],['Mi',64],['Fa',65],['Sol',67],['La',69],['Si',71],['Do',72]];
+let ctx=null,objetivo=60,nombreObj='Do',tocandoHasta=0,aguante=0,ultimo=performance.now(),logrado=false;
+
+escala.forEach(([n,m])=>{
+  const b=document.createElement('button'); b.textContent=n; b.dataset.midi=m;
+  b.onclick=()=>ponerObjetivo(n,m); $('notas').appendChild(b);
+});
+function marcar(){
+  document.querySelectorAll('.notas button').forEach(b=>
+    b.classList.toggle('activa',+b.dataset.midi===objetivo));
+}
+function asegurarCtx(){
+  if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended') ctx.resume();
+}
+function tocar(midi){
+  asegurarCtx();
+  const f=440*Math.pow(2,(midi-69)/12),t=ctx.currentTime;
+  [[f,'sine',.22],[f*2,'triangle',.06]].forEach(([fr,tipo,vol])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=tipo;o.frequency.value=fr;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+.05);
+    g.gain.setValueAtTime(vol,t+1.1);
+    g.gain.linearRampToValueAtTime(0,t+1.5);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+1.55);
+  });
+  tocandoHasta=Date.now()+1750;
+}
+function ponerObjetivo(n,m){
+  nombreObj=n;objetivo=m;aguante=0;logrado=false;
+  $('objetivo').innerHTML='Objetivo: <b>'+n+'</b>';
+  $('cents').textContent='Escucha... luego canta igual 🎵';
+  marcar(); tocar(m);
+}
+$('azar').onclick=()=>{
+  const [n,m]=escala[Math.floor(Math.random()*escala.length)];
+  ponerObjetivo(n,m);
+};
+marcar();
 
 function detectar(buf,sr){
   let rms=0; for(const v of buf) rms+=v*v; rms=Math.sqrt(rms/buf.length);
   if(rms<0.008) return {rms,freq:-1};
   let r1=0,r2=buf.length-1;
-  while(r1<buf.length/2 && Math.abs(buf)<0.2) r1++;
-  while(r2>buf.length/2 && Math.abs(buf)<0.2) r2--;
+  while(r1<buf.length/2&&Math.abs(buf)<0.2)r1++;
+  while(r2>buf.length/2&&Math.abs(buf)<0.2)r2--;
   buf=buf.slice(r1,r2);
   const c=new Array(buf.length).fill(0);
   for(let i=0;i<buf.length;i++)
-    for(let j=0;j<buf.length-i;j++) c[i]+=buf[j]*buf[j+i];
-  let d=0; while(d<c.length-1 && c[d]>c[d+1]) d++;
+    for(let j=0;j<buf.length-i;j++)c[i]+=buf[j]*buf[j+i];
+  let d=0;while(d<c.length-1&&c[d]>c[d+1])d++;
   let max=-1,pos=-1;
-  for(let i=d;i<c.length;i++) if(c[i]>max){max=c[i];pos=i;}
-  if(pos<=0) return {rms,freq:-1};
-  return {rms,freq:sr/pos};
+  for(let i=d;i<c.length;i++)if(c[i]>max){max=c[i];pos=i;}
+  return {rms,freq:pos>0?sr/pos:-1};
 }
 
-btn.onclick=async()=>{
+$('btn').onclick=async()=>{
   try{
-    estado.textContent='Pidiendo permiso...';
+    asegurarCtx();
     const stream=await navigator.mediaDevices.getUserMedia({audio:{
       echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
     const src=ctx.createMediaStreamSource(stream);
-    const an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+    const an=ctx.createAnalyser();an.fftSize=2048;src.connect(an);
     const buf=new Float32Array(an.fftSize);
-    estado.textContent='✅ Encendido. Canta una nota larga.';
-    btn.textContent='Micrófono encendido';
+    $('estado').textContent='✅ Encendido. Toca una nota objetivo.';
+    $('btn').textContent='Micrófono encendido';
     (function loop(){
+      const ahora=performance.now(),dt=ahora-ultimo;ultimo=ahora;
       an.getFloatTimeDomainData(buf);
       const {rms,freq}=detectar(buf,ctx.sampleRate);
-      nivel.style.width=Math.min(100,rms*1200)+'%';
-      if(freq>60 && freq<1200){
+      $('nivel').style.width=Math.min(100,rms*1200)+'%';
+      if(freq>60&&freq<1200&&Date.now()>tocandoHasta){
         const midi=69+12*Math.log2(freq/440);
         const cercano=Math.round(midi);
-        const cents=Math.round((midi-cercano)*100);
-        nota.textContent=nombres[((cercano%12)+12)%12];
-        hz.textContent=freq.toFixed(1)+' Hz';
-        aguja.style.left=(50+cents)+'%';
-        aguja.style.background=Math.abs(cents)<=10?'#37d67a':'#ffb300';
-        centsEl.textContent=(cents>0?'+':'')+cents+' cents '+
-          (Math.abs(cents)<=10?'✅':cents<0?'⬇ abajo':'⬆ arriba');
+        $('tunota').textContent=nombres[((cercano%12)+12)%12];
+        let dif=(midi-objetivo)*100;
+        dif=((dif+600)%1200+1200)%1200-600;
+        const difR=Math.round(dif);
+        $('aguja').style.left=Math.max(2,Math.min(98,50+dif/2))+'%';
+        $('aguja').style.background=Math.abs(dif)<=25?'#37d67a':
+          Math.abs(dif)<=50?'#ffb300':'#ff5252';
+        if(!logrado){
+          $('cents').textContent=(difR>0?'+':'')+difR+' cents '+
+            (Math.abs(dif)<=25?'✅ ¡ahí, aguántala!':dif<0?'⬇ estás abajo':'⬆ estás arriba');
+          aguante=Math.abs(dif)<=25?aguante+dt:Math.max(0,aguante-dt*2);
+          $('barra').style.width=Math.min(100,aguante/10)+'%';
+          if(aguante>=1000){
+            logrado=true;
+            $('cents').textContent='🎉 ¡Lo lograste! Toca otra nota.';
+          }
+        }
       }
       requestAnimationFrame(loop);
     })();
-  }catch(e){ estado.textContent='❌ '+e.name+': '+e.message; }
+  }catch(e){$('estado').textContent='❌ '+e.name+': '+e.message;}
 };
 </script>
 </body>
