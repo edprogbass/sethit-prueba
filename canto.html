@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 18 · Moana</title>
+<title>Prueba canto 21 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -12,6 +12,8 @@
   h1 { margin:0; font-size:28px; letter-spacing:.04em; }
   h1 span { color:#e10600; }
   .sub { color:#bbb; font-size:13px; text-align:right; }
+  .catalog-bar { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:0 0 10px; }
+  .catalog-bar select { width:100%; background:#101010; color:#fff; border:1px solid #2c2c2c; border-radius:12px; padding:13px 10px; font-size:15px; font-weight:700; }
   .player-wrap { width:100%; aspect-ratio:16/9; background:#111; border:1px solid #2a2a2a; border-radius:14px; overflow:hidden; }
   #player, .player-wrap iframe { width:100%; height:100%; border:0; display:block; }
   .status { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
@@ -27,6 +29,9 @@
   .octave-bar button { padding:11px 8px; font-size:14px; }
   .octave-bar button.active { background:#3a0505; border:1px solid #e10600; color:#fff; }
   .graph-wrap { position:relative; }
+  .view-bar { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:0 0 9px; }
+  .view-bar button { padding:12px 8px; font-size:15px; background:#161616; color:#aaa; border:1px solid #2c2c2c; }
+  .view-bar button.active { background:#e10600; color:#fff; border-color:#e10600; }
   canvas#strip { width:100%; height:min(48vh,400px); min-height:300px; display:block; background:#0b0b0b; border:1px solid #2c2c2c; border-radius:14px; touch-action:none; cursor:grab; }
   canvas#strip:active { cursor:grabbing; }
   #playFlash { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:76px; font-weight:900; color:#fff; text-shadow:0 2px 18px rgba(0,0,0,.8); opacity:0; pointer-events:none; transition:opacity .18s ease; }
@@ -37,6 +42,8 @@
   .legend { display:flex; justify-content:center; gap:16px; font-size:13px; color:#ccc; margin:8px 2px 0; }
   .legend .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
   .graph-wrap { margin-top:8px; }
+  .action-bar { display:grid; grid-template-columns:1.4fr 1fr; gap:9px; margin-top:10px; }
+  .action-bar button { padding:15px 8px; font-size:16px; }
   .result { background:#101010; border:1px solid #2c2c2c; border-radius:14px; padding:12px; margin-top:10px; }
   .result[hidden] { display:none; }
   .result-head { display:flex; justify-content:space-between; align-items:end; gap:10px; }
@@ -85,20 +92,34 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 18</span></h1>
-    <div class="sub">Moana<br>primer coro</div>
+    <h1>CANTO <span>PRUEBA 21</span></h1>
+    <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
+
+  <div class="catalog-bar">
+    <select id="songSelect" aria-label="Canción"></select>
+    <select id="sectionSelect" aria-label="Sección"></select>
+  </div>
 
   <div class="player-wrap"><div id="player"></div></div>
 
   <div class="graph-wrap">
-    <canvas id="strip"></canvas>
+    <div class="view-bar">
+    <button type="button" id="graphViewBtn" class="active">Vista gráfica</button>
+    <button type="button" id="tunnelViewBtn">Vista túnel</button>
+  </div>
+  <canvas id="strip"></canvas>
     <div id="playFlash">▶</div>
     <button id="resetViewBtn" type="button">↺ Vista</button>
   </div>
   <div class="gesture-hint"><b>Tap</b>: play / pause &nbsp;·&nbsp; <b>Arrastra</b>: adelante / atrás &nbsp;·&nbsp; <b>Pellizca</b>: acercar &nbsp;·&nbsp; <b>Mantén presionada una nota</b>: oírla</div>
 
   <div class="legend"><span><span class="dot" style="background:#35d465"></span>En la nota</span><span><span class="dot" style="background:#ffd23f"></span>Cerca</span><span><span class="dot" style="background:#ff4d42"></span>Fuera</span></div>
+
+  <div class="action-bar">
+    <button type="button" id="retryBtn">↺ Cantar otra vez</button>
+    <button type="button" class="secondary" id="clearBtn">Borrar trazo</button>
+  </div>
 
   <section class="result" id="resultPanel" hidden>
     <div class="result-head">
@@ -141,7 +162,7 @@
     <button class="secondary" id="octaveDownBtn">Canto una octava abajo</button>
   </div>
 
-  <div class="note-bar">
+  <div class="note-bar" id="noteBar">
     <span class="note-label">Oír nota:</span>
     <button class="secondary note-btn" data-midi="64">E4</button>
     <button class="secondary note-btn" data-midi="66">F#4</button>
@@ -167,12 +188,13 @@
       <button type="button" class="secondary profile-btn" data-profile="pro">Pro</button>
     </div>
     <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
+    <div class="row"><label for="tempo">Tempo notas</label><input id="tempo" type="range" min="94" max="103" step="0.5" value="100"><span id="tempoVal">100%</span></div>
     <div class="row"><label for="smooth">Suavidad</label><input id="smooth" type="range" min="0" max="100" step="10" value="80"><span id="smoothVal">80%</span></div>
     <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="90"><span id="toleranceVal">90¢</span></div>
     <div class="row"><label for="latency">Retraso BT</label><input id="latency" type="range" min="0" max="400" step="10" value="200"><span id="latencyVal">200ms</span></div>
     <div class="row"><label for="gain">Sensibilidad</label><input id="gain" type="range" min="1" max="8" step="0.5" value="3"><span id="gainVal">3.0x</span></div>
     <label class="check"><input id="repeat" type="checkbox" checked> Repetir el fragmento</label>
-    <div class="note" id="help">Al terminar el fragmento aparece tu resultado: porcentaje en verde, cómo salió cada frase, la nota que más falla y si te vas arriba o abajo. Con “Ver gráfica grabada” revisas todo el recorrido de una vez; si Repetir está apagado, se congela sola al final. La línea de tu voz ahora es gruesa y se pinta sola: verde si estás en la nota, amarilla si estás cerca y roja si estás fuera, según tu nivel de exigencia. Sin audífonos toca “Sin audífonos · Lite”: intenta quitar la bocina del micrófono para que no tengas que cantar tan fuerte. La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan. El nivel de exigencia cambia cuánto perdona: Niño ±120¢ con línea muy suave, Principiante ±90¢, Cantante ±60¢ y Pro ±35¢ con la línea casi real. Si mueves Suavidad o Tolerancia a mano, queda tu ajuste personalizado y se guarda. La desviación en centavos siempre es la real. “Sensibilidad” es solo el micrófono: súbela si no detecta la voz, bájala si se mete la pista o el ruido.</div>
+    <div class="note" id="help">Si las notas empiezan junto con el video pero la voz termina antes que los bloques, baja “Tempo notas” a 98% o 97%: comprime las notas hacia el final sin mover el arranque. Si los bloques terminan antes que la voz, súbelo. Al terminar el fragmento aparece tu resultado: porcentaje en verde, cómo salió cada frase, la nota que más falla y si te vas arriba o abajo. Con “Ver gráfica grabada” revisas todo el recorrido de una vez; si Repetir está apagado, se congela sola al final. La línea de tu voz ahora es gruesa y se pinta sola: verde si estás en la nota, amarilla si estás cerca y roja si estás fuera, según tu nivel de exigencia. Sin audífonos toca “Sin audífonos · Lite”: intenta quitar la bocina del micrófono para que no tengas que cantar tan fuerte. La línea perdona los brincos cortos: “Suavidad” controla cuánto. Para practicar, toca una nota de la fila para oírla sola y cantarla después, mantén presionada una nota en la gráfica, o escucha la melodía nota por nota. El tono suena en la octava que elegiste arriba. Con audífonos Bluetooth la canción se oye tarde: “Retraso BT” atrasa la gráfica para que tu voz llegue con la nota. Con cable, ponlo en 0. Si oyes el coro antes de que la línea roja llegue al 0, baja “Ajuste coro” a negativo; si lo oyes después del 0, súbelo. El ajuste y la marca manual ahora se guardan. El nivel de exigencia cambia cuánto perdona: Niño ±120¢ con línea muy suave, Principiante ±90¢, Cantante ±60¢ y Pro ±35¢ con la línea casi real. Si mueves Suavidad o Tolerancia a mano, queda tu ajuste personalizado y se guarda. La desviación en centavos siempre es la real. “Sensibilidad” es solo el micrófono: súbela si no detecta la voz, bájala si se mete la pista o el ruido.</div>
   </section>
 </main>
 
@@ -180,25 +202,40 @@
 <script>
 (function(){
   "use strict";
-  const VIDEO_ID = "_nVJl4-o2XA";
+  let VIDEO_ID = "_nVJl4-o2XA";
   let chorusStart = 44.3; // medido: coro audible en video 0:44.5 con grafica en -0.7s y BT en 200ms
-  const FRAGMENT_END = 16.4;
+  let FRAGMENT_END = 16.4;
   const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 
   // midi: E4=64, F#4=66, G#4=68, B4=71, C#5=73. En "no one" sube a B4-C#5, no baja.
   // Tercer valor 1 = caída secundaria de la misma sílaba, se dibuja tenue.
-  const LINES = [
+  let LINES = [
     { start:0.00, cue:"See the line…", notes:[[0.00,64],[0.35,66],[0.70,68],[1.05,64],[1.40,66],[1.75,68],[2.10,64],[2.45,66],[2.80,68],[3.50,64],[4.20,71],[4.70,66]] },
     { start:5.16, cue:"And no one knows…", notes:[[5.16,64],[5.86,71],[6.21,73],[6.91,68],[7.91,66,1],[8.31,64],[9.01,71],[9.36,73],[10.06,68],[11.01,66,1]] },
     { start:11.31, cue:"If the wind…", notes:[[11.31,64],[11.63,66],[11.95,68],[12.27,64],[12.59,66],[12.91,68],[13.23,64],[13.55,66],[13.87,68],[14.35,64],[15.31,71],[15.79,66]] }
   ];
-  const EVENTS = [];
-  LINES.forEach((line, li) => {
-    line.notes.forEach((n, ni) => {
-      const next = line.notes[ni+1] ? line.notes[ni+1][0] : (LINES[li+1] ? LINES[li+1].start : FRAGMENT_END);
-      EVENTS.push({ start:n[0], end:Math.max(n[0]+0.18, next), midi:n[1], cue:line.cue, secondary:!!n[2] });
+  let EVENTS = [];
+  function buildEvents(){
+    EVENTS = [];
+    LINES.forEach((line, li) => {
+      line.notes.forEach((n, ni) => {
+        const next = line.notes[ni+1] ? line.notes[ni+1][0] : (LINES[li+1] ? LINES[li+1].start : FRAGMENT_END);
+        EVENTS.push({ start:n[0], end:Math.max(n[0]+0.18, next), midi:n[1], cue:line.cue, secondary:!!n[2] });
+      });
     });
-  });
+  }
+  buildEvents();
+
+  // Catalogo: el motor no sabe de canciones, solo lee estos datos.
+  // Otra parte = otra seccion con su inicio y sus notas.
+  // Otra cancion = otro video con sus secciones.
+  const CATALOG = [
+    { id:"moana", title:"Moana · How Far I'll Go", videoId:"_nVJl4-o2XA", sections:[
+      { id:"coro1", name:"Primer coro", start:44.3, end:16.4, lines:LINES }
+    ]}
+  ];
+  let currentSong = CATALOG[0];
+  let currentSection = CATALOG[0].sections[0];
 
   const $ = id => document.getElementById(id);
   const els = {
@@ -208,6 +245,7 @@
     gain:$("gain"), gainVal:$("gainVal"), repeat:$("repeat"), help:$("help"),
     smooth:$("smooth"), smoothVal:$("smoothVal"), guideBtn:$("guideBtn"),
     latency:$("latency"), latencyVal:$("latencyVal"),
+    tempo:$("tempo"), tempoVal:$("tempoVal"),
     canvas:$("strip"), playFlash:$("playFlash")
   };
 
@@ -237,6 +275,8 @@
   // Vista de la unica grafica: segundos visibles + rango de notas.
   const DEFAULT_VIEW = { seconds:9, pitchCenter:68, pitchSpan:14 };
   const view = { seconds:DEFAULT_VIEW.seconds, pitchCenter:DEFAULT_VIEW.pitchCenter, pitchSpan:DEFAULT_VIEW.pitchSpan };
+  let viewMode = "graph"; // "graph" de lado, "tunnel" de frente
+  let tunnelOffset = 0;   // desplazamiento suavizado de la voz en semitonos
   const PAD = { l:38, r:8, t:12, b:20 }; // px CSS
 
   function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
@@ -253,6 +293,10 @@
   function effectiveStart(){ return chorusStart + parseFloat(els.offset.value || 0); }
   function videoTime(){ return (playerReady && player && player.getCurrentTime) ? player.getCurrentTime() : 0; }
   function latencySec(){ return parseFloat(els.latency.value || 0) / 1000; }
+  // Tempo de las notas: 100% = como estan escritas. Menos de 100 las comprime
+  // hacia el final sin mover el arranque. Sirve si empiezan juntas pero la
+  // voz del video termina antes que los bloques.
+  function timeScale(){ return parseFloat(els.tempo.value || 100) / 100; }
   // Tiempo de la grafica: con Bluetooth oyes la cancion tarde, asi que la
   // grafica se atrasa lo mismo y tu voz llega junto con la nota.
   function relTime(){ return videoTime() - effectiveStart() - latencySec(); }
@@ -449,12 +493,100 @@
     };
   }
 
+  // Vista tunel: punto de fuga al centro, las notas vienen como puertas y
+  // la voz sube o baja. Al cantar alto el tunel se hunde (sensacion de subir)
+  // y al cantar bajo se levanta. Mismos datos que la grafica, otra camara.
+  function drawTunnel(ctx, W, H, dpr, rel, target, displayMidi, stateClass){
+    const cx = W/2, cy = H/2;
+    const ts = timeScale();
+    const tolSemis = parseFloat(els.tolerance.value) / 100;
+    const stateColor = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : (stateClass === "out" ? "#ff4d42" : "#ffffff"));
+    const nextEv = EVENTS.find(ev => ev.end * ts > rel) || EVENTS[EVENTS.length-1];
+    const refMidi = target ? target.midi : (nextEv ? nextEv.midi : 64);
+    const rawOffset = displayMidi != null ? clamp(displayMidi - refMidi, -6, 6) : 0;
+    tunnelOffset += (rawOffset - tunnelOffset) * 0.10; // suaviza el temblor
+    const semiPx = H * 0.052;
+    const vpX = cx;
+    const vpY = cy + tunnelOffset * semiPx * 0.9; // el mundo se mueve al reves
+
+    // Lineas radiales hacia el punto de fuga
+    ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 1*dpr;
+    [[0,0],[W,0],[0,H],[W,H],[cx,0],[cx,H],[0,cy],[W,cy]].forEach(pt => {
+      ctx.beginPath(); ctx.moveTo(pt[0], pt[1]); ctx.lineTo(vpX, vpY); ctx.stroke();
+    });
+
+    // Anillos del tunel acercandose
+    const speed = (rel * 0.85) % 1;
+    for (let i=11; i>=0; i--){
+      const depth = (i + speed) / 12;          // 0 lejos, 1 encima
+      const scale = Math.pow(depth, 2.1);
+      const rx = scale * W * 0.78, ry = scale * H * 0.82;
+      const ringCx = vpX + (cx - vpX) * scale;
+      const ringCy = vpY + (cy - vpY) * scale;
+      ctx.strokeStyle = "rgba(255,255,255," + (0.05 + scale * 0.20).toFixed(3) + ")";
+      ctx.lineWidth = (1 + scale * 2) * dpr;
+      ctx.beginPath(); ctx.ellipse(ringCx, ringCy, Math.max(2,rx), Math.max(2,ry), 0, 0, Math.PI*2); ctx.stroke();
+    }
+
+    // Puertas: notas que vienen. Su altura es su nota contra la de referencia.
+    const gates = EVENTS
+      .map(ev => ({ ev:ev, dt:ev.start * ts - rel }))
+      .filter(g => g.dt > -0.25 && g.dt < 4)
+      .sort((a,b) => b.dt - a.dt);
+    gates.forEach(g => {
+      const scale = 1 / (1 + Math.max(0, g.dt) * 1.35);
+      const gw = W * 0.58 * scale;
+      const gh = Math.max(12*dpr, tolSemis * 2 * semiPx * scale + 14*dpr*scale);
+      const gx = vpX + (cx - vpX) * scale;
+      const gy = vpY + (cy - vpY) * scale - (g.ev.midi - refMidi) * semiPx * scale;
+      const isTarget = target && g.ev === target;
+      ctx.fillStyle = isTarget ? "rgba(53,212,101,.20)" : "rgba(53,212,101,.08)";
+      ctx.strokeStyle = isTarget ? stateColor : "rgba(53,212,101,.75)";
+      ctx.lineWidth = (isTarget ? 3.5 : 2) * dpr * Math.max(.4, scale);
+      ctx.beginPath(); ctx.rect(gx - gw/2, gy - gh/2, gw, gh); ctx.fill(); ctx.stroke();
+      if (scale > 0.34 && !g.ev.secondary){
+        ctx.fillStyle = "rgba(255,255,255,.9)";
+        ctx.font = "700 " + Math.round(13*dpr*Math.max(.6,scale)) + "px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(midiName(g.ev.midi), gx, gy - gh/2 - 6*dpr);
+        ctx.textAlign = "left";
+      }
+    });
+
+    // Centro objetivo
+    ctx.strokeStyle = stateColor; ctx.lineWidth = 2*dpr;
+    ctx.setLineDash([6*dpr, 6*dpr]);
+    ctx.beginPath(); ctx.arc(cx, cy, H*0.085, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Tu voz
+    if (displayMidi != null){
+      const vy = cy - tunnelOffset * semiPx * 0.75;
+      ctx.fillStyle = stateColor;
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath(); ctx.arc(cx, vy, 24*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(cx, vy, 12*dpr, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5*dpr; ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.font = "700 " + Math.round(14*dpr) + "px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("canta para moverte", cx, cy + H*0.16);
+      ctx.textAlign = "left";
+    }
+  }
+
   function draw(rel, target, displayMidi, stateClass){
     const ctx = els.canvas.getContext("2d");
     const W = els.canvas.width, H = els.canvas.height;
     const dpr = window.devicePixelRatio || 1;
     ctx.clearRect(0,0,W,H);
     ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
+    if (viewMode === "tunnel" && !reviewing){
+      drawTunnel(ctx, W, H, dpr, rel, target, displayMidi, stateClass);
+      return;
+    }
 
     const g = geometry();
     const padL = PAD.l*dpr, padT = PAD.t*dpr;
@@ -463,7 +595,9 @@
     const pxPerSec = g.pxPerSec*dpr;
     const minMidi = view.pitchCenter - view.pitchSpan/2;
     const maxMidi = view.pitchCenter + view.pitchSpan/2;
-    const x = t => nowX + (t - rel) * pxPerSec;
+    const ts = timeScale();
+    const x = t => nowX + (t * ts - rel) * pxPerSec; // t en tiempo de nota
+    const xr = t => nowX + (t - rel) * pxPerSec; // t en segundos reales
     const y = midi => padT + (1 - (midi - minMidi) / view.pitchSpan) * plotH;
     const tolSemis = parseFloat(els.tolerance.value) / 100;
     const stateColor = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : (stateClass === "out" ? "#ff4d42" : "#e10600"));
@@ -527,7 +661,7 @@
     const t0 = Math.ceil(rel - (nowX-padL)/pxPerSec);
     const t1 = Math.floor(rel + (padL+plotW-nowX)/pxPerSec);
     for (let t=t0; t<=t1; t++){
-      const xx = x(t);
+      const xx = xr(t);
       ctx.strokeStyle = "#2a2a2a";
       ctx.beginPath(); ctx.moveTo(xx, padT+plotH); ctx.lineTo(xx, padT+plotH+5*dpr); ctx.stroke();
       ctx.fillStyle = "#777";
@@ -695,7 +829,7 @@
       flash("❚❚");
     } else {
       const rel = relTime();
-      if (rel < -3.2 || rel > FRAGMENT_END){
+      if (rel < -3.2 || rel > FRAGMENT_END * timeScale()){
         trail.length = 0;
         player.seekTo(Math.max(0, effectiveStart() - 3 + latencySec()), true);
       }
@@ -744,7 +878,7 @@
       gesture.longTimer = setTimeout(function(){
         if (!gesture || gesture.mode !== "maybeTap" || pointers.size !== 1) return;
         const g = geometry();
-        const tAt = relTime() + (pos.x - g.nowX) / g.pxPerSec;
+        const tAt = (relTime() + (pos.x - g.nowX) / g.pxPerSec) / timeScale();
         const midiAt = (view.pitchCenter + view.pitchSpan/2) - ((pos.y - PAD.t) / g.plotH) * view.pitchSpan;
         let ev = EVENTS.find(e => tAt >= e.start && tAt < e.end) || null;
         if (!ev){
@@ -942,7 +1076,7 @@
     reviewing = true;
     if (playerReady && player.pauseVideo) player.pauseVideo();
     view.seconds = 19; view.pitchCenter = 68; view.pitchSpan = 14;
-    scrubRel = 5.0; // se ve el fragmento completo de una vez
+    scrubRel = 5.0 * timeScale(); // se ve el fragmento completo de una vez
     $("reviewBtn").textContent = "▶ Seguir en vivo";
   }
   function exitReview(){
@@ -958,21 +1092,36 @@
     exitReview();
     $("chorusBtn").click();
   });
+  $("retryBtn").addEventListener("click", function(){
+    exitReview();
+    $("chorusBtn").click();
+  });
+  $("clearBtn").addEventListener("click", function(){
+    if (reviewing) exitReview();
+    trail.length = 0; samples.length = 0; reviewTrail = [];
+    $("resultPanel").hidden = true;
+  });
 
   function tick(){
     readPitch();
     const rel = scrubRel != null ? scrubRel : relTime();
-    const target = targetAt(rel);
+    const ts = timeScale();
+    const noteRel = rel / ts;
+    const endRel = FRAGMENT_END * ts;
+    const target = targetAt(noteRel);
 
     if (rel < 0) passDone = false;
     if (reviewing && scrubRel == null) exitReview();
     if (scrubRel == null && playerReady && isPlaying() && prevRel != null &&
-        prevRel <= FRAGMENT_END && rel > FRAGMENT_END && !passDone){
+        prevRel <= endRel && rel > endRel && !passDone){
       passDone = true;
       const hadResult = finalizePass();
-      if (hadResult && !els.repeat.checked) enterReview();
+      if (hadResult && !els.repeat.checked){
+        enterReview();
+        $("resultPanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }
     }
-    if (scrubRel == null && els.repeat.checked && playerReady && isPlaying() && rel > FRAGMENT_END){
+    if (scrubRel == null && els.repeat.checked && playerReady && isPlaying() && rel > endRel){
       trail.length = 0; samples.length = 0;
       player.seekTo(Math.max(0, effectiveStart() - 3 + latencySec()), true);
       player.playVideo();
@@ -1020,12 +1169,12 @@
       els.deviation.className = "value small";
     }
 
-    if (displayMidi != null && scrubRel == null && rel > -4 && rel < FRAGMENT_END + 1){
+    if (displayMidi != null && scrubRel == null && rel > -4 && rel < endRel + 1){
       const last = trail[trail.length-1];
-      if (!last || Math.abs(rel-last.t) > 0.03){
-        trail.push({t:rel, midi:displayMidi, state:stateClass});
-        if (target && rawDisplay != null && isPlaying() && !guidePlaying && rel >= 0 && rel <= FRAGMENT_END){
-          samples.push({ t:rel, target:target.midi, cents:(rawDisplay - target.midi) * 100,
+      if (!last || Math.abs(noteRel-last.t) > 0.03){
+        trail.push({t:noteRel, midi:displayMidi, state:stateClass});
+        if (target && rawDisplay != null && isPlaying() && !guidePlaying && noteRel >= 0 && noteRel <= FRAGMENT_END){
+          samples.push({ t:noteRel, target:target.midi, cents:(rawDisplay - target.midi) * 100,
                          state:stateClass, line:lineIndexAt(rel) });
         }
       }
@@ -1042,19 +1191,26 @@
     els.gainVal.textContent = parseFloat(els.gain.value).toFixed(1) + "x";
     els.smoothVal.textContent = els.smooth.value + "%";
     els.latencyVal.textContent = els.latency.value + "ms";
+    els.tempoVal.textContent = parseFloat(els.tempo.value).toFixed(1).replace(".0","") + "%";
     try {
       localStorage.setItem("cantoSmooth2", els.smooth.value);
       localStorage.setItem("cantoLatency", els.latency.value);
       localStorage.setItem("cantoOffset:" + VIDEO_ID, els.offset.value);
       localStorage.setItem("cantoTolerance", els.tolerance.value);
       localStorage.setItem("cantoGain", els.gain.value);
+      localStorage.setItem("cantoTempo", els.tempo.value);
+      localStorage.setItem("cantoTempo:" + VIDEO_ID, els.tempo.value);
       localStorage.setItem("cantoProfile", currentProfile);
       localStorage.setItem("cantoJumpConfirm", String(jumpConfirm));
       localStorage.setItem("cantoHistoryMax", String(historyMax));
     } catch(e){}
     if (gainNode) gainNode.gain.value = parseFloat(els.gain.value);
   }
-  ["offset","tolerance","gain","smooth","latency"].forEach(id => $(id).addEventListener("input", syncLabels));
+  ["offset","tolerance","gain","smooth","latency","tempo"].forEach(id => $(id).addEventListener("input", syncLabels));
+  $("tempo").addEventListener("input", function(){
+    trail.length = 0; samples.length = 0; reviewTrail = [];
+    $("resultPanel").hidden = true;
+  });
   try {
     const savedSmooth = localStorage.getItem("cantoSmooth2");
     if (savedSmooth != null) els.smooth.value = savedSmooth;
@@ -1066,6 +1222,8 @@
     if (savedTolerance != null) els.tolerance.value = savedTolerance;
     const savedGain = localStorage.getItem("cantoGain");
     if (savedGain != null) els.gain.value = savedGain;
+    const savedTempo = localStorage.getItem("cantoTempo");
+    if (savedTempo != null) els.tempo.value = savedTempo;
     const savedStart = parseFloat(localStorage.getItem("cantoChorusStart:" + VIDEO_ID));
     if (isFinite(savedStart) && savedStart > 0 && savedStart < 900) chorusStart = savedStart;
   } catch(e){}
@@ -1167,6 +1325,70 @@
   $("headphonesBtn").addEventListener("click", function(){ setLiteMode(false); });
   $("liteBtn").addEventListener("click", function(){ setLiteMode(true); });
   updateModeButtons();
+
+  function rebuildNoteButtons(){
+    const midis = [...new Set(LINES.flatMap(line => line.notes.map(n => n[1])))].sort((a,b) => a-b);
+    $("noteBar").innerHTML = '<span class="note-label">Oír nota:</span>' + midis.map(m =>
+      '<button type="button" class="secondary note-btn" data-midi="' + m + '">' + midiName(m) + '</button>').join("");
+    document.querySelectorAll(".note-btn").forEach(btn => {
+      btn.addEventListener("click", function(){ playSingleNote(parseInt(btn.dataset.midi, 10), null); });
+    });
+  }
+  function applySection(song, section, reloadVideo){
+    currentSong = song; currentSection = section;
+    VIDEO_ID = song.videoId;
+    LINES = section.lines;
+    FRAGMENT_END = section.end;
+    buildEvents();
+    chorusStart = section.start;
+    try {
+      const savedStart = parseFloat(localStorage.getItem("cantoChorusStart:" + VIDEO_ID));
+      if (isFinite(savedStart) && savedStart > 0 && savedStart < 900) chorusStart = savedStart;
+      const savedOffset = localStorage.getItem("cantoOffset:" + VIDEO_ID);
+      els.offset.value = savedOffset != null ? savedOffset : 0;
+      const savedTempo = localStorage.getItem("cantoTempo:" + VIDEO_ID) || localStorage.getItem("cantoTempo");
+      els.tempo.value = savedTempo != null ? savedTempo : 100;
+    } catch(e){}
+    $("songSub").innerHTML = song.title.split(" · ")[0] + "<br>" + section.name.toLowerCase();
+    els.cue.textContent = "Activa el micrófono y ve a la sección";
+    stopGuide(); practiceNote = null;
+    if (reviewing) exitReview();
+    trail.length = 0; samples.length = 0; reviewTrail = []; passDone = false;
+    $("resultPanel").hidden = true;
+    rebuildNoteButtons();
+    syncLabels();
+    if (reloadVideo && playerReady && player.loadVideoById) player.loadVideoById(VIDEO_ID);
+  }
+  function populateCatalog(){
+    $("songSelect").innerHTML = CATALOG.map(song =>
+      '<option value="' + song.id + '">' + song.title + '</option>').join("");
+    $("sectionSelect").innerHTML = currentSong.sections.map(sec =>
+      '<option value="' + sec.id + '">' + sec.name + '</option>').join("");
+    $("songSelect").value = currentSong.id;
+    $("sectionSelect").value = currentSection.id;
+  }
+  $("songSelect").addEventListener("change", function(){
+    const song = CATALOG.find(x => x.id === this.value) || CATALOG[0];
+    currentSong = song;
+    populateCatalog();
+    applySection(song, song.sections[0], true);
+  });
+  $("sectionSelect").addEventListener("change", function(){
+    const section = currentSong.sections.find(x => x.id === this.value) || currentSong.sections[0];
+    applySection(currentSong, section, false);
+  });
+  populateCatalog();
+  rebuildNoteButtons();
+
+  function setViewMode(mode){
+    viewMode = mode;
+    $("graphViewBtn").classList.toggle("active", mode === "graph");
+    $("tunnelViewBtn").classList.toggle("active", mode === "tunnel");
+    try { localStorage.setItem("cantoView", mode); } catch(e){}
+  }
+  $("graphViewBtn").addEventListener("click", function(){ setViewMode("graph"); });
+  $("tunnelViewBtn").addEventListener("click", function(){ setViewMode("tunnel"); });
+  try { if (localStorage.getItem("cantoView") === "tunnel") setViewMode("tunnel"); } catch(e){}
 
   $("micBtn").addEventListener("click", startMic);
   $("chorusBtn").addEventListener("click", function(){
