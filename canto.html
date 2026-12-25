@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 26 · Moana</title>
+<title>Prueba canto 27 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -99,7 +99,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 26</span></h1>
+    <h1>CANTO <span>PRUEBA 27</span></h1>
     <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
 
@@ -1700,7 +1700,14 @@
     try{
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
       const buf=await ctx.decodeAudioData(await file.arrayBuffer());
-      const ch0=buf.getChannelData(0), ch1=buf.numberOfChannels>1?buf.getChannelData(1):null;
+      // Aislar centro (voz) y quitar bajo/bombo con pasa-altos antes de analizar
+      const off=new OfflineAudioContext(1,buf.length,buf.sampleRate);
+      const src=off.createBufferSource(); src.buffer=buf;
+      const hp=off.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=180;
+      const lp=off.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4500;
+      src.connect(hp); hp.connect(lp); lp.connect(off.destination); src.start();
+      const rendered=await off.startRendering();
+      const ch0=rendered.getChannelData(0), ch1=null;
       const sr=buf.sampleRate, hop=Math.floor(sr*0.05), win=4096, pts=[];
       for(let start=0; start+win<ch0.length; start+=hop){
         const frame=new Float32Array(win);
@@ -1710,7 +1717,13 @@
         if(pts.length%200===0){ info.textContent="Analizando… "+Math.round(start/ch0.length*100)+"%"; await new Promise(r=>setTimeout(r,0)); }
       }
       // mediana de 5 para quitar brincos sueltos
-      const sm=pts.map((v,i)=>{ const a=pts.slice(Math.max(0,i-2),i+3).filter(x=>x!=null).sort((x,y)=>x-y); return a.length?a[Math.floor(a.length/2)]:null; });
+      // Corrección de octava: nada por debajo de C3, y saltos de octava se regresan
+      let prev=null;
+      const fixed=pts.map(v=>{ if(v==null) return null; let m=v;
+        while(m<48) m+=12;
+        if(prev!=null){ while(m-prev>7) m-=12; while(prev-m>7) m+=12; }
+        prev=m; return m; });
+      const sm=fixed.map((v,i)=>{ const a=fixed.slice(Math.max(0,i-2),i+3).filter(x=>x!=null).sort((x,y)=>x-y); return a.length?a[Math.floor(a.length/2)]:null; });
       const vals=sm.filter(v=>v!=null);
       if(!vals.length){ info.textContent="No se detectó una melodía clara. Prueba con una voz más al frente o menos instrumentos."; return; }
       let lo=Math.floor(Math.min(...vals))-2, hi=Math.ceil(Math.max(...vals))+2;
@@ -1719,7 +1732,8 @@
       g.strokeStyle="#2c2c2c"; g.fillStyle="#888"; g.font="20px Arial";
       for(let m=lo;m<=hi;m++){ const y=cv.height-(m-lo)/(hi-lo)*cv.height; g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke(); if(m%12===0) g.fillText(midiName(m),6,y-4); }
       g.strokeStyle="#35d465"; g.lineWidth=3; g.beginPath(); let pen=false;
-      sm.forEach((v,i)=>{ if(v==null){pen=false;return;} const x=i/(sm.length-1)*cv.width, y=cv.height-(v-lo)/(hi-lo)*cv.height; if(!pen){g.moveTo(x,y);pen=true;}else g.lineTo(x,y); });
+      let lastV=null;
+      sm.forEach((v,i)=>{ if(v==null){pen=false;lastV=null;return;} const x=i/(sm.length-1)*cv.width, y=cv.height-(v-lo)/(hi-lo)*cv.height; if(!pen||Math.abs(v-lastV)>4){g.moveTo(x,y);pen=true;}else g.lineTo(x,y); lastV=v; });
       g.stroke();
       // segmentos de nota sostenida >=0.25s
       const segs=[]; let cur=null,count=0,startI=0;
