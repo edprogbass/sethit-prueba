@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 28 · Moana</title>
+<title>Prueba canto 29 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -99,7 +99,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 28</span></h1>
+    <h1>CANTO <span>PRUEBA 29</span></h1>
     <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
 
@@ -1698,7 +1698,16 @@
     audio.src=URL.createObjectURL(file); audio.hidden=false;
     info.textContent="Cargando modelo de análisis…";
     try{
-      const BP=await import("https://cdn.skypack.dev/@spotify/basic-pitch@1.0.1?min");
+      const sources=[
+        "https://esm.sh/@spotify/basic-pitch@1.0.1?deps=@tensorflow/tfjs@3.21.0",
+        "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/+esm",
+        "https://cdn.skypack.dev/@spotify/basic-pitch@1.0.1?min"];
+      let BP=null, lastErr=null;
+      for(const url of sources){
+        try{ info.textContent="Cargando modelo…"; BP=await import(url); if(BP&&BP.BasicPitch) break; }
+        catch(e){ lastErr=e; BP=null; }
+      }
+      if(!BP) throw lastErr||new Error("No cargó el modelo");
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
       const buf=await ctx.decodeAudioData(await file.arrayBuffer());
       // Basic Pitch pide mono a 22050 Hz
