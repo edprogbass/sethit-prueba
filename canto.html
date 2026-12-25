@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 29 · Moana</title>
+<title>Prueba canto 30 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -99,7 +99,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 29</span></h1>
+    <h1>CANTO <span>PRUEBA 30</span></h1>
     <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
 
@@ -1711,8 +1711,21 @@
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
       const buf=await ctx.decodeAudioData(await file.arrayBuffer());
       // Basic Pitch pide mono a 22050 Hz
+      // Extraer el centro estéreo: la voz va al centro, guitarra/teclados a los lados
+      let inputBuf=buf;
+      if(buf.numberOfChannels>1){
+        const L=buf.getChannelData(0), R=buf.getChannelData(1);
+        inputBuf=ctx.createBuffer(1,buf.length,buf.sampleRate);
+        const C=inputBuf.getChannelData(0);
+        for(let i=0;i<buf.length;i++){
+          const l=L[i], r=R[i];
+          C[i]=(l*r>0)?Math.sign(l)*Math.min(Math.abs(l),Math.abs(r)):0;
+        }
+      }
       const off=new OfflineAudioContext(1,Math.ceil(buf.duration*22050),22050);
-      const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
+      const src=off.createBufferSource(); src.buffer=inputBuf;
+      const hp=off.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=120;
+      src.connect(hp); hp.connect(off.destination); src.start();
       const mono=await off.startRendering();
       info.textContent="Analizando "+file.name+"… 0%";
       const frames=[],onsets=[],contours=[];
@@ -1723,20 +1736,25 @@
       let notes=BP.noteFramesToTime(BP.outputToNotesPoly(frames,onsets,0.5,0.3,5,true,null,null,true,11));
       notes=notes.filter(n=>n.pitchMidi>=43&&n.pitchMidi<=86&&n.durationSeconds>=0.12)
                  .sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);
+      const voice=notes.filter(n=>n.pitchMidi>=55&&n.pitchMidi<=81&&n.durationSeconds>=0.18);
       if(!notes.length){info.textContent="El modelo no encontró notas claras en ese archivo.";return;}
       const lo=Math.min(...notes.map(n=>n.pitchMidi))-2, hi=Math.max(...notes.map(n=>n.pitchMidi))+2;
       cv.style.display="block";
       const g=cv.getContext("2d"); g.fillStyle="#0b0b0b"; g.fillRect(0,0,cv.width,cv.height);
       g.strokeStyle="#2c2c2c"; g.fillStyle="#888"; g.font="20px Arial";
       for(let m=lo;m<=hi;m++){const y=cv.height-(m-lo)/(hi-lo)*cv.height;g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke();if(m%12===0)g.fillText(midiName(m),6,y-4);}
-      g.fillStyle="#35d465";
       notes.forEach(n=>{const x=n.startTimeSeconds/buf.duration*cv.width;
         const w=Math.max(3,n.durationSeconds/buf.duration*cv.width);
         const y=cv.height-(n.pitchMidi-lo)/(hi-lo)*cv.height;
+        g.fillStyle="#333"; g.fillRect(x,y-2,w,4);});
+      g.fillStyle="#35d465";
+      voice.forEach(n=>{const x=n.startTimeSeconds/buf.duration*cv.width;
+        const w=Math.max(3,n.durationSeconds/buf.duration*cv.width);
+        const y=cv.height-(n.pitchMidi-lo)/(hi-lo)*cv.height;
         g.fillRect(x,y-3,w,6);});
-      info.textContent=file.name+" · "+fmtTime(buf.duration)+" · notas del modelo: "+notes.length+"\n"+
-        notes.slice(0,40).map(n=>fmtTime(n.startTimeSeconds)+" "+midiName(n.pitchMidi)).join("  ·  ")+
-        (notes.length>40?"  ·  …":"")+"\nCada barra verde es una nota que el modelo oyó, con su duración real.";
+      info.textContent=file.name+" · "+fmtTime(buf.duration)+" · notas del modelo: "+notes.length+" · candidatas a voz: "+voice.length+"\n"+
+        voice.slice(0,40).map(n=>fmtTime(n.startTimeSeconds)+" "+midiName(n.pitchMidi)).join("  ·  ")+
+        (voice.length>40?"  ·  …":"")+"\nVerde: candidata a voz. Gris: resto de instrumentos.";
       ctx.close();
     }catch(e){ info.textContent="No pude analizarlo: "+(e&&e.message?e.message:e); }
   });
