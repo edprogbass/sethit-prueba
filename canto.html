@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 23 · Moana</title>
+<title>Prueba canto 24 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -92,7 +92,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 23</span></h1>
+    <h1>CANTO <span>PRUEBA 24</span></h1>
     <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
 
@@ -107,6 +107,13 @@
     <div class="view-bar">
     <button type="button" id="graphViewBtn" class="active">Vista gráfica</button>
     <button type="button" id="tunnelViewBtn">Vista túnel</button>
+    <button type="button" id="copyViewBtn">Vista copiar</button>
+  </div>
+  <div class="view-bar" id="advanceBar">
+    <span style="align-self:center;font-size:12px;color:#aaa">Adelanto</span>
+    <button type="button" class="advance-btn" data-advance="0">0s</button>
+    <button type="button" class="advance-btn active" data-advance="0.3">0.3s</button>
+    <button type="button" class="advance-btn" data-advance="0.6">0.6s</button>
   </div>
   <canvas id="strip"></canvas>
     <div id="playFlash">▶</div>
@@ -281,7 +288,9 @@
   // Vista de la unica grafica: segundos visibles + rango de notas.
   const DEFAULT_VIEW = { seconds:9, pitchCenter:68, pitchSpan:14 };
   const view = { seconds:DEFAULT_VIEW.seconds, pitchCenter:DEFAULT_VIEW.pitchCenter, pitchSpan:DEFAULT_VIEW.pitchSpan };
-  let viewMode = "graph"; // "graph" de lado, "tunnel" de frente
+  let viewMode = "copy"; // "graph" de lado, "tunnel" de frente, "copy" dos columnas
+  let copyAdvance = 0.3; // segundos que el fantasma anticipa la siguiente nota
+  let copyRefMidi = null; // altura suavizada de la columna de la cancion
   let tunnelOffset = 0;   // desplazamiento suavizado de la voz en semitonos
   const PAD = { l:38, r:8, t:12, b:20 }; // px CSS
 
@@ -682,6 +691,86 @@
     ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
   }
 
+  function drawCopy(ctx, W, H, dpr, rel, target, displayMidi, stateClass){
+    const midis = EVENTS.map(e => e.midi);
+    const minMidi = Math.min.apply(null, midis) - 2;
+    const maxMidi = Math.max.apply(null, midis) + 2;
+    const span = maxMidi - minMidi;
+    const padT = 34*dpr, padB = 30*dpr;
+    const plotH = H - padT - padB;
+    const y = m => padT + (1 - (m - minMidi) / span) * plotH;
+    // La referencia se mueve como voz guiada: persigue la nota, no brinca seco
+    if (target){
+      if (copyRefMidi == null) copyRefMidi = target.midi;
+      copyRefMidi += (target.midi - copyRefMidi) * 0.18;
+    } else if (copyRefMidi != null){
+      copyRefMidi += (minMidi - copyRefMidi) * 0.06; // sin nota, la columna se apaga bajando
+      if (copyRefMidi <= minMidi + 0.05) copyRefMidi = null;
+    }
+    // Fantasma: la nota que viene dentro del adelanto elegido
+    const ts = timeScale();
+    const ghost = EVENTS.find(e => e.start * ts > rel && e.start * ts <= rel + copyAdvance) || null;
+    // Rejilla de notas
+    ctx.font = `${11*dpr}px Arial`;
+    for (let m=Math.ceil(minMidi); m<=Math.floor(maxMidi); m++){
+      const yy = y(m);
+      ctx.strokeStyle = (m % 12 === 4) ? "#333" : "#1d1d1d";
+      ctx.lineWidth = 1*dpr;
+      ctx.beginPath(); ctx.moveTo(34*dpr,yy); ctx.lineTo(W-10*dpr,yy); ctx.stroke();
+      ctx.fillStyle = "#888";
+      ctx.fillText(midiName(m), 4*dpr, yy + 3*dpr);
+    }
+    const colW = Math.min(W*0.30, 190*dpr);
+    const leftX = W*0.5 - colW - 26*dpr;
+    const rightX = W*0.5 + 26*dpr;
+    function column(x, value, color, label, noteLabel){
+      // Segmentos tipo analizador: se encienden hasta la altura de la nota
+      const segH = plotH / (span*2);
+      for (let i=0;i<span*2;i++){
+        const m = minMidi + i*0.5;
+        const yy = y(m + 0.5);
+        const lit = value != null && m < value;
+        ctx.fillStyle = lit ? color : "rgba(255,255,255,.06)";
+        ctx.globalAlpha = lit ? (0.35 + 0.65*(i/(span*2))) : 1;
+        ctx.fillRect(x, yy + 1*dpr, colW, Math.max(2*dpr, segH - 2*dpr));
+      }
+      ctx.globalAlpha = 1;
+      if (value != null){
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x - 4*dpr, y(value) - 2*dpr, colW + 8*dpr, 4*dpr); // tapa de la altura
+      }
+      ctx.fillStyle = "#ddd";
+      ctx.font = `700 ${14*dpr}px Arial`;
+      ctx.textAlign = "center";
+      ctx.fillText(label, x + colW/2, 20*dpr);
+      ctx.fillStyle = color;
+      ctx.font = `700 ${20*dpr}px Arial`;
+      ctx.fillText(noteLabel, x + colW/2, H - 8*dpr);
+      ctx.textAlign = "left";
+    }
+    // Fantasma en la columna de la cancion: a donde va a subir o bajar
+    if (ghost && (!target || ghost.midi !== target.midi)){
+      const gy = y(ghost.midi);
+      ctx.strokeStyle = "rgba(255,255,255,.75)";
+      ctx.lineWidth = 2*dpr;
+      ctx.setLineDash([6*dpr,5*dpr]);
+      ctx.strokeRect(leftX - 4*dpr, gy - 7*dpr, colW + 8*dpr, 14*dpr);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      ctx.font = `700 ${12*dpr}px Arial`;
+      ctx.fillText((ghost.midi > (target ? target.midi : ghost.midi) ? "▲ " : "▼ ") + midiName(ghost.midi), leftX + colW + 10*dpr, gy + 4*dpr);
+    }
+    const voiceColor = stateClass === "ok" ? "#35d465" : (stateClass === "near" ? "#ffd23f" : (stateClass === "out" ? "#ff4d42" : "#ff8a3d"));
+    column(leftX, copyRefMidi, "#3da9fc", "CANCIÓN", target ? midiName(target.midi) : "—");
+    column(rightX, displayMidi, voiceColor, "TU VOZ", displayMidi != null ? midiName(displayMidi) : "—");
+    if (!target && rel < 0){
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.font = `700 ${15*dpr}px Arial`;
+      ctx.textAlign = "center";
+      ctx.fillText("Copia la columna azul", W/2, padT + 16*dpr);
+      ctx.textAlign = "left";
+    }
+  }
   function draw(rel, target, displayMidi, stateClass){
     const ctx = els.canvas.getContext("2d");
     const W = els.canvas.width, H = els.canvas.height;
@@ -690,6 +779,10 @@
     ctx.fillStyle = "#0b0b0b"; ctx.fillRect(0,0,W,H);
     if (viewMode === "tunnel" && !reviewing){
       drawTunnel(ctx, W, H, dpr, rel, target, displayMidi, stateClass);
+      return;
+    }
+    if (viewMode === "copy" && !reviewing){
+      drawCopy(ctx, W, H, dpr, rel, target, displayMidi, stateClass);
       return;
     }
 
@@ -1493,11 +1586,30 @@
     viewMode = mode;
     $("graphViewBtn").classList.toggle("active", mode === "graph");
     $("tunnelViewBtn").classList.toggle("active", mode === "tunnel");
+    $("copyViewBtn").classList.toggle("active", mode === "copy");
+    $("advanceBar").style.display = mode === "copy" ? "" : "none";
     try { localStorage.setItem("cantoView", mode); } catch(e){}
   }
   $("graphViewBtn").addEventListener("click", function(){ setViewMode("graph"); });
   $("tunnelViewBtn").addEventListener("click", function(){ setViewMode("tunnel"); });
-  try { if (localStorage.getItem("cantoView") === "tunnel") setViewMode("tunnel"); } catch(e){}
+  $("copyViewBtn").addEventListener("click", function(){ setViewMode("copy"); });
+  document.querySelectorAll(".advance-btn").forEach(btn => {
+    btn.addEventListener("click", function(){
+      copyAdvance = parseFloat(btn.dataset.advance);
+      document.querySelectorAll(".advance-btn").forEach(b => b.classList.toggle("active", b === btn));
+      try { localStorage.setItem("cantoAdvance", String(copyAdvance)); } catch(e){}
+    });
+  });
+  try {
+    const savedAdvance = parseFloat(localStorage.getItem("cantoAdvance"));
+    if (isFinite(savedAdvance)){
+      copyAdvance = savedAdvance;
+      document.querySelectorAll(".advance-btn").forEach(b =>
+        b.classList.toggle("active", parseFloat(b.dataset.advance) === copyAdvance));
+    }
+    const savedView = localStorage.getItem("cantoView");
+    setViewMode(["graph","tunnel","copy"].includes(savedView) ? savedView : "copy");
+  } catch(e){ setViewMode("copy"); }
 
   $("micBtn").addEventListener("click", startMic);
   $("chorusBtn").addEventListener("click", function(){
