@@ -1,13 +1,13 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Análisis MP3 · Prueba 31</title>
+<title>Análisis MP3 · Prueba 32</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font-family:Arial,Helvetica,sans-serif}
 main{max-width:760px;margin:0 auto;padding:14px}h1{font-size:26px}h1 span{color:#e10600}
 .panel{background:#101010;border:1px solid #2c2c2c;border-radius:14px;padding:12px}
 label{display:block;font-weight:800;margin-bottom:8px}input{width:100%;color:#ddd}
 audio{width:100%;margin-top:10px}canvas{width:100%;height:220px;display:none;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:12px;margin-top:10px}
 #info{color:#bbb;font-size:13px;line-height:1.5;margin-top:8px;white-space:pre-wrap}</style></head>
-<body><main><h1>ANÁLISIS <span>PRUEBA 31</span></h1>
+<body><main><h1>ANÁLISIS <span>PRUEBA 32</span></h1>
 <section class="panel"><label for="f">Probar con tu MP3</label>
 <input id="f" type="file" accept="audio/*,.mp3,.m4a,.wav">
 <audio id="a" controls hidden></audio><canvas id="cv" width="900" height="440"></canvas>
@@ -54,7 +54,7 @@ $("f").addEventListener("change",async function(){
   notes=notes.filter(n=>n.pitchMidi>=43&&n.pitchMidi<=86&&n.durationSeconds>=0.12)
              .sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);
   // Línea de horizonte: nota sostenida más alta en cada instante
-  const cand=notes.filter(n=>n.pitchMidi>=57&&n.pitchMidi<=81&&n.durationSeconds>=0.2);
+  const cand=notes.filter(n=>n.pitchMidi>=61&&n.pitchMidi<=81&&n.durationSeconds>=0.12);
   const voice=[];const step=0.05;let run=null;
   for(let t=0;t<buf.duration;t+=step){
    let best=null;
@@ -63,11 +63,11 @@ $("f").addEventListener("change",async function(){
      if(!best||n.pitchMidi>best.pitchMidi)best=n;}}
    const m=best?best.pitchMidi:null;
    if(run&&run.pitchMidi===m){run.durationSeconds+=step;}
-   else{if(run&&run.durationSeconds>=0.2)voice.push(run);
+   else{if(run&&run.durationSeconds>=0.15)voice.push(run);
     run=m==null?null:{startTimeSeconds:t,pitchMidi:m,durationSeconds:step};}
   }
-  if(run&&run.durationSeconds>=0.2)voice.push(run);
-  const lo=Math.min(...notes.map(n=>n.pitchMidi))-2,hi=Math.max(...notes.map(n=>n.pitchMidi))+2;
+  if(run&&run.durationSeconds>=0.15)voice.push(run);
+  const lo=57,hi=79;
   cv.style.display="block";
   const g=cv.getContext("2d");g.fillStyle="#0b0b0b";g.fillRect(0,0,cv.width,cv.height);
   g.strokeStyle="#2c2c2c";g.fillStyle="#888";g.font="20px Arial";
