@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 22 · Moana</title>
+<title>Prueba canto 23 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -92,7 +92,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 22</span></h1>
+    <h1>CANTO <span>PRUEBA 23</span></h1>
     <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
 
@@ -187,7 +187,7 @@
       <button type="button" class="secondary profile-btn" data-profile="cantante">Cantante</button>
       <button type="button" class="secondary profile-btn" data-profile="pro">Pro</button>
     </div>
-    <div class="row"><label for="offset">Ajuste coro</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
+    <div class="row"><label for="offset">Ajuste sección</label><input id="offset" type="range" min="-15" max="5" step="0.1" value="0"><span id="offsetVal">0.0s</span></div>
     <div class="row"><label for="tempo">Tempo notas</label><input id="tempo" type="range" min="94" max="103" step="0.5" value="100"><span id="tempoVal">100%</span></div>
     <div class="row"><label for="smooth">Suavidad</label><input id="smooth" type="range" min="0" max="100" step="10" value="80"><span id="smoothVal">80%</span></div>
     <div class="row"><label for="tolerance">Tolerancia</label><input id="tolerance" type="range" min="25" max="150" step="5" value="90"><span id="toleranceVal">90¢</span></div>
@@ -229,13 +229,19 @@
   // Catalogo: el motor no sabe de canciones, solo lee estos datos.
   // Otra parte = otra seccion con su inicio y sus notas.
   // Otra cancion = otro video con sus secciones.
+  const VERSE_LINES = [
+    { start:0.00, cue:"I've been staring…", notes:[[0.00,64],[0.45,59],[0.90,64],[1.35,59],[1.80,64],[2.25,59],[2.70,64],[3.15,64],[3.60,61],[4.05,66],[4.50,61]] },
+    { start:6.00, cue:"Long as I can remember…", notes:[[6.00,66],[6.45,61],[6.90,66],[7.35,64],[7.80,66],[8.25,68],[8.70,68]] },
+    { start:9.60, cue:"Never really knowing why…", notes:[[9.60,68],[10.05,68],[10.50,68],[10.95,66],[11.40,64],[11.85,63],[12.30,61]] }
+  ];
   const CATALOG = [
     { id:"moana", title:"Moana · How Far I'll Go", videoId:"_nVJl4-o2XA", sections:[
+      { id:"verso1", name:"Verso", start:14.0, end:13.8, lines:VERSE_LINES },
       { id:"coro1", name:"Primer coro", start:44.3, end:16.4, lines:LINES }
     ]}
   ];
   let currentSong = CATALOG[0];
-  let currentSection = CATALOG[0].sections[0];
+  let currentSection = CATALOG[0].sections[1]; // abre en el coro, como siempre
 
   const $ = id => document.getElementById(id);
   const els = {
@@ -1441,7 +1447,9 @@
     buildEvents();
     chorusStart = section.start;
     try {
-      const savedStart = parseFloat(localStorage.getItem("cantoChorusStart:" + VIDEO_ID));
+      let savedStart = parseFloat(localStorage.getItem("cantoStart:" + VIDEO_ID + ":" + section.id));
+      if (!isFinite(savedStart) && section.id === "coro1")
+        savedStart = parseFloat(localStorage.getItem("cantoChorusStart:" + VIDEO_ID));
       if (isFinite(savedStart) && savedStart > 0 && savedStart < 900) chorusStart = savedStart;
       const savedOffset = localStorage.getItem("cantoOffset:" + VIDEO_ID);
       els.offset.value = savedOffset != null ? savedOffset : 0;
@@ -1449,6 +1457,8 @@
       els.tempo.value = savedTempo != null ? savedTempo : 100;
     } catch(e){}
     $("songSub").innerHTML = song.title.split(" · ")[0] + "<br>" + section.name.toLowerCase();
+    $("chorusBtn").textContent = "2 · Ir a " + section.name.toLowerCase();
+    $("markBtn").textContent = "Marcar inicio de " + section.name.toLowerCase();
     els.cue.textContent = "Activa el micrófono y ve a la sección";
     stopGuide(); practiceNote = null;
     if (reviewing) exitReview();
@@ -1501,7 +1511,7 @@
   $("markBtn").addEventListener("click", function(){
     if (!playerReady) return;
     chorusStart = videoTime() - latencySec();
-    try { localStorage.setItem("cantoChorusStart:" + VIDEO_ID, String(chorusStart)); } catch(e){}
+    try { localStorage.setItem("cantoStart:" + VIDEO_ID + ":" + currentSection.id, String(chorusStart)); } catch(e){}
     els.offset.value = 0; syncLabels(); trail.length = 0;
     els.help.textContent = "Inicio del coro marcado en " + fmtTime(chorusStart) + ". Ahora toca “Ir al coro” y canta el fragmento.";
   });
