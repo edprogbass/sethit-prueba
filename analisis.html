@@ -1,13 +1,13 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Análisis MP3 · Prueba 32</title>
+<title>Análisis MP3 · Prueba 33</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font-family:Arial,Helvetica,sans-serif}
 main{max-width:760px;margin:0 auto;padding:14px}h1{font-size:26px}h1 span{color:#e10600}
 .panel{background:#101010;border:1px solid #2c2c2c;border-radius:14px;padding:12px}
 label{display:block;font-weight:800;margin-bottom:8px}input{width:100%;color:#ddd}
 audio{width:100%;margin-top:10px}canvas{width:100%;height:220px;display:none;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:12px;margin-top:10px}
 #info{color:#bbb;font-size:13px;line-height:1.5;margin-top:8px;white-space:pre-wrap}</style></head>
-<body><main><h1>ANÁLISIS <span>PRUEBA 32</span></h1>
+<body><main><h1>ANÁLISIS <span>PRUEBA 33</span></h1>
 <section class="panel"><label for="f">Probar con tu MP3</label>
 <input id="f" type="file" accept="audio/*,.mp3,.m4a,.wav">
 <audio id="a" controls hidden></audio><canvas id="cv" width="900" height="440"></canvas>
@@ -54,7 +54,7 @@ $("f").addEventListener("change",async function(){
   notes=notes.filter(n=>n.pitchMidi>=43&&n.pitchMidi<=86&&n.durationSeconds>=0.12)
              .sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);
   // Línea de horizonte: nota sostenida más alta en cada instante
-  const cand=notes.filter(n=>n.pitchMidi>=61&&n.pitchMidi<=81&&n.durationSeconds>=0.12);
+  const cand=notes.filter(n=>n.pitchMidi>=61&&n.pitchMidi<=71&&n.durationSeconds>=0.12);
   const voice=[];const step=0.05;let run=null;
   for(let t=0;t<buf.duration;t+=step){
    let best=null;
@@ -67,7 +67,12 @@ $("f").addEventListener("change",async function(){
     run=m==null?null:{startTimeSeconds:t,pitchMidi:m,durationSeconds:step};}
   }
   if(run&&run.durationSeconds>=0.15)voice.push(run);
-  const lo=57,hi=79;
+  for(let i=voice.length-2;i>=0;i--){
+   const a=voice[i],b=voice[i+1];
+   if(a.pitchMidi===b.pitchMidi&&b.startTimeSeconds-(a.startTimeSeconds+a.durationSeconds)<=0.2){
+    a.durationSeconds=b.startTimeSeconds+b.durationSeconds-a.startTimeSeconds;
+    voice.splice(i+1,1);}}
+  const lo=57,hi=74;
   cv.style.display="block";
   const g=cv.getContext("2d");g.fillStyle="#0b0b0b";g.fillRect(0,0,cv.width,cv.height);
   g.strokeStyle="#2c2c2c";g.fillStyle="#888";g.font="20px Arial";
@@ -78,8 +83,21 @@ $("f").addEventListener("change",async function(){
    const w=Math.max(3,n.durationSeconds/buf.duration*cv.width);
    const y=cv.height-(n.pitchMidi-lo)/(hi-lo)*cv.height;
    g.fillStyle=color;g.fillRect(x,y-h/2,w,h);};
-  notes.forEach(n=>draw(n,"#333",4));
-  voice.forEach(n=>draw(n,"#35d465",7));
+  const paint=()=>{
+   g.fillStyle="#0b0b0b";g.fillRect(0,0,cv.width,cv.height);
+   g.strokeStyle="#2c2c2c";g.fillStyle="#888";g.font="20px Arial";
+   for(let m=lo;m<=hi;m++){const y=cv.height-(m-lo)/(hi-lo)*cv.height;
+    g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke();
+    if(m%12===0)g.fillText(midiName(m),6,y-4);}
+   notes.forEach(n=>draw(n,"#333",4));
+   voice.forEach(n=>draw(n,"#35d465",7));
+   if(audio.duration){const x=audio.currentTime/audio.duration*cv.width;
+    g.fillStyle="#e10600";g.fillRect(x-1,0,3,cv.height);}
+  };
+  paint();
+  const tick=()=>{paint();if(!audio.paused)requestAnimationFrame(tick);};
+  audio.addEventListener("play",tick);
+  audio.addEventListener("seeked",paint);
   info.textContent=file.name+" · "+fmt(buf.duration)+" · notas del modelo: "+notes.length+
    " · melodía: "+voice.length+"\n"+
    voice.slice(0,40).map(n=>fmt(n.startTimeSeconds)+" "+midiName(n.pitchMidi)).join("  ·  ")+
