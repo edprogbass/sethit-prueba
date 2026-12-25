@@ -1,0 +1,117 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Análisis MP3 · Prueba 34</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font-family:Arial,Helvetica,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}h1{font-size:26px}h1 span{color:#e10600}
+.panel{background:#101010;border:1px solid #2c2c2c;border-radius:14px;padding:12px}
+label{display:block;font-weight:800;margin-bottom:8px}input{width:100%;color:#ddd}
+audio{width:100%;margin-top:10px}canvas{width:100%;height:220px;display:none;background:#0b0b0b;border:1px solid #2c2c2c;border-radius:12px;margin-top:10px}
+#info{color:#bbb;font-size:13px;line-height:1.5;margin-top:8px;white-space:pre-wrap}</style></head>
+<body><main><h1>ANÁLISIS <span>PRUEBA 34</span></h1>
+<section class="panel"><label for="f">Probar con tu MP3</label>
+<input id="f" type="file" accept="audio/*,.mp3,.m4a,.wav">
+<audio id="a" controls hidden></audio><canvas id="cv" width="900" height="440"></canvas>
+<div id="info">Elige un audio. Se analiza en tu navegador, no se sube a ningún servidor. Verde: melodía, la nota sostenida más alta en cada momento. Gris: resto.</div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const midiName=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")+"."+Math.floor((t%1)*10);
+$("f").addEventListener("change",async function(){
+ const file=this.files&&this.files[0]; if(!file)return;
+ const info=$("info"),audio=$("a"),cv=$("cv");
+ audio.src=URL.createObjectURL(file); audio.hidden=false;
+ info.textContent="Cargando modelo…";
+ try{
+  const sources=["https://esm.sh/@spotify/basic-pitch@1.0.1?deps=@tensorflow/tfjs@3.21.0",
+   "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/+esm",
+   "https://cdn.skypack.dev/@spotify/basic-pitch@1.0.1?min"];
+  let BP=null,lastErr=null;
+  for(const url of sources){try{BP=await import(url);if(BP&&BP.BasicPitch)break;}catch(e){lastErr=e;BP=null;}}
+  if(!BP)throw lastErr||new Error("No cargó el modelo");
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const buf=await ctx.decodeAudioData(await file.arrayBuffer());
+  let inputBuf=buf;
+  if(buf.numberOfChannels>1){
+   const L=buf.getChannelData(0),R=buf.getChannelData(1);
+   inputBuf=ctx.createBuffer(1,buf.length,buf.sampleRate);
+   const C=inputBuf.getChannelData(0);
+   for(let i=0;i<buf.length;i++){const l=L[i],r=R[i];
+    C[i]=(l*r>0)?Math.sign(l)*Math.min(Math.abs(l),Math.abs(r)):0;}
+  }
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*22050),22050);
+  const src=off.createBufferSource();src.buffer=inputBuf;
+  const hp=off.createBiquadFilter();hp.type="highpass";hp.frequency.value=120;
+  src.connect(hp);hp.connect(off.destination);src.start();
+  const mono=await off.startRendering();
+  info.textContent="Analizando "+file.name+"… 0%";
+  const frames=[],onsets=[],contours=[];
+  const bp=new BP.BasicPitch("https://unpkg.com/@spotify/basic-pitch@1.0.1/model/model.json");
+  await bp.evaluateModel(mono,(f,o,c)=>{frames.push(...f);onsets.push(...o);contours.push(...c);},
+   pct=>{info.textContent="Analizando "+file.name+"… "+Math.round(pct*100)+"%";});
+  let notes=BP.noteFramesToTime(BP.outputToNotesPoly(frames,onsets,0.5,0.3,5,true,null,null,true,11));
+  notes=notes.filter(n=>n.pitchMidi>=43&&n.pitchMidi<=86&&n.durationSeconds>=0.12)
+             .sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);
+  // Línea de horizonte: nota sostenida más alta en cada instante
+  const cand=notes.filter(n=>n.pitchMidi>=61&&n.pitchMidi<=71&&n.durationSeconds>=0.12);
+  const voice=[];const step=0.05;let run=null;
+  for(let t=0;t<buf.duration;t+=step){
+   let best=null;
+   for(const n of cand){
+    if(n.startTimeSeconds<=t&&t<n.startTimeSeconds+n.durationSeconds){
+     if(!best||n.pitchMidi>best.pitchMidi)best=n;}}
+   const m=best?best.pitchMidi:null;
+   if(run&&run.pitchMidi===m){run.durationSeconds+=step;}
+   else{if(run&&run.durationSeconds>=0.15)voice.push(run);
+    run=m==null?null:{startTimeSeconds:t,pitchMidi:m,durationSeconds:step};}
+  }
+  if(run&&run.durationSeconds>=0.15)voice.push(run);
+  for(let i=voice.length-2;i>=0;i--){
+   const a=voice[i],b=voice[i+1];
+   if(a.pitchMidi===b.pitchMidi&&b.startTimeSeconds-(a.startTimeSeconds+a.durationSeconds)<=0.2){
+    a.durationSeconds=b.startTimeSeconds+b.durationSeconds-a.startTimeSeconds;
+    voice.splice(i+1,1);}}
+  const lo=57,hi=74;
+  cv.style.display="block";
+  const g=cv.getContext("2d");g.fillStyle="#0b0b0b";g.fillRect(0,0,cv.width,cv.height);
+  g.strokeStyle="#2c2c2c";g.fillStyle="#888";g.font="20px Arial";
+  for(let m=lo;m<=hi;m++){const y=cv.height-(m-lo)/(hi-lo)*cv.height;
+   g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke();
+   if(m%12===0)g.fillText(midiName(m),6,y-4);}
+  let viewStart=0;const VIEW=24;
+  const draw=(n,color,h)=>{const x=(n.startTimeSeconds-viewStart)/VIEW*cv.width;
+   const w=Math.max(4,n.durationSeconds/VIEW*cv.width);
+   const y=cv.height-(n.pitchMidi-lo)/(hi-lo)*cv.height;
+   g.fillStyle=color;g.fillRect(x,y-h/2,w,h);};
+  const paint=()=>{
+   viewStart=Math.max(0,Math.min(buf.duration-VIEW,(audio.currentTime||0)-4));
+   g.fillStyle="#0b0b0b";g.fillRect(0,0,cv.width,cv.height);
+   g.strokeStyle="#2c2c2c";g.fillStyle="#888";g.font="20px Arial";
+   for(let m=lo;m<=hi;m++){const y=cv.height-(m-lo)/(hi-lo)*cv.height;
+    g.beginPath();g.moveTo(0,y);g.lineTo(cv.width,y);g.stroke();
+    if(m%12===0)g.fillText(midiName(m),6,y-4);}
+   notes.forEach(n=>draw(n,"#333",4));
+   voice.forEach(n=>{draw(n,"#35d465",12);
+    const x=(n.startTimeSeconds-viewStart)/VIEW*cv.width;
+    const y=cv.height-(n.pitchMidi-lo)/(hi-lo)*cv.height;
+    if(x>-40&&x<cv.width){g.fillStyle="#9ff0b5";g.font="bold 19px Arial";
+     g.fillText(midiName(n.pitchMidi),x,y-12);}});
+   g.fillStyle="#888";g.font="19px Arial";
+   for(let t=Math.ceil(viewStart/2)*2;t<viewStart+VIEW;t+=2){
+    const x=(t-viewStart)/VIEW*cv.width;g.fillText(fmt(t),x+3,cv.height-8);}
+   if(audio.duration){const x=(audio.currentTime-viewStart)/VIEW*cv.width;
+    g.fillStyle="#e10600";g.fillRect(x-1,0,3,cv.height);}
+  };
+  paint();
+  const tick=()=>{paint();if(!audio.paused)requestAnimationFrame(tick);};
+  audio.addEventListener("play",tick);
+  audio.addEventListener("seeked",paint);
+  info.textContent=file.name+" · "+fmt(buf.duration)+" · notas del modelo: "+notes.length+
+   " · melodía: "+voice.length+"\n"+
+   voice.slice(0,40).map(n=>fmt(n.startTimeSeconds)+" "+midiName(n.pitchMidi)).join("  ·  ")+
+   (voice.length>40?"  ·  …":"")+"\nVerde: melodía. Gris: resto de instrumentos.";
+  ctx.close();
+ }catch(e){info.textContent="No pude analizarlo: "+(e&&e.message?e.message:e);}
+});
+</script></body></html>
