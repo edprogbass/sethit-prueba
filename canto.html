@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prueba canto 24 · Moana</title>
+<title>Prueba canto 25 · Moana</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; background:#050505; color:#fff; font-family: Arial, Helvetica, sans-serif; touch-action:manipulation; }
@@ -92,7 +92,7 @@
 <body>
 <main>
   <header>
-    <h1>CANTO <span>PRUEBA 24</span></h1>
+    <h1>CANTO <span>PRUEBA 25</span></h1>
     <div class="sub" id="songSub">Moana<br>primer coro</div>
   </header>
 
@@ -183,6 +183,7 @@
     <button id="micBtn">1 · Activar micrófono</button>
     <button id="chorusBtn">2 · Ir al coro</button>
     <button class="secondary" id="markBtn">Marcar inicio del coro</button>
+    <button class="secondary" id="anchorBtn">Calibrar frases</button>
     <button class="secondary" id="playBtn">Play / Pause</button>
   </div>
 
@@ -291,6 +292,7 @@
   let viewMode = "copy"; // "graph" de lado, "tunnel" de frente, "copy" dos columnas
   let copyAdvance = 0.3; // segundos que el fantasma anticipa la siguiente nota
   let copyRefMidi = null; // altura suavizada de la columna de la cancion
+  let calibrating = false; let anchorTaps = []; // toques de entrada de cada frase
   let tunnelOffset = 0;   // desplazamiento suavizado de la voz en semitonos
   const PAD = { l:38, r:8, t:12, b:20 }; // px CSS
 
@@ -1549,6 +1551,12 @@
       const savedTempo = localStorage.getItem("cantoTempo:" + VIDEO_ID) || localStorage.getItem("cantoTempo");
       els.tempo.value = savedTempo != null ? savedTempo : 100;
     } catch(e){}
+    try {
+      const savedAnchors = JSON.parse(localStorage.getItem("cantoAnchors:" + VIDEO_ID + ":" + section.id) || "null");
+      if (savedAnchors) applyAnchors(savedAnchors);
+    } catch(e){}
+    calibrating = false; anchorTaps = [];
+    $("anchorBtn").textContent = "Calibrar frases";
     $("songSub").innerHTML = song.title.split(" · ")[0] + "<br>" + section.name.toLowerCase();
     $("chorusBtn").textContent = "2 · Ir a " + section.name.toLowerCase();
     $("markBtn").textContent = "Marcar inicio de " + section.name.toLowerCase();
@@ -1560,6 +1568,23 @@
     rebuildNoteButtons();
     syncLabels();
     if (reloadVideo && playerReady && player.loadVideoById) player.loadVideoById(VIDEO_ID);
+  }
+  function applyAnchors(anchors){
+    const base = currentSection.lines;
+    if (!anchors || anchors.length !== base.length) return false;
+    chorusStart = anchors[0];
+    LINES = base.map((line, li) => {
+      const baseEnd = base[li+1] ? base[li+1].start : currentSection.end;
+      const newStart = anchors[li] - anchors[0];
+      const newEnd = anchors[li+1] ? anchors[li+1] - anchors[0]
+                                   : newStart + (currentSection.end - line.start);
+      const scale = (newEnd - newStart) / Math.max(0.1, baseEnd - line.start);
+      return { start:newStart, cue:line.cue,
+        notes:line.notes.map(n => [newStart + (n[0] - line.start) * scale, n[1], n[2]]) };
+    });
+    FRAGMENT_END = LINES[LINES.length-1].start + (currentSection.end - base[base.length-1].start);
+    buildEvents();
+    return true;
   }
   function populateCatalog(){
     $("songSelect").innerHTML = CATALOG.map(song =>
@@ -1611,6 +1636,27 @@
     setViewMode(["graph","tunnel","copy"].includes(savedView) ? savedView : "copy");
   } catch(e){ setViewMode("copy"); }
 
+  $("anchorBtn").addEventListener("click", function(){
+    if (!playerReady){ els.help.textContent = "El video todavía está cargando."; return; }
+    if (!calibrating){
+      calibrating = true; anchorTaps = [];
+      player.seekTo(Math.max(0, effectiveStart() - 3 + latencySec()), true);
+      player.playVideo();
+      this.textContent = "Toca cuando entre: " + currentSection.lines[0].cue;
+      els.help.textContent = "Calibrando: toca el botón justo cuando la cantante entre en cada frase. Son " + currentSection.lines.length + " toques.";
+      return;
+    }
+    anchorTaps.push(videoTime() - latencySec());
+    if (anchorTaps.length < currentSection.lines.length){
+      this.textContent = "Toca cuando entre: " + currentSection.lines[anchorTaps.length].cue;
+      return;
+    }
+    calibrating = false;
+    this.textContent = "Calibrar frases";
+    try { localStorage.setItem("cantoAnchors:" + VIDEO_ID + ":" + currentSection.id, JSON.stringify(anchorTaps)); } catch(e){}
+    applyAnchors(anchorTaps);
+    els.help.textContent = "Frases calibradas con tus toques. Vuelve a la sección y canta: la columna azul ahora entra donde entra ella.";
+  });
   $("micBtn").addEventListener("click", startMic);
   $("chorusBtn").addEventListener("click", function(){
     if (guidePlaying){ stopGuide(); practiceNote = null; }
