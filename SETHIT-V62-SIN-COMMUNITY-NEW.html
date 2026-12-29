@@ -2783,7 +2783,10 @@ function renderLive() {
     list.innerHTML = '<p class="txt13">No live requests.</p>';
   } else {
     list.innerHTML = S.requests.map(function (r) {
-      return '<div class="req"><p>' + r.member + ' \u2014 ' + r.label + '</p>'
+      var _m = S.members.filter(function(m){ return m.id===r.memberId; })[0];
+      var _inst = r.instrument || (_m && _m.instrument) || '';
+      var _who = r.member + (_inst ? ' \u00b7 ' + _inst : '');
+      return '<div class="req"><p>' + _who + ' \u2014 ' + r.label + '</p>'
         + '<p class="meta">' + r.songTitle + ' &middot; ' + statusText(r.status) + '</p>'
         + '<div class="reqbtns">'
         + (r.status === 'acknowledged'
@@ -2825,7 +2828,7 @@ function sendRequest(memberId, channel, direction) {
   var member = S.members.filter(function (m) { return m.id === memberId; })[0] || S.sender;
   if (requestActive(memberId, channel, direction)) return; // ya esta encendida, no duplicar
   S.requests.push({
-    id: 'r' + Date.now(), memberId: memberId, member: (member.helpName||member.name||'').toUpperCase(),
+    id: 'r' + Date.now(), memberId: memberId, member: (member.helpName||member.name||'').toUpperCase(), instrument: member.instrument||'',
     label: 'MY ' + channelLabel(channel) + ' ' + direction,
     channel: channel, direction: direction, kind: 'mix',
     songTitle: currentSong().title, status: 'sent'
@@ -2836,7 +2839,7 @@ function sendAttention(memberId) {
   var member = S.members.filter(function (m) { return m.id === memberId; })[0] || S.sender;
   if (S.requests.some(function (r) { return r.memberId === memberId && r.kind === 'attention'; })) return;
   S.requests.push({
-    id: 'r' + Date.now(), memberId: memberId, member: (member.helpName||member.name||'').toUpperCase(),
+    id: 'r' + Date.now(), memberId: memberId, member: (member.helpName||member.name||'').toUpperCase(), instrument: member.instrument||'',
     label: 'CALL ATTENTION', channel: null, direction: null, kind: 'attention',
     songTitle: currentSong().title, status: 'sent'
   });
