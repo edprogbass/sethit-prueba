@@ -725,7 +725,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
     <button type="button" id="copy-eng-info" class="btn" style="margin-top:10px">Copy engineer instructions</button>
     <p id="copy-eng-msg" style="color:#4ade80;font-weight:700;margin:8px 0 0"></p>
     <p style="margin:16px 0 8px">Or let the engineer scan this QR with their camera. It opens their page directly, no code to type.</p>
-    <img id="eng-qr" alt="Engineer QR code" width="220" height="220" style="background:#fff;padding:10px;border-radius:12px;max-width:70vw;height:auto">
+    <img id="eng-qr" alt="Engineer QR code" width="220" height="220" style="background:#fff;padding:10px;border-radius:12px;width:220px;max-width:70vw;aspect-ratio:1/1;height:auto;display:block">
+    <p id="eng-qr-msg" style="display:none;color:#fbbf24;font-weight:700;margin:8px 0 0"></p>
     <br><button type="button" id="copy-eng-link" class="btn" style="margin-top:12px">Copy engineer link</button>
   </div>
 
@@ -4022,8 +4023,11 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(card) card.style.display=connected?'none':'';
     paintCodes();
   }
+  function currentShowCode(){
+    try{ return myCode()||engCode()||(window.S&&S.showCode)||''; }catch(e){ return ''; }
+  }
   function engLink(){
-    var code=showCode();
+    var code=currentShowCode();
     var path=location.pathname||'';
     var file=path.split('/').pop();
     if(!file||file.indexOf('.html')===-1) file='SETHIT-V62-SIN-COMMUNITY-NEW.html';
@@ -4031,12 +4035,23 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }
   var lastQrCode='';
   function paintEngQR(){
-    var img=document.getElementById('eng-qr');
-    if(!img) return;
-    var code=showCode();
-    if(code===lastQrCode&&img.src) return;
-    lastQrCode=code;
-    img.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(engLink());
+    try{
+      var img=document.getElementById('eng-qr');
+      if(!img) return;
+      var code=currentShowCode();
+      if(!code) return;
+      if(code===lastQrCode&&img.getAttribute('src')) return;
+      lastQrCode=code;
+      img.onerror=function(){
+        var m=document.getElementById('eng-qr-msg');
+        if(m){ m.textContent='QR did not load. Use Copy engineer link instead.'; m.style.display=''; }
+      };
+      img.onload=function(){
+        var m=document.getElementById('eng-qr-msg');
+        if(m) m.style.display='none';
+      };
+      img.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(engLink());
+    }catch(e){}
   }
   var copyLinkBtn=document.getElementById('copy-eng-link');
   if(copyLinkBtn) copyLinkBtn.onclick=function(){
@@ -4048,7 +4063,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   };
   var copyEngBtn=document.getElementById('copy-eng-info');
   if(copyEngBtn) copyEngBtn.onclick=function(){
-    var code=showCode();
+    var code=currentShowCode();
     var text='Sound engineer: open this link and you go straight to your page: '+engLink()+'  (Or go to sethitapp.com, tap Open the App, scroll to "Are you the sound engineer?" and enter code '+code+'.)';
     var msg=document.getElementById('copy-eng-msg');
     function done(){ if(msg) msg.textContent='Copied - send it to the engineer.'; }
