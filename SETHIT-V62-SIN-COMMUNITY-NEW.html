@@ -3285,11 +3285,15 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
     }catch(e){ return true; }
   }
   function downloadFromCloud(auto, btn){
+    var curBand='';
+    try{ curBand=(localStorage.getItem('sethit_band_name')||'').trim(); }catch(e){}
+    if(!curBand){ try{ curBand=(new URLSearchParams(location.search).get('band')||'').trim(); }catch(e){} }
+    if(!curBand){ if(!auto) alert('No band selected'); return; }
     if(btn){ btn.textContent='Downloading...'; btn.disabled=true; }
     fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){
-      var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()==='echoes of prog'; });
+      var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===curBand.toLowerCase(); });
       if(!rows.length){
-        if(!auto) alert('Cloud is empty for Echoes of Prog');
+        if(!auto) alert('Cloud is empty for '+curBand);
         if(btn){ btn.textContent='Download'; btn.disabled=false; }
         return;
       }
@@ -3300,7 +3304,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
         var toDel=[];
         for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && k!=='sethit_band_name') toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        localStorage.setItem('sethit_band_name','Echoes of Prog');
+        localStorage.setItem('sethit_band_name',curBand);
         rows.forEach(function(row){ if(row&&row.key) try{ localStorage.setItem(row.key,row.value); }catch(e){} });
       }catch(e){}
       if(auto){
