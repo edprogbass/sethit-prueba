@@ -3887,4 +3887,214 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   window.SETHIT_CAN=can; window.SETHIT_RENDER_PERMS=render;
 })();
 </script>
+
+<script>
+/* Monitor real: codigo de ingeniero + peticiones en la nube.
+   El codigo es el espacio en sethit_store (band=MON-XXXX): el ingeniero
+   no necesita ser de la banda, solo el codigo que le dan. */
+(function(){
+  function cfg(){ return window.SETHIT_CLOUD||null; }
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} return null; }
+  function bandName(){ return (ls('sethit_band_name')||'').trim(); }
+  function normCode(c){
+    c=String(c||'').trim().toUpperCase().replace(/\s+/g,'');
+    if(/^\d{4}$/.test(c)) c='MON-'+c;
+    if(/^MON\d{4}$/.test(c)) c='MON-'+c.slice(3);
+    return /^MON-\d{4}$/.test(c)?c:'';
+  }
+  function myCode(){ return normCode(ls('sethit_monitor_code')); }
+  function engCode(){ return normCode(ls('sethit-personal-monitor-code')); }
+  var doneIds=[];
+  try{ doneIds=JSON.parse(ls('sethit-personal-monitor-done')||'[]')||[]; }catch(e){ doneIds=[]; }
+  function saveDone(){ ls('sethit-personal-monitor-done',JSON.stringify(doneIds.slice(-200))); }
+  function headers(){ var c=cfg(); return {'apikey':c.key,'Authorization':'Bearer '+c.key}; }
+  function fetchState(code){
+    var c=cfg(); if(!c||!code) return Promise.resolve(null);
+    return fetch(c.url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(code)+'&key=eq.sethit_monitor_state&select=value&limit=1',{headers:headers()})
+      .then(function(r){ return r.json(); })
+      .then(function(rows){ if(!rows||!rows.length) return null; try{ return JSON.parse(rows[0].value||'null'); }catch(e){ return null; } })
+      .catch(function(){ return null; });
+  }
+  function postState(code,st){
+    var c=cfg(); if(!c||!code) return Promise.resolve(false);
+    var h=headers(); h['Content-Type']='application/json'; h['Prefer']='resolution=merge-duplicates';
+    return fetch(c.url+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:h,keepalive:true,
+      body:JSON.stringify({band:code,key:'sethit_monitor_state',value:JSON.stringify(st),updated_at:new Date().toISOString()})})
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+  function mergeInto(remote){
+    if(!remote) return;
+    var seen={};
+    doneIds.concat(remote.doneIds||[]).forEach(function(d){ if(d&&d.id) seen[d.id]=Math.max(seen[d.id]||0,d.at||0); });
+    var cutoff=Date.now()-86400000;
+    doneIds=Object.keys(seen).filter(function(id){ return seen[id]>cutoff; }).map(function(id){ return {id:id,at:seen[id]}; });
+    saveDone();
+    var byId={};
+    (remote.requests||[]).concat(S.requests||[]).forEach(function(r){
+      if(!r||!r.id||seen[r.id]) return;
+      if(!byId[r.id]||r.status==='acknowledged') byId[r.id]=r;
+    });
+    S.requests=Object.keys(byId).map(function(id){ return byId[id]; })
+      .sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); });
+  }
+  function sig(){ return JSON.stringify(S.requests.map(function(r){ return r.id+':'+r.status; })); }
+  function renderAll(){
+    try{ renderHelp(); }catch(e){}
+    try{ renderQuickMix(); }catch(e){}
+    try{ renderLive(); }catch(e){}
+  }
+  function applyRemote(st,forEngineer){
+    if(!st) return;
+    var before=sig();
+    mergeInto(st);
+    if(forEngineer&&Array.isArray(st.setlist)&&st.setlist.length){
+      var oldSig=JSON.stringify(S.setlist.map(function(x){ return x.id; }))+':'+S.currentSongIndex;
+      S.setlist=st.setlist.map(function(x){ return {id:String(x.id),title:x.title||'',artist:x.artist||'',bpm:x.bpm||0,hasNotes:false,bandNote:'',cues:[]}; });
+      if(typeof st.currentSongIndex==='number') S.currentSongIndex=Math.max(0,Math.min(st.currentSongIndex,S.setlist.length-1));
+      var newSig=JSON.stringify(S.setlist.map(function(x){ return x.id; }))+':'+S.currentSongIndex;
+      var typing=document.activeElement&&document.activeElement.tagName==='TEXTAREA';
+      if(oldSig!==newSig&&!typing){ try{ renderEngSetlist(); }catch(e){} try{ renderNowPlaying(); }catch(e){} }
+    }
+    if(sig()!==before) renderAll();
+  }
+  function teleIndex(){
+    try{
+      var st=JSON.parse(ls('sethit_tele_state')||'null');
+      if(st&&st.songId){ for(var i=0;i<S.setlist.length;i++){ if(String(S.setlist[i].id)===String(st.songId)) return i; } }
+    }catch(e){}
+    return null;
+  }
+  var publishing=false;
+  function publish(useLocalIndex){
+    var code=bandName()?myCode():engCode();
+    if(!code||publishing) return;
+    publishing=true;
+    fetchState(code).then(function(remote){
+      mergeInto(remote);
+      var musician=!!bandName();
+      if(musician){ try{ if(window.SETHIT_REFRESH_MONITOR_MEMBERS) window.SETHIT_REFRESH_MONITOR_MEMBERS(); }catch(e){} }
+      var ti=musician?teleIndex():null;
+      var st={
+        v:1,code:code,
+        band:musician?bandName():((remote&&remote.band)||''),
+        requests:S.requests,doneIds:doneIds,
+        setlist:musician?S.setlist.map(function(x){ return {id:String(x.id),title:x.title,artist:x.artist,bpm:x.bpm}; }):((remote&&remote.setlist)||[]),
+        members:musician?S.members.map(function(m){ return {id:m.id,helpName:m.helpName,instrument:m.instrument}; }):((remote&&remote.members)||[]),
+        currentSongIndex:(useLocalIndex||ti!==null)?(ti!==null?ti:S.currentSongIndex):((remote&&typeof remote.currentSongIndex==='number')?remote.currentSongIndex:S.currentSongIndex),
+        updatedAt:Date.now()
+      };
+      return postState(code,st);
+    }).then(function(){ publishing=false; renderAll(); }).catch(function(){ publishing=false; });
+  }
+  function paintCodes(){
+    var mc=myCode(), ec=engCode();
+    var sc=document.getElementById('show-code'); if(sc) sc.textContent=mc||ec||'—';
+    var cc=document.getElementById('conn-code'); if(cc&&ec) cc.textContent=ec;
+    if(mc&&S.mode==='musician') S.showCode=mc;
+    if(ec&&S.mode==='engineer') S.showCode=ec;
+  }
+  function ensureCode(tries){
+    if(!bandName()||myCode()){ paintCodes(); return; }
+    var code='MON-'+(1000+Math.floor(Math.random()*9000));
+    fetchState(code).then(function(st){
+      if(st&&st.band&&st.band.toLowerCase()!==bandName().toLowerCase()&&(tries||0)<5){ ensureCode((tries||0)+1); return; }
+      if(myCode()){ paintCodes(); return; }
+      ls('sethit_monitor_code',code);
+      try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_monitor_code'); }catch(e){}
+      paintCodes(); publish(false);
+    });
+  }
+  function codeError(msg){
+    var card=document.getElementById('code-card'); if(!card) return;
+    var el=document.getElementById('code-error');
+    if(!el){ el=document.createElement('p'); el.id='code-error'; el.style.cssText='color:#ff6b61;font-size:13px;font-weight:700;margin:8px 0 0'; card.appendChild(el); }
+    el.textContent=msg||'';
+  }
+  function setEngUI(connected){
+    S.engineerConnected=!!connected;
+    var conn=document.getElementById('conn-card'), card=document.getElementById('code-card');
+    if(conn) conn.style.display=connected?'':'none';
+    if(card) card.style.display=connected?'none':'';
+    paintCodes();
+  }
+  function connectEngineer(code,silent){
+    code=normCode(code);
+    if(!code){ if(!silent) codeError('Enter the code like MON-1234.'); return; }
+    if(!silent) codeError('Checking code…');
+    fetchState(code).then(function(st){
+      if(!st||!st.band){ setEngUI(false); if(!silent) codeError('Code not found. Check it with the band.'); return; }
+      ls('sethit-personal-monitor-code',code);
+      S.showCode=code; codeError('');
+      applyRemote(st,true);
+      setEngUI(true);
+      var sub=document.getElementById('monitor-sub');
+      if(sub&&S.mode==='engineer') sub.textContent='Session '+code+' · '+st.band+' · This app does not touch your console, it only sends requests.';
+    });
+  }
+  /* Envolver acciones existentes: misma UI, ahora publican */
+  function wrapSend(name){
+    var orig=window[name]; if(typeof orig!=='function') return;
+    window[name]=function(){
+      var before={}; S.requests.forEach(function(r){ before[r.id]=1; });
+      var out=orig.apply(this,arguments);
+      S.requests.forEach(function(r){ if(!before[r.id]) r.id=r.id+'-'+Math.random().toString(36).slice(2,7); });
+      renderAll(); publish(false);
+      return out;
+    };
+  }
+  wrapSend('sendRequest'); wrapSend('sendAttention');
+  var origStatus=window.setRequestStatus;
+  if(typeof origStatus==='function'){
+    window.setRequestStatus=function(id,status){
+      if(status==='done'||status==='declined'){ doneIds.push({id:id,at:Date.now()}); saveDone(); }
+      var out=origStatus.apply(this,arguments);
+      publish(false);
+      return out;
+    };
+  }
+  ['nextSong','prevSong'].forEach(function(name){
+    var orig=window[name]; if(typeof orig!=='function') return;
+    window[name]=function(){ var out=orig.apply(this,arguments); publish(true); return out; };
+  });
+  window.enterShowCode=function(){
+    var input=document.getElementById('code-input');
+    connectEngineer(input?input.value:'',false);
+  };
+  window.useDifferentCode=function(){
+    ls('sethit-personal-monitor-code',null);
+    S.requests=[]; renderAll();
+    setEngUI(false); codeError('');
+    var input=document.getElementById('code-input');
+    if(input){ input.value=''; input.focus(); }
+  };
+  /* Arranque */
+  var fake=document.querySelector('.teleCode'); if(fake) fake.style.display='none';
+  var input=document.getElementById('code-input');
+  if(input){ input.value=engCode()||''; input.placeholder='MON-1234'; }
+  setEngUI(false);
+  paintCodes();
+  setTimeout(function(){
+    if(engCode()) connectEngineer(engCode(),true);
+  },2000);
+  var wasMonVisible=false,lastPubSig='';
+  setInterval(function(){
+    paintCodes();
+    var mon=document.getElementById('page-mon');
+    var monVisible=!!(mon&&!mon.hidden);
+    if(monVisible&&!wasMonVisible&&bandName()){
+      if(myCode()) publish(false); else ensureCode(0);
+    }
+    wasMonVisible=monVisible;
+    var code=bandName()?myCode():'';
+    if(code){
+      var pubSig=JSON.stringify(S.setlist.map(function(x){ return x.id; }))+':'+teleIndex();
+      if(pubSig!==lastPubSig){ lastPubSig=pubSig; publish(false); }
+      fetchState(code).then(function(st){ applyRemote(st,false); });
+    }
+    var ec=engCode();
+    if(ec&&S.engineerConnected&&ec!==code){ fetchState(ec).then(function(st){ applyRemote(st,true); }); }
+  },3000);
+  window.SETHIT_MONITOR_PUBLISH=publish;
+})();
+</script>
 </body></html>
