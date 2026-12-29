@@ -1063,6 +1063,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     }).catch(function(){ _done([]); });
   };
   function showPrompt(){
+    try{ var _qs=new URLSearchParams(location.search); if(_qs.get('engineer')||_qs.get('mon')) return; if(sessionStorage.getItem('sethit_engineer_lock')==='1') return; }catch(e){}
     var p=document.getElementById('bandPrompt'); if(!p) return;
     var inp=document.getElementById('bandPromptInput');
     var lbl=document.getElementById('bandName');
@@ -2563,7 +2564,7 @@ var S = {
   openHelpId: 'eddy',
   openSongId: 'blackest-eyes',
   openEngSongId: null, // cancion abierta en la copia del ingeniero
-  engNotes: {}, // notas del ingeniero por cancion: solo suyas, no tocan las de la banda
+  engNotes: (function(){ try{ return JSON.parse(localStorage.getItem('sethit_eng_notes')||'{}'); }catch(e){ return {}; } })(), // notas del ingeniero por cancion: solo suyas, no tocan las de la banda
   currentSongIndex: 0,
   members: [
     { id: 'eddy', helpName: 'Eddy', instrument: 'Bass', channel: 'bajo', channelLabel: 'Bass', mixLabel: 'Request Mix for Bass only.' },
@@ -2725,6 +2726,7 @@ function renderEngSetlist() {
   $('#setlist-eng').innerHTML = S.setlist.map(function (song, i) {
     var open = S.openEngSongId === song.id;
     var note = S.engNotes[song.id] || '';
+    var bandNote = (song.bandNote || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return '<div><button class="songrow' + (i === S.currentSongIndex ? ' hot' : '') + '" data-action="select-eng-song" data-song="' + song.id + '">'
       + '<span class="handle f900">&#10247;</span>'
       + '<span class="songmeta"><span class="t">' + song.title + '</span><span class="a">' + song.artist + '</span></span>'
@@ -2733,6 +2735,7 @@ function renderEngSetlist() {
       + '<div class="annot' + (open ? ' open' : '') + '">'
       + '<div class="top2"><div><h3 class="f900">' + song.title + '</h3><p>' + song.artist + '</p></div>'
       + '<button class="close" data-action="close-eng-annot">Close</button></div>'
+      + (bandNote ? '<p class="cap">BAND NOTE</p><p class="note">' + bandNote + '</p>' : '')
       + '<p class="cap">ENGINEER NOTES</p>'
       + '<p class="note">' + (note || 'No engineer note yet.') + '</p>'
       + '<p class="cap">ADD / EDIT YOUR NOTE</p>'
@@ -2744,6 +2747,7 @@ function renderEngSetlist() {
 function saveEngNote(id) {
   var note = $('[data-eng-note="' + id + '"]').value.trim();
   S.engNotes[id] = note;
+  try{ localStorage.setItem('sethit_eng_notes', JSON.stringify(S.engNotes)); }catch(e){}
   renderEngSetlist();
   alert('Engineer note saved.');
 }
@@ -2850,7 +2854,9 @@ function saveAnnotations(id) {
   var song = S.setlist.filter(function (s) { return s.id === id; })[0];
   var note = $('[data-band-note="' + id + '"]').value.trim();
   if (song) { song.bandNote = note; song.hasNotes = note.length > 0; }
+  try{ var _bn=JSON.parse(localStorage.getItem('sethit_band_notes')||'{}'); _bn[id]=note; localStorage.setItem('sethit_band_notes', JSON.stringify(_bn)); }catch(e){}
   renderSetlist();
+  try{ if(window.SETHIT_MONITOR_PUBLISH) window.SETHIT_MONITOR_PUBLISH(); }catch(e){}
   alert('Annotations saved.');
 }
 function nextSong() { if (S.currentSongIndex < S.setlist.length - 1) { S.currentSongIndex++; renderNowPlaying(); renderSetlist(); renderEngSetlist(); } }
@@ -2891,7 +2897,9 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
       if(!list || !list.length){
         list = [{id:'none', title:'No setlist yet', artist:'Add songs to your setlist', bpm:0}];
       }
-      S.setlist = list.map(function(s){ return {id:String(s.id), title:s.title||'', artist:s.artist||'', bpm:s.bpm||0, hasNotes:false, bandNote:'', cues:[]}; });
+      var _prev={}; (S.setlist||[]).forEach(function(x){ if(x&&x.bandNote) _prev[String(x.id)]=x.bandNote; });
+      var _stored={}; try{ _stored=JSON.parse(localStorage.getItem('sethit_band_notes')||'{}'); }catch(e){}
+      S.setlist = list.map(function(s){ var bn=_prev[String(s.id)]||_stored[String(s.id)]||s.bandNote||''; return {id:String(s.id), title:s.title||'', artist:s.artist||'', bpm:s.bpm||0, hasNotes:!!bn, bandNote:bn, cues:[]}; });
       if(S.currentSongIndex >= S.setlist.length) S.currentSongIndex = 0;
       renderSetlist(); renderEngSetlist(); renderNowPlaying();
     }catch(e){}
@@ -3954,10 +3962,10 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var before=sig();
     mergeInto(st);
     if(forEngineer&&Array.isArray(st.setlist)&&st.setlist.length){
-      var oldSig=JSON.stringify(S.setlist.map(function(x){ return x.id; }))+':'+S.currentSongIndex;
-      S.setlist=st.setlist.map(function(x){ return {id:String(x.id),title:x.title||'',artist:x.artist||'',bpm:x.bpm||0,hasNotes:false,bandNote:'',cues:[]}; });
+      var oldSig=JSON.stringify(S.setlist.map(function(x){ return x.id+'|'+(x.bandNote||''); }))+':'+S.currentSongIndex;
+      S.setlist=st.setlist.map(function(x){ return {id:String(x.id),title:x.title||'',artist:x.artist||'',bpm:x.bpm||0,hasNotes:!!x.bandNote,bandNote:x.bandNote||'',cues:[]}; });
       if(typeof st.currentSongIndex==='number') S.currentSongIndex=Math.max(0,Math.min(st.currentSongIndex,S.setlist.length-1));
-      var newSig=JSON.stringify(S.setlist.map(function(x){ return x.id; }))+':'+S.currentSongIndex;
+      var newSig=JSON.stringify(S.setlist.map(function(x){ return x.id+'|'+(x.bandNote||''); }))+':'+S.currentSongIndex;
       var typing=document.activeElement&&document.activeElement.tagName==='TEXTAREA';
       if(oldSig!==newSig&&!typing){ try{ renderEngSetlist(); }catch(e){} try{ renderNowPlaying(); }catch(e){} }
     }
@@ -3984,7 +3992,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
         v:1,code:code,
         band:musician?bandName():((remote&&remote.band)||''),
         requests:S.requests,doneIds:doneIds,
-        setlist:musician?S.setlist.map(function(x){ return {id:String(x.id),title:x.title,artist:x.artist,bpm:x.bpm}; }):((remote&&remote.setlist)||[]),
+        setlist:musician?S.setlist.map(function(x){ return {id:String(x.id),title:x.title,artist:x.artist,bpm:x.bpm,bandNote:x.bandNote||'',hasNotes:!!x.bandNote}; }):((remote&&remote.setlist)||[]),
         members:musician?S.members.map(function(m){ return {id:m.id,helpName:m.helpName,instrument:m.instrument}; }):((remote&&remote.members)||[]),
         currentSongIndex:(useLocalIndex||ti!==null)?(ti!==null?ti:S.currentSongIndex):((remote&&typeof remote.currentSongIndex==='number')?remote.currentSongIndex:S.currentSongIndex),
         updatedAt:Date.now()
@@ -3992,6 +4000,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       return postState(code,st);
     }).then(function(){ publishing=false; renderAll(); }).catch(function(){ publishing=false; });
   }
+  window.SETHIT_MONITOR_PUBLISH=function(){ publish(false); };
   function paintCodes(){
     var mc=myCode(), ec=engCode();
     var sc=document.getElementById('show-code'); if(sc) sc.textContent=mc||ec||'—';
@@ -4028,10 +4037,8 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }
   function engLink(){
     var code=currentShowCode();
-    var path=location.pathname||'';
-    var file=path.split('/').pop();
-    if(!file||file.indexOf('.html')===-1) file='SETHIT-V62-SIN-COMMUNITY-NEW.html';
-    return 'https://sethitapp.com/'+file+'?engineer='+encodeURIComponent(code);
+    var path=location.pathname||'/';
+    return 'https://sethitapp.com'+path+'?engineer='+encodeURIComponent(code);
   }
   var lastQrCode='';
   function paintEngQR(){
@@ -4074,6 +4081,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   function applyEngLock(){
     if(!engLocked()) return;
     var nav=document.querySelector('nav'); if(nav) nav.style.display='none';
+    var bp=document.getElementById('bandPrompt'); if(bp) bp.style.display='none';
     var mon=document.getElementById('page-mon');
     if(mon){
       var codeBox=mon.querySelector('.code'); if(codeBox) codeBox.style.display='none';
