@@ -808,7 +808,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 <!-- SETTINGS: creada porque no existia (page-com no estaba en el HTML) y el boton no hacia nada -->
 <div id="page-com" hidden style="background:#000;color:#fff;min-height:100vh;padding:20px 16px 120px;font-family:'Space Grotesk',Arial,sans-serif">
   <h1 id="setTitle" style="font-family:'Archivo',system-ui,sans-serif;font-weight:900;font-size:28px;line-height:1.1;letter-spacing:-.02em;color:#fff;margin:0">Settings</h1>
-  <p id="setSub" style="color:#a9a7b8;font-size:13px;margin:8px 0 20px">Band members for Monitor. First member is you — your HELP and Sending as.</p>
+  <p id="setSub" style="color:#a9a7b8;font-size:13px;margin:8px 0 20px">Band members for Monitor. First member is the leader. Choose who you are on this device below.</p>
   <p id="setLangLabel" style="font-size:12px;color:#a9a7b8;margin:0">Language</p>
   <select id="setLang" style="width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff;font-size:15px;box-sizing:border-box;margin:6px 0 16px"><option value="en">English</option><option value="es">Español</option></select>
   <p id="setListsLabel" style="font-size:12px;color:#a9a7b8;margin:0">My Setlists</p>
@@ -2628,12 +2628,12 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
       var _isVoc = (_orig.instrument==='Vocals'||_orig.instrument==='Voice'||_orig.instrument==='Voz'||_orig.instrument==='Vocal');
       if(_orig.vocals && !_isVoc){ var _leadV=!!_orig.lead; S.members.push({id: b.id+'-vocals', helpName: b.helpName, instrument: 'Vocals', channel: _leadV?'voz-lead':'voz', channelLabel: _leadV?'Lead Singer':'Vocals', mixLabel: 'Request Mix for '+(_leadV?'Lead Singer':'Vocals')+' only.'}); }
     });
-    var me = S.members[0];
+    var _myN=''; try{ _myN=(localStorage.getItem('sethit_my_name')||'').trim().toLowerCase(); }catch(e){} var me = S.members.filter(function(m){ return String(m.helpName||'').trim().toLowerCase()===_myN; })[0] || S.members[0];
     S.sender = {id: me.id, name: me.helpName, role: me.instrument};
     S.openHelpId = me.id;
     // Quick Mix: los otros instrumentos (unicos) + Click + General al final
     var seen = {}, qm = [];
-    S.members.slice(1).forEach(function(m){ if(!seen[m.channel]){ seen[m.channel]=1; qm.push({channel:m.channel, label: m.channelLabel||lblMap[m.channel]||m.instrument}); } });
+    S.members.forEach(function(m){ if(!seen[m.channel]){ seen[m.channel]=1; qm.push({channel:m.channel, label: m.channelLabel||lblMap[m.channel]||m.instrument}); } });
     qm.push({channel:'click', label:'Click'});
     qm.push({channel:'general', label:'General'});
     S.quickMix = qm;
@@ -3682,7 +3682,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
             try{
               localStorage.setItem('sethit_band_name',cloudBand);
               localStorage.setItem('sethit_members',JSON.stringify(cloudReal));
-              rows.forEach(function(row){ if(row.key==='sethit_my_name'&&row.value) localStorage.setItem('sethit_my_name',row.value); if(row.key==='sethit_my_instrument'&&row.value) localStorage.setItem('sethit_my_instrument',row.value); });
+              rows.forEach(function(row){ if(localStorage.getItem('sethit_identity_chosen')==='1') return; if(row.key==='sethit_my_name'&&row.value) localStorage.setItem('sethit_my_name',row.value); if(row.key==='sethit_my_instrument'&&row.value) localStorage.setItem('sethit_my_instrument',row.value); });
               if(!localStorage.getItem('sethit_my_name')||String(localStorage.getItem('sethit_my_name')).toLowerCase()==='me') localStorage.setItem('sethit_my_name',cloudReal[0].name);
             }catch(e){}
             location.reload();
@@ -3738,8 +3738,8 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 /* SETTINGS: miembros de la banda para Monitor. Antes page-com no existia y el boton 5 no hacia nada. */
 (function(){
   var INSTR=['Bass','Guitar','Vocals','Keys','Drums'];
-  var LANGS={en:{title:'Settings',sub:'Band members for Monitor. First member is you — your HELP and Sending as.',langLabel:'Language',listsLabel:'My Setlists',openSetlist:'Open Setlist',notifLabel:'Notifications',notifText:'Band change notifications (bell)',bandLabel:'Band',addMember:'+ Add member',saveMembers:'Save members',savedMsg:'Saved — Monitor updated.',monitorSub:'Monitor Settings',you:'You (HELP + Sending as)',member:'Member ',sings:'Also sings — Vocals',del:'Delete member',noLists:'No setlists yet.',songs:'songs',nav:['Search','Rehearsal','Setlist','Monitor','Settings']},
-  es:{title:'Ajustes',sub:'Miembros de la banda para Monitor. El primero eres tú — tu HELP y Sending as.',langLabel:'Idioma',listsLabel:'Mis Setlists',openSetlist:'Abrir Setlist',notifLabel:'Notificaciones',notifText:'Notificaciones de cambios de la banda (campana)',bandLabel:'Banda',addMember:'+ Agregar miembro',saveMembers:'Guardar miembros',savedMsg:'Guardado — Monitor actualizado.',monitorSub:'Ajustes de Monitor',you:'Tú (HELP + Sending as)',member:'Miembro ',sings:'También canta — Vocals',del:'Borrar miembro',noLists:'Todavía no hay setlists.',songs:'canciones',nav:['Buscar','Ensayo','Setlist','Monitor','Ajustes']}};
+  var LANGS={en:{title:'Settings',sub:'Band members for Monitor. First member is the leader. Choose who you are on this device below.',langLabel:'Language',listsLabel:'My Setlists',openSetlist:'Open Setlist',notifLabel:'Notifications',notifText:'Band change notifications (bell)',bandLabel:'Band',addMember:'+ Add member',saveMembers:'Save members',savedMsg:'Saved — Monitor updated.',monitorSub:'Monitor Settings',you:'Leader',member:'Member ',sings:'Also sings — Vocals',del:'Delete member',noLists:'No setlists yet.',songs:'songs',nav:['Search','Rehearsal','Setlist','Monitor','Settings']},
+  es:{title:'Ajustes',sub:'Miembros de la banda para Monitor. El primero es el líder. Elige quién eres en este aparato abajo.',langLabel:'Idioma',listsLabel:'Mis Setlists',openSetlist:'Abrir Setlist',notifLabel:'Notificaciones',notifText:'Notificaciones de cambios de la banda (campana)',bandLabel:'Banda',addMember:'+ Agregar miembro',saveMembers:'Guardar miembros',savedMsg:'Guardado — Monitor actualizado.',monitorSub:'Ajustes de Monitor',you:'Líder',member:'Miembro ',sings:'También canta — Vocals',del:'Borrar miembro',noLists:'Todavía no hay setlists.',songs:'canciones',nav:['Buscar','Ensayo','Setlist','Monitor','Ajustes']}};
   function T(k){ var l='en'; try{ l=localStorage.getItem('sethit_language')||'en'; }catch(e){} var d=LANGS[l]||LANGS.en; return (d[k]!==undefined?d[k]:LANGS.en[k]); }
   function applyLang(){
     function set(id,txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
@@ -3824,7 +3824,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var out=[]; for(var i=0;i<names.length;i++){ var nm=(names[i].value||'').trim(); if(!nm) continue; var _in=insts[i]?insts[i].value:'Bass'; var _voc=(_in!=='Vocals')&&!!(vocs[i]&&vocs[i].checked); var _lead=((_in==='Vocals')||_voc)&&!!(leads[i]&&leads[i].checked); out.push({name:nm,instrument:_in,vocals:_voc,lead:_lead}); }
     if(!out.length) return;
     localStorage.setItem('sethit_members',JSON.stringify(out)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){}
-    localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument);
+    var _curN=''; try{ _curN=(localStorage.getItem('sethit_my_name')||'').trim().toLowerCase(); }catch(e){} var _meM=out.filter(function(m){ return m.name.trim().toLowerCase()===_curN; })[0]||out[0]; localStorage.setItem('sethit_my_name',_meM.name); localStorage.setItem('sethit_my_instrument',_meM.instrument);
     var msg=document.getElementById('setSavedMsg'); if(msg) msg.style.display='block';
     setTimeout(function(){ try{ if(typeof window.SETHIT_SHOW_MON==='function'){ window.SETHIT_SHOW_MON(); return; } }catch(e){} location.reload(); },600);
   };
@@ -4244,6 +4244,111 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(ec&&S.engineerConnected&&ec!==code){ fetchState(ec).then(function(st){ applyRemote(st,true); }); }
   },3000);
   window.SETHIT_MONITOR_PUBLISH=publish;
+})();
+</script>
+
+<script>
+/* IDENTITY: cada aparato elige quien es. Antes todos entraban como el primer
+   integrante (el lider) porque no habia selector. Cambiar identidad es local:
+   no reordena miembros ni se sube a la nube. Ingeniero va aparte. */
+(function(){
+  function lang(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } }
+  function members(){ try{ var m=JSON.parse(localStorage.getItem('sethit_members')||'[]'); if(Array.isArray(m)) return m.filter(function(x){ return x&&x.name&&String(x.name).trim().toLowerCase()!=='me'; }); }catch(e){} return []; }
+  function myName(){ try{ return (localStorage.getItem('sethit_my_name')||'').trim(); }catch(e){ return ''; } }
+  function choose(m){
+    try{
+      localStorage.setItem('sethit_my_name',m.name);
+      localStorage.setItem('sethit_my_instrument',m.instrument||'Bass');
+      localStorage.setItem('sethit_identity_chosen','1');
+      sessionStorage.removeItem('sethit_engineer_lock');
+    }catch(e){}
+    location.reload();
+  }
+  function goEngineer(){
+    var code='';
+    try{ code=localStorage.getItem('sethit-personal-monitor-code')||''; }catch(e){}
+    if(!code){ var sc=document.getElementById('show-code'); if(sc) code=(sc.textContent||'').trim(); }
+    if(code&&/^MON-\d+$/i.test(code)){ location.href=location.pathname+'?engineer='+encodeURIComponent(code.toUpperCase()); return; }
+    var modal=document.getElementById('identityPrompt'); if(modal) modal.style.display='none';
+    var btns=document.querySelectorAll('nav button'); if(btns[3]) btns[3].click();
+    setTimeout(function(){ var b=document.querySelector('[data-action="mode"][data-mode="engineer"]'); if(b) b.click(); },150);
+  }
+  function memberBtn(m,current){
+    var b=document.createElement('button'); b.type='button';
+    var on=String(m.name).trim().toLowerCase()===current.toLowerCase();
+    b.textContent=m.name+' · '+(m.instrument||'');
+    b.style.cssText='width:100%;padding:14px;border-radius:12px;border:1.5px solid '+(on?'#ef4444':'#2a2a3d')+';background:'+(on?'#2a1215':'#0d0d14')+';color:#fff;font-size:16px;font-weight:700;cursor:pointer;text-align:left';
+    b.onclick=function(){ choose(m); };
+    return b;
+  }
+  function engBtn(){
+    var b=document.createElement('button'); b.type='button';
+    b.textContent=lang()==='es'?'Soy el ingeniero de sonido':'I am the sound engineer';
+    b.style.cssText='width:100%;padding:14px;border-radius:12px;border:1.5px dashed #3b82f6;background:#0d1420;color:#93c5fd;font-size:15px;font-weight:700;cursor:pointer;text-align:left';
+    b.onclick=goEngineer;
+    return b;
+  }
+  /* Settings: cambiar identidad cuando quieras */
+  var lastSig='';
+  function renderSettingsIdentity(){
+    var anchor=document.getElementById('setMonitorSub'); if(!anchor) return;
+    var mem=members(); if(mem.length<2) return;
+    var sig=mem.map(function(m){ return m.name+'|'+m.instrument; }).join(',')+'#'+myName()+'#'+lang();
+    var box=document.getElementById('identityBox');
+    if(box&&sig===lastSig) return;
+    lastSig=sig;
+    if(!box){ box=document.createElement('div'); box.id='identityBox'; anchor.parentNode.insertBefore(box,anchor); }
+    box.innerHTML='';
+    var lbl=document.createElement('p');
+    lbl.textContent=lang()==='es'?'Soy en este aparato':'I am on this device';
+    lbl.style.cssText='font-size:12px;color:#a9a7b8;margin:16px 0 8px';
+    box.appendChild(lbl);
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;flex-direction:column;gap:8px;margin:0 0 20px';
+    mem.forEach(function(m){ wrap.appendChild(memberBtn(m,myName())); });
+    wrap.appendChild(engBtn());
+    box.appendChild(wrap);
+  }
+  setInterval(renderSettingsIdentity,1000);
+  renderSettingsIdentity();
+  /* Primera entrada en este aparato: preguntar quien eres */
+  function maybePrompt(){
+    try{
+      var q=new URLSearchParams(location.search);
+      if(q.get('engineer')||q.get('mon')) return;
+      if(sessionStorage.getItem('sethit_engineer_lock')==='1') return;
+    }catch(e){}
+    var bp=document.getElementById('bandPrompt');
+    if(bp&&bp.style.display==='flex'){ setTimeout(maybePrompt,1200); return; }
+    var mem=members(); if(mem.length<2) return;
+    var band=''; try{ band=localStorage.getItem('sethit_band_name')||''; }catch(e){}
+    if(!band) return;
+    var chosen=false; try{ chosen=localStorage.getItem('sethit_identity_chosen')==='1'; }catch(e){}
+    var match=mem.some(function(m){ return String(m.name).trim().toLowerCase()===myName().toLowerCase(); });
+    if(chosen&&match) return;
+    if(document.getElementById('identityPrompt')) return;
+    var es=lang()==='es';
+    var modal=document.createElement('div'); modal.id='identityPrompt';
+    modal.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px';
+    var card=document.createElement('div');
+    card.style.cssText='background:#14141d;border:1px solid #2a2a3d;border-radius:16px;padding:22px;width:100%;max-width:360px;font-family:Space Grotesk,Arial,sans-serif';
+    var h=document.createElement('h3');
+    h.textContent=es?'¿Quién eres?':'Who are you?';
+    h.style.cssText='margin:0 0 8px;color:#fff;font-size:20px';
+    var p=document.createElement('p');
+    p.textContent=es?'Elige tu nombre en '+band+'. Este aparato lo recuerda. Puedes cambiarlo en Settings.':'Pick your name in '+band+'. This device remembers it. You can change it in Settings.';
+    p.style.cssText='margin:0 0 14px;color:#a9a7b8;font-size:14px;line-height:1.4';
+    card.appendChild(h); card.appendChild(p);
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:flex;flex-direction:column;gap:8px';
+    mem.forEach(function(m){ wrap.appendChild(memberBtn(m,myName())); });
+    wrap.appendChild(engBtn());
+    card.appendChild(wrap);
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+  }
+  setTimeout(maybePrompt,900);
+  setTimeout(maybePrompt,3500);
 })();
 </script>
 </body></html>
