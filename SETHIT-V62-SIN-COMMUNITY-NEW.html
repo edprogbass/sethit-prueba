@@ -721,7 +721,9 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 
   <div class="code">
     <p class="f900">Your Show Code: <span id="show-code">MON-4821</span></p>
-    <p>Give this code to the engineer so they can join your show.</p>
+    <p>Tell the engineer: go to <b>sethitapp.com</b>, tap <b>Open the App</b>, scroll to <b>Are you the sound engineer?</b> and enter this code. No band registration.</p>
+    <button type="button" id="copy-eng-info" class="btn" style="margin-top:10px">Copy engineer instructions</button>
+    <p id="copy-eng-msg" style="color:#4ade80;font-weight:700;margin:8px 0 0"></p>
   </div>
 
   <div class="pills">
@@ -4017,6 +4019,15 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(card) card.style.display=connected?'none':'';
     paintCodes();
   }
+  var copyEngBtn=document.getElementById('copy-eng-info');
+  if(copyEngBtn) copyEngBtn.onclick=function(){
+    var code=showCode();
+    var text='Sound engineer: go to sethitapp.com, tap Open the App, scroll to "Are you the sound engineer?" and enter code '+code+'. No band registration.';
+    var msg=document.getElementById('copy-eng-msg');
+    function done(){ if(msg) msg.textContent='Copied - send it to the engineer.'; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ prompt('Copy this and send it to the engineer:',text); done(); }); }
+    else { prompt('Copy this and send it to the engineer:',text); done(); }
+  };
   function engLocked(){ try{ return sessionStorage.getItem('sethit_engineer_lock')==='1'; }catch(e){ return false; } }
   function applyEngLock(){
     if(!engLocked()) return;
