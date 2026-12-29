@@ -15,6 +15,8 @@
   }
 }catch(e){} })();
 </script>
+<style>html.eng-boot{background:#000}html.eng-boot body{visibility:hidden}</style>
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('engineer')||q.get('mon')||sessionStorage.getItem('sethit_engineer_lock')==='1'){document.documentElement.classList.add('eng-boot');setTimeout(function(){document.documentElement.classList.remove('eng-boot');},4000);}}catch(e){}})();</script>
 <meta charset="utf-8">
 <!-- This site is hosted on Netlify. Anyone can build and deploy a site
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=494b096a-ff24-467a-b264-18c0d2ca9dbf
@@ -888,7 +890,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 
   function bandName(){ return (_get('sethit_band_name')||'').trim(); }
   function setlistHasSongs(v){ try{ var o=JSON.parse(v||'null'); if(!o||!o.sets) return false; return Object.keys(o.sets).some(function(k){ return (o.sets[k]||[]).length>0; }); }catch(e){ return false; } }
-  function cloudOn(){ return !!bandName(); }
+  function cloudOn(){ try{ var q=new URLSearchParams(location.search); if(q.get('engineer')||q.get('mon')) return false; if(sessionStorage.getItem('sethit_engineer_lock')==='1') return false; }catch(e){} return !!bandName(); }
   function toast(msg, keep){ return; /* V62 silencioso */ if(false){
     try{
       if(!toastEl){
@@ -911,7 +913,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
   }
   var cloudErr='';
   function setCloudStatus(t){ try{ var el=document.getElementById('cloudStatus'); if(!el){ el=document.createElement('div'); el.id='cloudStatus'; el.style.cssText='text-align:center;font-size:11px;color:#888;margin:2px 0'; var bs=document.querySelector('.band-sub'); if(bs && bs.parentNode) bs.parentNode.insertBefore(el, bs.nextSibling); } el.textContent=t; }catch(e){} }
-  function upsertKey(k, cb){ setCloudStatus('Uploading '+k+' ...');
+  function upsertKey(k, cb){ if(!cloudOn()){ if(cb) cb(false); return; } setCloudStatus('Uploading '+k+' ...');
     var b=bandName(); if(!b){ if(cb) cb(false); return; }
     var body=JSON.stringify({band:b,key:k,value:String(_get(k)),updated_at:new Date().toISOString()});
     var hdr={'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
@@ -1042,7 +1044,8 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
         var dirty=false; try{ dirty=localStorage.getItem('sethit_dirty_'+k)==='1'; }catch(e){}
         if(dirty&&k.indexOf('sethit-song-')!==0) return; /* edicion local sin subir: no pisarla */
         var lsync=''; try{ lsync=localStorage.getItem('sethit_sync_'+k)||''; }catch(e){}
-        if(!lsync||String(byKey[k].updated_at||'')>lsync) cand.push(k);
+        var _emptySong=false; if(k.indexOf('sethit-song-')===0){ try{ var _lo2=JSON.parse(_get(k)||'{}'); _emptySong=!(_lo2.lyrics||_lo2.intro||_lo2.about||_lo2.meaning); }catch(e){ _emptySong=true; } }
+        if(_emptySong||!lsync||String(byKey[k].updated_at||'')>lsync) cand.push(k);
       });
       if(!cand.length){ _done([]); return; }
       var inList=cand.map(function(k){ return '"'+k.replace(/"/g,'')+'"'; }).join(',');
@@ -4102,6 +4105,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   function engLocked(){ try{ return sessionStorage.getItem('sethit_engineer_lock')==='1'; }catch(e){ return false; } }
   function applyEngLock(){
     if(!engLocked()) return;
+    document.documentElement.classList.remove('eng-boot');
     var nav=document.querySelector('nav'); if(nav) nav.style.display='none';
     var bp=document.getElementById('bandPrompt'); if(bp) bp.style.display='none';
     var mon=document.getElementById('page-mon');
@@ -4189,7 +4193,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       try{ showMode('engineer'); }catch(e){}
       applyEngLock();
       if(engCode()) connectEngineer(engCode(),true);
-    },600);
+    },0);
   }
   var urlEng='';
   try{ var qs=new URLSearchParams(location.search); urlEng=normCode(qs.get('engineer')||qs.get('mon')||''); }catch(e){}
@@ -4202,7 +4206,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       try{ if(typeof showMode==='function') showMode('engineer'); }catch(e){}
       applyEngLock();
       connectEngineer(urlEng,false);
-    },600);
+    },0);
   }
   setTimeout(function(){
     if(engCode()&&!urlEng) connectEngineer(engCode(),true);
@@ -4219,7 +4223,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     }
     var mon=document.getElementById('page-mon');
     var monVisible=!!(mon&&!mon.hidden);
-    if(monVisible&&!wasMonVisible&&bandName()){
+    if(monVisible&&!wasMonVisible&&bandName()&&!engLocked()){
       if(myCode()) publish(false); else ensureCode(0);
     }
     wasMonVisible=monVisible;
