@@ -689,7 +689,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 <div class="teleRow">
 <button class="teleBtn2" type="button" id="teleClickBtn">Click</button>
 <button class="teleBtn2 teleYellow" type="button" id="teleFollowBtn">Follow Leader</button>
-<span class="teleCode">Code 4821</span>
+<span class="teleCode" id="teleLeaderLabel">Leader: —</span>
 </div>
 <div class="teleRow">
 <button class="teleBtn2 teleYellow" type="button" id="teleSyncBtn">Sync</button>
@@ -839,6 +839,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 (function(){
   var CLOUD_URL='https://dhykikjgcklbsvagpncg.supabase.co';
   var CLOUD_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+  window.SETHIT_CLOUD={url:CLOUD_URL,key:CLOUD_KEY};
   var _set=localStorage.setItem.bind(localStorage);
   var _get=function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } };
   var _sess=function(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } };
@@ -887,7 +888,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
   function hideToast(){ try{ if(toastEl) toastEl.style.display='none'; }catch(e){} }
   function cloudKeys(){
     var out=[];
-    for(var i=0;i<localStorage.length;i++){ var k=null; try{ k=localStorage.key(i); }catch(e){} if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ var v=_get(k); if(v!==null && v!=='') out.push(k); } }
+    for(var i=0;i<localStorage.length;i++){ var k=null; try{ k=localStorage.key(i); }catch(e){} if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_tele_state' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ var v=_get(k); if(v!==null && v!=='') out.push(k); } }
     return out;
   }
   var cloudErr='';
@@ -978,7 +979,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
         var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal_meta':1,'sethit-setlist-v1':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal':1,'sethit_permissions':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1};
-        rows.forEach(function(r){ if(!r||!r.key) return; if(r.key==='sethit_members'){ try{ var _lm=JSON.parse(_get('sethit_members')||'[]'); var _placeholder=!Array.isArray(_lm)||!_lm.length||(_lm.length===1&&String(_lm[0].name||'').trim().toLowerCase()==='me'); if(_placeholder){ localStorage.removeItem('sethit_dirty_sethit_members'); localStorage.removeItem('sethit_sync_sethit_members'); sessionStorage.removeItem('sethit_members_fresh'); } }catch(e){} try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
+        rows.forEach(function(r){ if(!r||!r.key||r.key==='sethit_tele_state') return; if(r.key==='sethit_members'){ try{ var _lm=JSON.parse(_get('sethit_members')||'[]'); var _placeholder=!Array.isArray(_lm)||!_lm.length||(_lm.length===1&&String(_lm[0].name||'').trim().toLowerCase()==='me'); if(_placeholder){ localStorage.removeItem('sethit_dirty_sethit_members'); localStorage.removeItem('sethit_sync_sethit_members'); sessionStorage.removeItem('sethit_members_fresh'); } }catch(e){} try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
           if(_syncKeys[r.key]||r.key.indexOf('sethit-song-')===0){ var _dirty=false; try{ _dirty = localStorage.getItem('sethit_dirty_'+r.key)==='1'; }catch(e){} var _migKey='sethit_sync_migrated18_'+r.key; var _migrated=false; try{ _migrated = localStorage.getItem(_migKey)==='1'; }catch(e){} if(!_migrated && (r.key==='sethit_rehearsal_status'||r.key==='sethit_rehearsal_versions') && lv && String(lv).length>2 && !_isSeed){ try{ localStorage.setItem(_migKey,'1'); }catch(e){} upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else if(_dirty){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else { var _lsync=''; try{ _lsync = localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} var _cUp=String(r.updated_at||''); if(String(r.value||'')!==String(lv||'') && (!_lsync || _cUp > _lsync)){ _set(r.key,r.value); pulled=true; } } } else if(lv===null||lv===''||_isSeed||(r.key==='sethit_my_name'&&String(lv).trim().toLowerCase()==='me')||(r.key!=='sethit_members'&&String(r.value||'').length > String(lv||'').length + 50)){ _set(r.key,r.value); pulled=true; } });
         if(_freshMembers){ upsertKey('sethit_members', function(ok){ try{ if(ok) sessionStorage.removeItem('sethit_members_fresh'); }catch(e){} }); }
         if(pulled){ restorePending=false; hideVeil(); /* v58 silent */ location.reload(); return; }
@@ -1006,7 +1007,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     window._sethitPulling=true;
     var _done=function(keys){ window._sethitPulling=false; if(cb)cb(keys||[]); };
     var _sync={'sethit_rehearsal_meta':1,'sethit-setlist-v1':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1,'sethit_permissions':1};
-    var _skip={'sethit_notifications':1,'sethit_band_name':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_language':1,'sethit_notif_read':1,'sethit_notif_enabled':1,'sethit_band_dismissed':1,'sethit_band_new':1,'sethit_register_pending':1,'sethit_auto_done':1,'sethit-setlist-backup-v1':1};
+    var _skip={'sethit_notifications':1,'sethit_band_name':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_language':1,'sethit_notif_read':1,'sethit_notif_enabled':1,'sethit_band_dismissed':1,'sethit_band_new':1,'sethit_register_pending':1,'sethit_auto_done':1,'sethit-setlist-backup-v1':1,'sethit_tele_state':1};
     function _isSync(k){ return !!_sync[k]||k.indexOf('sethit-song-')===0; }
     function _skipKey(k){ return !!_skip[k]||k.indexOf('sethit-personal-')===0||k.indexOf('sethit_dirty_')===0||k.indexOf('sethit_sync_')===0||k.indexOf('sethit_mig_')===0; }
     var _bq=bandName().replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
@@ -2248,19 +2249,109 @@ document.getElementById('teleBtn').addEventListener('click', function(){
   document.getElementById('teleClickBtn').classList.toggle('teleGreen', playing);
   saveSong();
   teleScreen.classList.add('open');
+  paintFollow();
+  if(teleFollowOn()) teleFetchApply(); else teleBroadcast();
 });
 document.getElementById('teleExitBtn').addEventListener('click', function(){
   stopAuto();
   teleClickOn = false;
   teleScreen.classList.remove('open');
 });
+/* ---- Teleprompter en vivo: el lider (Follow apagado) transmite cancion,
+   posicion, play/pausa y velocidad cada 2s por la misma banda.
+   El seguidor (Follow prendido) lo aplica. Sin codigo: ya estan en la banda. */
+var _teleFetching=false;
+function teleFollowOn(){ try{ return localStorage.getItem('sethit-personal-tele-follow')==='1'; }catch(e){ return false; } }
+function paintFollow(){
+  var b=document.getElementById('teleFollowBtn'); if(!b) return;
+  var on=teleFollowOn();
+  b.textContent=on?'Following \u2713':'Follow Leader';
+  b.classList.toggle('teleGreen',on);
+  b.classList.toggle('teleYellow',!on);
+}
+function paintLeaderLabel(by){
+  var el=document.getElementById('teleLeaderLabel'); if(!el) return;
+  el.textContent='Leader: '+(by||'\u2014');
+}
+function teleCanLead(){ try{ return !window.SETHIT_CAN || window.SETHIT_CAN('teleprompter'); }catch(e){ return true; } }
+function teleBroadcast(){
+  try{
+    if(!teleScreen.classList.contains('open')||teleFollowOn()||!teleCanLead()) return;
+    if(!(localStorage.getItem('sethit_band_name')||'').trim()) return;
+    var max=Math.max(1,teleScroll.scrollHeight-teleScroll.clientHeight);
+    var info=window._curSongInfo||{};
+    var st={v:1,songId:String(curSongId||''),title:teleTitle.textContent||info.title||'',pos:info.pos||0,total:info.total||0,
+      frac:Math.max(0,Math.min(1,teleScroll.scrollTop/max)),auto:!!autoTimer,speed:data.speed||'normal',
+      by:(localStorage.getItem('sethit_my_name')||'Leader').trim(),at:Date.now()};
+    localStorage.setItem('sethit_tele_state',JSON.stringify(st));
+    try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_tele_state'); }catch(e){}
+    paintLeaderLabel(st.by);
+  }catch(e){}
+}
+function teleApplyState(st){
+  if(!st||!st.songId) return;
+  if(Date.now()-(st.at||0)>20000){ paintLeaderLabel(''); return; }
+  paintLeaderLabel(st.by);
+  if(String(st.songId)!==String(curSongId)){
+    var list=[]; try{ list=window.SETHIT_GET_SETLIST?window.SETHIT_GET_SETLIST():[]; }catch(e){}
+    var idx=-1; for(var i=0;i<list.length;i++){ if(String(list[i].id)===String(st.songId)) idx=i; }
+    var it=idx>=0?list[idx]:null;
+    if(window.openSongPage){
+      window.openSongPage(st.songId,{title:(it&&it.title)||st.title||'',band:(it&&it.artist)||'',pos:idx>=0?idx+1:(st.pos||1),total:list.length||st.total||1,bpm:(it&&it.bpm)||120,meterNum:4,meterDen:4,album:'',year:''});
+      teleScreen.classList.add('open');
+      teleScroll.scrollTop=0;
+    }
+  }
+  if(st.speed&&data.speed!==st.speed){
+    data.speed=st.speed;
+    document.querySelectorAll('.speedopt').forEach(function(x){ x.classList.toggle('on',x.getAttribute('data-speed')===st.speed); });
+    if(autoTimer) startAuto();
+  }
+  if(st.auto&&!autoTimer) startAuto();
+  if(!st.auto&&autoTimer) stopAuto();
+  var max=Math.max(1,teleScroll.scrollHeight-teleScroll.clientHeight);
+  var target=(st.frac||0)*max;
+  if(Math.abs(teleScroll.scrollTop-target)>40) teleScroll.scrollTop=target;
+}
+function teleFetchApply(){
+  if(_teleFetching||!teleFollowOn()) return;
+  var cfg=window.SETHIT_CLOUD; if(!cfg) return;
+  var band=(localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
+  _teleFetching=true;
+  var bq=band.replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
+  fetch(cfg.url+'/rest/v1/sethit_store?band=ilike.'+encodeURIComponent(bq)+'&key=eq.sethit_tele_state&select=value,band,updated_at&limit=5',
+    {headers:{'apikey':cfg.key,'Authorization':'Bearer '+cfg.key}})
+  .then(function(r){ return r.json(); })
+  .then(function(rows){
+    _teleFetching=false;
+    var mine=(rows||[]).filter(function(x){ return x&&x.band&&String(x.band).trim().toLowerCase()===band.toLowerCase(); });
+    if(!mine.length){ paintLeaderLabel(''); return; }
+    mine.sort(function(a,b){ return String(b.updated_at||'').localeCompare(String(a.updated_at||'')); });
+    try{ teleApplyState(JSON.parse(mine[0].value||'null')); }catch(e){}
+  }).catch(function(){ _teleFetching=false; });
+}
+setInterval(function(){
+  if(!teleScreen.classList.contains('open')) return;
+  if(teleFollowOn()) teleFetchApply(); else teleBroadcast();
+},2000);
 document.getElementById('teleNextBtn').addEventListener('click', function(){
   stopAuto();
+  var list=[]; try{ list=window.SETHIT_GET_SETLIST?window.SETHIT_GET_SETLIST():[]; }catch(e){}
+  var idx=-1; for(var i=0;i<list.length;i++){ if(String(list[i].id)===String(curSongId)) idx=i; }
+  var nx=(idx>=0&&idx+1<list.length)?list[idx+1]:null;
+  if(nx&&window.openSongPage){
+    var wasPlaying=playing;
+    window.openSongPage(nx.id,{title:nx.title||'',band:nx.artist||'',pos:idx+2,total:list.length,bpm:nx.bpm||120,meterNum:4,meterDen:4,album:'',year:''});
+    teleScreen.classList.add('open');
+    if(wasPlaying&&!playing){ teleClickOn=true; play(); document.getElementById('teleClickBtn').classList.toggle('teleGreen',playing); }
+  }
   teleScroll.scrollTop = 0;
+  teleBroadcast();
 });
 document.getElementById('teleSyncBtn').addEventListener('click', function(){
   var b = document.getElementById('teleSyncBtn');
-  b.textContent = 'Synced ✓';
+  if(teleFollowOn()) teleFetchApply(); else teleBroadcast();
+  b.textContent = 'Synced \u2713';
   setTimeout(function(){ b.textContent = 'Sync'; }, 1200);
 });
 document.getElementById('teleClickBtn').addEventListener('click', function(){
@@ -2270,8 +2361,9 @@ document.getElementById('teleClickBtn').addEventListener('click', function(){
   saveSong();
 });
 document.getElementById('teleFollowBtn').addEventListener('click', function(){
-  data.followTele = !data.followTele;
-  saveSong();
+  try{ localStorage.setItem('sethit-personal-tele-follow', teleFollowOn()?'0':'1'); }catch(e){}
+  paintFollow();
+  if(teleFollowOn()){ stopAuto(); teleFetchApply(); } else teleBroadcast();
 });
 teleScroll.addEventListener('click', function(){ autoTimer ? stopAuto() : startAuto(); });
 document.getElementById('backBtn').addEventListener('click', function(){ if (typeof window.closeSongPage === 'function') window.closeSongPage(); });
@@ -2281,7 +2373,7 @@ applyFont();
 renderLyrics();
 document.getElementById('teleClickBtn').textContent = 'Click';
 document.getElementById('teleClickBtn').classList.toggle('teleGreen', !!data.clickTele);
-document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
+paintFollow();
 
   /* ---- Integracion: abrir la sub pagina de la cancion desde Setlist ---- */
   function applySongDataToUI(){
@@ -2293,7 +2385,7 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     document.querySelectorAll('.speedopt').forEach(function(sp){ sp.classList.toggle('on', sp.getAttribute('data-speed') === data.speed); });
     document.getElementById('teleClickBtn').textContent = 'Click';
     document.getElementById('teleClickBtn').classList.toggle('teleGreen', !!data.clickTele);
-    document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
+    paintFollow();
     renderLyrics();
     applyFont();
   }
@@ -2332,6 +2424,7 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     }catch(e){}
   }
   window.openSongPage = function(id, info){
+    window._curSongInfo=info||{};
     checkSongNotif();
     window._setScroll = window.scrollY||0; window.scrollTo(0,0); var _sv=document.getElementById('songView'); if(_sv) _sv.scrollTop=0;
     if (playing) stop();
@@ -3462,7 +3555,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
 <script>
 window.SETHIT_FORCE_ALL=function(){
   var keys=[];
-  for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k.indexOf('sethit-personal-')!==0){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} if(v!==null && v!=='') keys.push(k); } }
+  for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_tele_state' && k.indexOf('sethit-personal-')!==0){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} if(v!==null && v!=='') keys.push(k); } }
   var info='BUSQUEDA PROFUNDA DE JAMBI en todas las llaves:\n';
   var found=0;
   keys.forEach(function(k){
@@ -3517,7 +3610,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   pill.textContent='Auto-sync: esperando';
   document.addEventListener('DOMContentLoaded',function(){ document.body.appendChild(pill); });
   if(document.body) document.body.appendChild(pill);
-  function snap(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0||k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k.indexOf('sethit-personal-')!==0){ try{ o[k]=localStorage.getItem(k); }catch(e){} } } return o; }
+  function snap(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0||k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_tele_state' && k.indexOf('sethit-personal-')!==0){ try{ o[k]=localStorage.getItem(k); }catch(e){} } } return o; }
   var prev=snap();
   var upLog=[];
   /* REGISTRO DE BANDA: al dar de alta (?new=1) registrar en Supabase aunque no haya canciones todavia.
@@ -3752,7 +3845,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }
   var RULES=[
     ['metronome','#playBtn,#tapBtn,#bpmMinus,#bpmPlus,#meterPill,#accentPill,#clickSwitch,#teleClickBtn'],
-    ['teleprompter','.speedopt,#teleScroll'],
+    ['teleprompter','.speedopt,#teleScroll,#teleNextBtn'],
     ['setlist','#addSetBtn,.chiprow .sg,#pickList button'],
     ['rehearsal','.reh-status,#rehDelBtn,#rehDatePill,#rehTimePill,#rehSaveBtn']
   ];
