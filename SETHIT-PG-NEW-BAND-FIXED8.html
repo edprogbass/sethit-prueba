@@ -49,6 +49,25 @@ document.getElementById('members').addEventListener('input', buildOthers);
 document.getElementById('members').addEventListener('change', buildOthers);
 buildOthers();
 document.getElementById('go').onclick=async function(){
+  /* CONTROL DE LINK: si la banda ya tiene 6 miembros guardados y este nombre es nuevo, no entra.
+     Si el nombre ya esta en la lista, pasa (mismo musico reabriendo el link). */
+  try{
+    var _gb=(document.getElementById('band').value||'').trim();
+    var _gmn=(document.getElementById('myname').value||'').trim();
+    if(_gb && _gmn){
+      var _gurl='https://dhykikjgcklbsvagpncg.supabase.co';
+      var _gkey='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+      var _gr=await fetch(_gurl+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(_gb)+'&key=eq.sethit_members&select=value',{headers:{apikey:_gkey, Authorization:'Bearer '+_gkey}});
+      var _gj=await _gr.json();
+      var _gex=[]; try{ _gex=JSON.parse((_gj&&_gj[0]&&_gj[0].value)||'[]'); }catch(e){ _gex=[]; }
+      if(Array.isArray(_gex) && _gex.length>=6){
+        var _gfound=false;
+        _gex.forEach(function(m){ if(m&&m.name&&String(m.name).trim().toLowerCase()===_gmn.toLowerCase()) _gfound=true; });
+        if(!_gfound){ alert('This band already has 6 musicians'); return; }
+      }
+    }
+  }catch(e){}
+
   /* REGISTRO EN SUPABASE DESDE LA PAGINA DE INICIO: antes la app era la que debia registrar, pero si la app estaba en cache no pasaba nada.
      Ahora la PG misma sube sethit_band_registered y sethit_members y luego abre la app. */
   try{
