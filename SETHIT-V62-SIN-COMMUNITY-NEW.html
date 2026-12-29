@@ -4017,6 +4017,32 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(card) card.style.display=connected?'none':'';
     paintCodes();
   }
+  function engLocked(){ try{ return sessionStorage.getItem('sethit_engineer_lock')==='1'; }catch(e){ return false; } }
+  function applyEngLock(){
+    if(!engLocked()) return;
+    var nav=document.querySelector('nav'); if(nav) nav.style.display='none';
+    var mon=document.getElementById('page-mon');
+    if(mon){
+      var codeBox=mon.querySelector('.code'); if(codeBox) codeBox.style.display='none';
+      mon.querySelectorAll('[data-action="mode"]').forEach(function(b){ if(b.parentNode) b.parentNode.style.display='none'; });
+      var mus=mon.querySelector('[data-view="musician"]'); if(mus) mus.style.display='none';
+      var eng=mon.querySelector('[data-view="engineer"]'); if(eng) eng.style.display='';
+    }
+    ['conn-card','code-card'].forEach(function(id){
+      var card=document.getElementById(id);
+      if(card&&!card.querySelector('.eng-exit')){
+        var btn=document.createElement('button');
+        btn.className='btn eng-exit'; btn.type='button'; btn.textContent='Exit engineer view';
+        btn.style.marginTop='10px';
+        btn.onclick=function(){
+          try{ sessionStorage.removeItem('sethit_engineer_lock'); }catch(e){}
+          ls('sethit-personal-monitor-code',null);
+          location.href='SETHIT-PG-NEW-BAND-FIXED8.html';
+        };
+        card.appendChild(btn);
+      }
+    });
+  }
   function connectEngineer(code,silent){
     code=normCode(code);
     if(!code){ if(!silent) codeError('Enter the code like MON-1234.'); return; }
@@ -4073,12 +4099,39 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   if(input){ input.value=engCode()||''; input.placeholder='MON-1234'; }
   setEngUI(false);
   paintCodes();
+  if(engLocked()){
+    setTimeout(function(){
+      try{ if(window.SETHIT_SHOW_MON) window.SETHIT_SHOW_MON(); }catch(e){}
+      try{ showMode('engineer'); }catch(e){}
+      applyEngLock();
+      if(engCode()) connectEngineer(engCode(),true);
+    },600);
+  }
+  var urlEng='';
+  try{ var qs=new URLSearchParams(location.search); urlEng=normCode(qs.get('engineer')||qs.get('mon')||''); }catch(e){}
+  if(urlEng){
+    try{ sessionStorage.setItem('sethit_engineer_lock','1'); }catch(e){}
+    ls('sethit-personal-monitor-code',urlEng);
+    var inp2=document.getElementById('code-input'); if(inp2) inp2.value=urlEng;
+    setTimeout(function(){
+      try{ if(window.SETHIT_SHOW_MON) window.SETHIT_SHOW_MON(); }catch(e){}
+      try{ if(typeof showMode==='function') showMode('engineer'); }catch(e){}
+      applyEngLock();
+      connectEngineer(urlEng,false);
+    },600);
+  }
   setTimeout(function(){
-    if(engCode()) connectEngineer(engCode(),true);
+    if(engCode()&&!urlEng) connectEngineer(engCode(),true);
   },2000);
   var wasMonVisible=false,lastPubSig='';
   setInterval(function(){
     paintCodes();
+    if(engLocked()){
+      var monL=document.getElementById('page-mon');
+      if(monL&&monL.hidden){ try{ if(window.SETHIT_SHOW_MON) window.SETHIT_SHOW_MON(); }catch(e){} }
+      if(S.mode!=='engineer'){ try{ showMode('engineer'); }catch(e){} }
+      applyEngLock();
+    }
     var mon=document.getElementById('page-mon');
     var monVisible=!!(mon&&!mon.hidden);
     if(monVisible&&!wasMonVisible&&bandName()){
