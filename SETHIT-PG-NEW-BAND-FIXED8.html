@@ -9,8 +9,8 @@
 <input id="myname" placeholder="Your name" autocomplete="off">
 <p class="lbl">Your instrument</p>
 <div class="instrow"><select id="myinstrument"><option value="Bass">Bass</option><option value="Guitar">Guitar</option><option value="Vocals">Vocals</option><option value="Keys">Keys</option><option value="Drums">Drums</option></select><button type="button" class="vocbtn" id="myVocals" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'Vocals':'Vocals'">Vocals</button></div>
-<p class="lbl">How many members?</p>
-<input id="members" type="number" min="1" max="10" value="5">
+<p class="lbl">How many members? <span style="opacity:.65;font-weight:400">Up to 6 musicians per band</span></p>
+<input id="members" type="number" min="1" max="6" value="5">
 <div id="others"></div>
 <br><button id="go">Open my band</button>
 <br><button id="share" style="background:#111;border:1px solid #333;color:#fff">Share band link</button>
@@ -19,7 +19,7 @@
 var INSTR=['Bass','Guitar','Vocals','Keys','Drums'];
 function instSelect(val, vocOn){ var s='<div class="instrow"><select class="other-inst">'; INSTR.forEach(function(o){ s+='<option value="'+o+'"'+(o===val?' selected':'')+'>'+o+'</option>'; }); s+='</select><button type="button" class="vocbtn other-voc'+(vocOn?' on':'')+'">Vocals</button></div>'; return s; }
 function buildOthers(){
-  var n=parseInt(document.getElementById('members').value||'1',10); if(isNaN(n)||n<1)n=1; if(n>10)n=10;
+  var n=parseInt(document.getElementById('members').value||'1',10); if(isNaN(n)||n<1)n=1; if(n>6){n=6; document.getElementById('members').value=6;}
   var oldNames=[], oldInsts=[], oldVocs=[];
   document.querySelectorAll('.other-name').forEach(function(el){ oldNames.push(el.value); });
   document.querySelectorAll('.other-inst').forEach(function(el){ oldInsts.push(el.value); }); document.querySelectorAll('.other-voc').forEach(function(el){ oldVocs.push(el.classList.contains('on')); });
