@@ -3519,7 +3519,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   var btns=document.querySelectorAll('nav button');
   if(btns[4]) btns[4].onclick=function(e){ if(e) e.stopPropagation(); showSettings(); };
   var add=document.getElementById('setAddMember');
-  if(add) add.onclick=function(){ var cur=getMembers(); cur.push({name:'',instrument:'Guitar',vocals:false}); localStorage.setItem('sethit_members',JSON.stringify(cur)); renderSettings(); };
+  if(add) add.onclick=function(){ var cur=getMembers(); if(cur.length>=6){ alert('Up to 6 musicians per band'); return; } cur.push({name:'',instrument:'Guitar',vocals:false}); localStorage.setItem('sethit_members',JSON.stringify(cur)); renderSettings(); };
   var save=document.getElementById('setSaveMembers');
   if(save) save.onclick=function(){
     var names=document.querySelectorAll('.set-m-name'); var insts=document.querySelectorAll('.set-m-inst');
