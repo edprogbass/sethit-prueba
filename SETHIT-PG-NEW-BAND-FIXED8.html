@@ -5,6 +5,7 @@
 <h1>Welcome to Set<span>Hit</span></h1>
 <p>Not just another setlist app.<br>Write your name or band name</p>
 <input id="band" placeholder="Write your name or band name" autocomplete="off">
+<input id="bandcode" type="hidden"><input id="bandkey" type="hidden"><p id="code-msg" style="color:#4ade80;font-size:14px;font-weight:700;margin:8px auto 0"></p>
 <p class="lbl">Your name</p>
 <input id="myname" placeholder="Your name" autocomplete="off">
 <p class="lbl">Your instrument</p>
@@ -55,9 +56,24 @@ document.getElementById('myinstrument').addEventListener('change', syncVocalsBut
 document.getElementById('members').addEventListener('input', buildOthers);
 document.getElementById('members').addEventListener('change', buildOthers);
 buildOthers();
+
+var SB_URL='https://dhykikjgcklbsvagpncg.supabase.co'; var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+async function sbRows(q){ try{ var r=await fetch(SB_URL+'/rest/v1/sethit_store?'+q,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}); var j=await r.json(); return Array.isArray(j)?j:[]; }catch(e){ return []; } }
+async function sbGet(band,key){ var rows=await sbRows('band=eq.'+encodeURIComponent(band)+'&key=eq.'+encodeURIComponent(key)+'&select=value&limit=1'); return rows.length?rows[0].value:null; }
+async function genBandCode(){ for(var i=0;i<30;i++){ var code=String(1000+Math.floor(Math.random()*9000)); var rows=await sbRows('key=eq.sethit_band_code&value=eq.'+code+'&select=band&limit=1'); if(!rows.length) return code; } return String(Date.now()).slice(-4); }
+async function resolveBandIdentity(name, code, bandkey){
+  code=String(code||'').replace(/\D/g,'').slice(0,4); bandkey=String(bandkey||'').trim();
+  if(bandkey){ var reg0=await sbGet(bandkey,'sethit_band_registered'); var acc0=await sbGet(bandkey,'sethit_access'); if(!code) code=await sbGet(bandkey,'sethit_band_code')||''; return {internal:bandkey,code:code,reg:reg0,access:acc0}; }
+  if(code.length===4){ var internal=name+' #'+code; var reg1=await sbGet(internal,'sethit_band_registered'); var acc1=await sbGet(internal,'sethit_access'); return {internal:internal,code:code,reg:reg1,access:acc1}; }
+  var legacyReg=await sbGet(name,'sethit_band_registered');
+  if(legacyReg){ var legacyCode=await sbGet(name,'sethit_band_code'); if(!legacyCode) legacyCode=await genBandCode(); var legacyAcc=await sbGet(name,'sethit_access'); return {internal:name,code:legacyCode,reg:legacyReg,access:legacyAcc,legacy:true}; }
+  var newCode=await genBandCode(); return {internal:name+' #'+newCode,code:newCode,reg:null,access:null};
+}
+
 document.getElementById('go').onclick=async function(){
   /* REGISTRO EN SUPABASE DESDE LA PAGINA DE INICIO: antes la app era la que debia registrar, pero si la app estaba en cache no pasaba nada.
      Ahora la PG misma sube sethit_band_registered y sethit_members y luego abre la app. */
+  var _internal=''; var _code=''; var _resolved=null;
   try{
     var _b=(document.getElementById('band').value||'').trim();
     var _mn=(document.getElementById('myname').value||'').trim();
@@ -69,13 +85,14 @@ document.getElementById('go').onclick=async function(){
     if(_b){
       var _url='https://dhykikjgcklbsvagpncg.supabase.co';
       var _key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+      _resolved=await resolveBandIdentity(_b,document.getElementById('bandcode').value,document.getElementById('bandkey').value); _internal=_resolved.internal; _code=_resolved.code; try{ document.getElementById('bandcode').value=_code; document.getElementById('bandkey').value=_internal; document.getElementById('code-msg').textContent='Band code: '+_code; }catch(e){}
       var _myVoc=false; try{ _myVoc=document.getElementById('myVocals').classList.contains('on'); }catch(e){}
       var _ov=[]; document.querySelectorAll('.other-voc').forEach(function(el){ _ov.push(el.classList.contains('on')); });
       var _members=[{name:_mn||'Me', instrument:_mi, vocals:_myVoc}];
       for(var _i=0; _i<_on.length; _i++){ if(_on[_i]) _members.push({name:_on[_i], instrument:_oi[_i]||'Guitar', vocals:!!_ov[_i]}); }
       // Fusionar con los miembros que ya estan en Supabase: el registro del 2do miembro se suma, no borra al creador ni a los demas.
       try{
-        var _r=await fetch(_url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(_b)+'&key=eq.sethit_members&select=value',{headers:{apikey:_key, Authorization:'Bearer '+_key}});
+        var _r=await fetch(_url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(_internal)+'&key=eq.sethit_members&select=value',{headers:{apikey:_key, Authorization:'Bearer '+_key}});
         var _j=await _r.json();
         var _ex=[];
         try{ _ex=JSON.parse((_j&&_j[0]&&_j[0].value)||'[]'); }catch(e){ _ex=[]; }
@@ -89,12 +106,16 @@ document.getElementById('go').onclick=async function(){
           _members=_merged;
         }
       }catch(e){}
-      var _reg={band:_b, my_name:_mn, my_instrument:_mi, members:JSON.stringify(_members), created_at:new Date().toISOString()};
+      var _oldReg=null; try{ _oldReg=JSON.parse((_resolved&&_resolved.reg)||'null'); }catch(e){}
+      var _reg={band:_b, band_key:_internal, code:_code, my_name:_mn, my_instrument:_mi, members:JSON.stringify(_members), created_at:(_oldReg&&_oldReg.created_at)||new Date().toISOString()};
       var _rows=[
-        {band:_b, key:'sethit_band_registered', value:JSON.stringify(_reg), updated_at:new Date().toISOString()},
-        {band:_b, key:'sethit_members', value:JSON.stringify(_members), updated_at:new Date().toISOString()},
-        {band:_b, key:'sethit_band_name', value:_b, updated_at:new Date().toISOString()}
+        {band:_internal, key:'sethit_band_registered', value:JSON.stringify(_reg), updated_at:new Date().toISOString()},
+        {band:_internal, key:'sethit_members', value:JSON.stringify(_members), updated_at:new Date().toISOString()},
+        {band:_internal, key:'sethit_band_name', value:_internal, updated_at:new Date().toISOString()},
+        {band:_internal, key:'sethit_band_display', value:_b, updated_at:new Date().toISOString()},
+        {band:_internal, key:'sethit_band_code', value:_code, updated_at:new Date().toISOString()}
       ];
+      if(!_resolved || !_resolved.access){ var _now=new Date(); var _end=new Date(_now.getTime()+20*24*60*60*1000); var _exempt=['Echoes of Prog','Stage','The Seconds','Riveted'].indexOf(_b)>=0 && _internal===_b; var _access=_exempt?{status:'active',plan:'internal',code:_code,band:_b,band_key:_internal}:{status:'trial',code:_code,band:_b,band_key:_internal,trial_started_at:_now.toISOString(),trial_ends_at:_end.toISOString()}; _rows.push({band:_internal,key:'sethit_access',value:JSON.stringify(_access),updated_at:_now.toISOString()}); }
       try{ await Promise.all(_rows.map(function(_row){ return fetch(_url+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST', headers:{apikey:_key, Authorization:'Bearer '+_key, 'Content-Type':'application/json', Prefer:'return=representation,resolution=merge-duplicates'}, body:JSON.stringify(_row), keepalive:true}).then(function(r){ window.__sbStatus=(window.__sbStatus||[]); window.__sbStatus.push(r.status); if(!r.ok) throw new Error('supabase '+r.status); }).catch(function(){}); })); }catch(e){}
     }
   }catch(e){}
@@ -109,7 +130,7 @@ document.getElementById('go').onclick=async function(){
   var _anyVoc=false; try{ _anyVoc=document.getElementById('myVocals').classList.contains('on'); }catch(e){} document.querySelectorAll('.other-voc').forEach(function(el){ if(el.classList.contains('on')) _anyVoc=true; });
   var allInst=[mi].concat(oInsts); if(_anyVoc && allInst.indexOf('Vocals')===-1) allInst.push('Vocals');
   var uniq=[]; allInst.forEach(function(x){ if(uniq.indexOf(x)===-1) uniq.push(x); });
-  try{ document.getElementById('cloud-msg').textContent='Supabase: '+(window.__sbStatus||[]).join(','); }catch(e){}  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?new=1&band='+encodeURIComponent(b)+'&members='+encodeURIComponent(mem)+'&instruments='+encodeURIComponent(uniq.join(','))+'&myname='+encodeURIComponent(mn)+'&myinstrument='+encodeURIComponent(mi)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
+  try{ document.getElementById('cloud-msg').textContent='Supabase: '+(window.__sbStatus||[]).join(','); }catch(e){}  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?new=1&band='+encodeURIComponent(_internal||b)+'&display='+encodeURIComponent(b)+'&code='+encodeURIComponent(_code)+'&members='+encodeURIComponent(mem)+'&instruments='+encodeURIComponent(uniq.join(','))+'&myname='+encodeURIComponent(mn)+'&myinstrument='+encodeURIComponent(mi)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
 };
 document.getElementById('band').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('go').click(); });
 // --- Prefill si viene de un link compartido ---
@@ -117,6 +138,8 @@ try{
   var qs=new URLSearchParams(location.search);
   if(qs.get('band')){
     document.getElementById('band').value=decodeURIComponent(qs.get('band'));
+    if(qs.get('code')){ document.getElementById('bandcode').value=qs.get('code'); document.getElementById('code-msg').textContent='Band code: '+qs.get('code'); }
+    if(qs.get('bandkey')) document.getElementById('bandkey').value=qs.get('bandkey');
     if(qs.get('members')) document.getElementById('members').value=qs.get('members');
     buildOthers();
     var on=(qs.get('other_names')||'').split(','); var oi=(qs.get('other_instruments')||'').split(',');
@@ -127,15 +150,17 @@ try{
   }
 }catch(e){}
 // --- Share band link ---
-document.getElementById('share').onclick=function(){
+document.getElementById('share').onclick=async function(){
   var b=(document.getElementById('band').value||'').trim();
   if(!b){ document.getElementById('band').focus(); return; }
   var mem=document.getElementById('members').value||'1';
   var oNames=[], oInsts=[];
   document.querySelectorAll('.other-name').forEach(function(el){ oNames.push(el.value.trim()); });
   document.querySelectorAll('.other-inst').forEach(function(el){ oInsts.push(el.value); });
+  var _resolvedShare=await resolveBandIdentity(b,document.getElementById('bandcode').value,document.getElementById('bandkey').value);
+  try{ document.getElementById('bandcode').value=_resolvedShare.code; document.getElementById('bandkey').value=_resolvedShare.internal; document.getElementById('code-msg').textContent='Band code: '+_resolvedShare.code; }catch(e){}
   var base=location.origin+location.pathname;
-  var link=base+'?band='+encodeURIComponent(b)+'&members='+encodeURIComponent(mem)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
+  var link=base+'?band='+encodeURIComponent(b)+'&code='+encodeURIComponent(_resolvedShare.code)+'&bandkey='+encodeURIComponent(_resolvedShare.internal)+'&members='+encodeURIComponent(mem)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
   var msg=document.getElementById('share-msg');
   function done(){ msg.textContent='Link copied - send it to your band. Each member opens it, writes their own name and instrument, and opens their band.'; }
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(done).catch(function(){ prompt('Copy this link and send it to your band:', link); done(); }); }
