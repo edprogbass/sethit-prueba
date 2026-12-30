@@ -967,7 +967,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) pollCloud(); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden) flushCloud(); });
   window.addEventListener('pagehide',flushCloud);
-  function showVeil(){ var v=document.getElementById('cloudVeil'); if(v) v.style.display='flex'; }
+  function showVeil(){ var v=document.getElementById('cloudVeil'); if(v){ v.textContent='Loading your band\u2026'; v.style.display='flex'; } }
   function hideVeil(){ var v=document.getElementById('cloudVeil'); if(v) v.style.display='none'; }
   function uploadAllLocal(){
     if(!cloudOn()){ toast('Write your band name first'); return; }
@@ -986,7 +986,10 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     var _keysNow=cloudKeys();
     var _onlySeed=_keysNow.length>0 && _keysNow.every(function(k){ try{ return isPureSeed(_get(k)||''); }catch(e){ return false; } });
     var localEmpty=_keysNow.length===0 || _onlySeed || (typeof location!=='undefined' && location.search.indexOf('restore=1')>=0);
-    if(localEmpty){ restorePending=true; showVeil(); }
+    /* Al entrar, no ensenar la copia local vieja mientras baja la nube:
+       parecia que no se habia grabado y luego aparecian los cambios. */
+    restorePending=true; showVeil();
+    setTimeout(function(){ if(restorePending){ restorePending=false; hideVeil(); } },6000);
     var _bq=bandName().replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
     fetch(CLOUD_URL+'/rest/v1/sethit_store?band=ilike.'+encodeURIComponent(_bq)+'&select=key,value,band,updated_at&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){ var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===bandName().trim().toLowerCase(); });
       rows=Array.isArray(rows)?rows:[];
@@ -1004,6 +1007,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
           if(_syncKeys[r.key]||r.key.indexOf('sethit-song-')===0){ var _dirty=false; try{ _dirty = localStorage.getItem('sethit_dirty_'+r.key)==='1'; }catch(e){} var _migKey='sethit_sync_migrated18_'+r.key; var _migrated=false; try{ _migrated = localStorage.getItem(_migKey)==='1'; }catch(e){} if(r.key.indexOf('sethit-song-')===0 && (function(){ try{ var lo=JSON.parse(lv||'{}'); var co=JSON.parse(r.value||'{}'); return !(lo.lyrics||lo.intro||lo.about||lo.meaning) && !!(co.lyrics||co.intro||co.about||co.meaning); }catch(e){ return false; } })()){ _set(r.key,r.value); try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key,String(r.updated_at||'')); }catch(e){} pulled=true; } else if(!_migrated && (r.key==='sethit_rehearsal_status'||r.key==='sethit_rehearsal_versions') && lv && String(lv).length>2 && !_isSeed){ try{ localStorage.setItem(_migKey,'1'); }catch(e){} upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else if(_dirty){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else { var _lsync=''; try{ _lsync = localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} var _cUp=String(r.updated_at||''); if(r.key==='sethit-setlist-v1'&&!setlistHasSongs(r.value)&&setlistHasSongs(lv)){ upsertKey(r.key,function(){}); } else if(String(r.value||'')!==String(lv||'') && (!_lsync || _cUp > _lsync)){ _set(r.key,r.value); pulled=true; } } } else if(lv===null||lv===''||_isSeed||(r.key==='sethit_my_name'&&String(lv).trim().toLowerCase()==='me')||(r.key!=='sethit_members'&&String(r.value||'').length > String(lv||'').length + 50)){ _set(r.key,r.value); pulled=true; } });
         if(_freshMembers){ upsertKey('sethit_members', function(ok){ try{ if(ok) sessionStorage.removeItem('sethit_members_fresh'); }catch(e){} }); }
         if(pulled){ restorePending=false; hideVeil(); /* v58 silent */ location.reload(); return; }
+        restorePending=false; hideVeil();
         var cloudSet={};
         rows.forEach(function(r){ if(r&&r.key) cloudSet[r.key]=1; });
         var missing=[];
