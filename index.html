@@ -4,73 +4,201 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SetHit — Subscription web app for cover bands</title>
-<meta name="description" content="SetHit is a subscription web app for cover bands. Digital subscription service only.">
+<meta name="description" content="SetHit is a subscription web app for cover bands: find songs by popularity, rehearse the same version, build setlists, use lyrics teleprompter and metronome live, and send monitor requests to the engineer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#000;color:#fff;font-family:'Space Grotesk',sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;position:sticky;top:0;background:rgba(0,0,0,.94);z-index:10}
-.logo{font-family:'Archivo',sans-serif;font-weight:800;font-size:28px}
+html{scroll-behavior:smooth}
+body{background:#000;color:#fff;font-family:'Space Grotesk',Arial,sans-serif}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 22px;position:sticky;top:0;background:rgba(0,0,0,.94);z-index:20;border-bottom:1px solid #1c1c1c}
+.logo{font-family:'Archivo',Arial,sans-serif;font-weight:800;font-size:28px;text-decoration:none}
 .logo span{color:#e11}
-.btn{display:inline-block;background:#e11;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px}
-.hero{padding:52px 22px 30px;max-width:1400px;margin:0 auto}
-.hero p.small{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#bbb}
-.hero h1{font-family:'Archivo',sans-serif;font-size:clamp(40px,6vw,76px);line-height:1.02;margin:14px 0}
-.hero p.sub{color:#ccc;font-size:18px;line-height:1.5;margin-bottom:26px}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:10px 14px 30px;max-width:1600px;margin:0 auto;align-items:stretch}
+.nav{display:flex;align-items:center;gap:18px}
+.nav a.text{color:#ccc;text-decoration:none;font-weight:700}
+.btn{display:inline-block;background:#e11;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px;border:1px solid #e11}
+.btn.secondary{background:transparent;border-color:#444;color:#fff}
+.hero{padding:58px 22px 34px;max-width:1400px;margin:0 auto}
+.small{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#bbb;font-weight:700}
+.hero h1{font-family:'Archivo',Arial,sans-serif;font-size:clamp(42px,6vw,78px);line-height:1.02;margin:14px 0}
+.hero .sub{color:#ccc;font-size:19px;line-height:1.55;margin-bottom:26px;max-width:860px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.trust{color:#999;margin-top:18px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:10px 14px 34px;max-width:1600px;margin:0 auto;align-items:stretch}
 .card{background:#0d0d0d;border:1px solid #262626;border-radius:18px;overflow:hidden;text-align:left}
 .card video{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#111}
-.card h2{font-family:'Archivo',sans-serif;font-size:27px;line-height:1.15;padding:20px 18px 10px}
-.card p{color:#a8a8a8;font-size:17px;line-height:1.55;padding:0 18px 14px}
-.pricing{padding:44px 22px;max-width:1400px;margin:0 auto}
-.pricing h2{font-family:'Archivo',sans-serif;font-size:36px;margin-bottom:12px}
-.pricing p{color:#ccc;line-height:1.7;margin-bottom:22px}
+.card h2{font-family:'Archivo',Arial,sans-serif;font-size:27px;line-height:1.15;padding:20px 18px 10px}
+.card p{color:#a8a8a8;font-size:16px;line-height:1.55;padding:0 18px 18px}
+.section{padding:54px 22px;max-width:1400px;margin:0 auto}
+.section h2{font-family:'Archivo',Arial,sans-serif;font-size:clamp(34px,4vw,54px);line-height:1.08;margin:12px 0 14px}
+.section .lead{color:#bbb;font-size:18px;line-height:1.6;max-width:900px;margin-bottom:30px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{background:#0d0d0d;border:1px solid #262626;border-radius:18px;padding:24px}
+.feature .num{color:#e11;font-weight:700;letter-spacing:2px;font-size:13px}
+.feature h3{font-family:'Archivo',Arial,sans-serif;font-size:28px;margin:10px 0 14px}
+.feature ul{list-style:none}
+.feature li{color:#bbb;line-height:1.55;padding-left:24px;position:relative;margin:10px 0}
+.feature li:before{content:'✓';color:#e11;font-weight:700;position:absolute;left:0}
+.feature.monitor{border-color:#5a1111;background:linear-gradient(180deg,#160707,#0d0d0d)}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0}
+.plan{background:#0d0d0d;border:1px solid #262626;border-radius:18px;padding:24px}
+.plan h3{font-family:'Archivo',Arial,sans-serif;font-size:24px;margin-bottom:10px}
+.price{font-size:42px;font-weight:700;line-height:1;margin:12px 0}
+.price small{font-size:15px;color:#aaa}
+.plan p{color:#aaa;line-height:1.55}
+.faq{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+details{background:#0d0d0d;border:1px solid #262626;border-radius:16px;padding:20px}
+summary{font-family:'Archivo',Arial,sans-serif;font-size:20px;cursor:pointer}
+details p{color:#aaa;line-height:1.6;margin-top:12px}
+.cta{border:1px solid #3a1111;background:linear-gradient(180deg,#180707,#050505);border-radius:24px;padding:38px;text-align:center}
+.cta h2{margin-top:0}
+.cta p{color:#bbb;line-height:1.6;margin:0 auto 24px;max-width:720px}
 footer{border-top:1px solid #222;padding:28px 22px 42px;color:#999;font-size:14px;line-height:2}
 footer a{color:#ddd;text-decoration:none;margin-right:18px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.features{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){header{padding:14px 16px}.logo{font-size:24px}.nav{gap:12px}.btn{padding:11px 18px}.hero{padding:42px 18px 26px}.grid{grid-template-columns:1fr;padding:8px 0 28px}.card{border-left:0;border-right:0;border-radius:0}.section{padding:44px 18px}.features,.pricing-grid,.faq{grid-template-columns:1fr}.cta{padding:30px 20px}}
 </style>
 </head>
 <body>
-<header><div class="logo">Set<span>Hit</span></div><a class="btn" href="SETHIT-PG-NEW-BAND-FIXED8.html">Open the App</a></header>
-<div class="hero">
+<header>
+<a class="logo" href="/">Set<span>Hit</span></a>
+<nav class="nav"><a class="text" href="pricing.html">Pricing</a><a class="btn" href="SETHIT-PG-NEW-BAND-FIXED8.html">Open the App</a></nav>
+</header>
+
+<section class="hero">
 <p class="small">Not just another setlist app</p>
 <h1>Built for cover bands</h1>
-<p class="sub">Same rehearsal. Same songs. Same version.</p>
-<a class="btn" href="SETHIT-PG-NEW-BAND-FIXED8.html">Open the App</a>
-</div>
-<main class="grid">
+<p class="sub">Find songs people love, rehearse the same version, build the show and stay connected live, from the first rehearsal to the last song.</p>
+<div class="actions"><a class="btn" href="SETHIT-PG-NEW-BAND-FIXED8.html">Open the App</a><a class="btn secondary" href="#features">See what it does</a></div>
+<p class="trust">One price per band, up to 6 musicians. English / Spanish.</p>
+</section>
+
+<main class="grid" aria-label="SetHit in action">
 <article class="card">
-<video src="video1.MP4" autoplay muted loop playsinline></video>
-<h2>Search</h2>
-<p>Not sure what to play, or which song is more popular? Find and Save any song or artist and hear a sample.</p>
+<video src="video1.MP4" autoplay muted loop playsinline aria-label="Find songs"></video>
+<h2>Find songs</h2>
+<p>Search songs and artists by popularity, hear a sample, save what works and decide which songs to bring into your repertoire.</p>
 </article>
 <article class="card">
-<video src="video2.MP4" autoplay muted loop playsinline></video>
-<h2>Rehearsal</h2>
-<p>Saved songs, track Ready / Learning per song, keep version links. The whole band works from the same page.</p>
+<video src="video2.MP4" autoplay muted loop playsinline aria-label="Rehearse"></video>
+<h2>Rehearse</h2>
+<p>Rehearsal calendar, Ready / Learning status and shared version links, so everyone practices the same version.</p>
 </article>
 <article class="card">
-<video src="video3.MP4" autoplay muted loop playsinline></video>
-<h2>Setlist</h2>
-<p>Build your setlist for the night and order it with smart ordering and/or crowd energy, so you open strong, keep the room moving, and close with the songs that hit hardest.</p>
+<video src="video3.MP4" autoplay muted loop playsinline aria-label="Build the show"></video>
+<h2>Build the show</h2>
+<p>Gig calendar, venue and location, synced setlists, Smart Order and crowd energy, so you open strong and close with the songs that hit hardest.</p>
 </article>
 <article class="card">
-<video src="video4.MP4" autoplay muted loop playsinline></video>
-<h2>Metronome and Teleprompter</h2>
-<p>Per song tempo, tap tempo or attach a wav/mp3 file or link so the whole band locks in.</p><p>Teleprompter with auto-scroll, speed and tap anywhere to pause.</p>
+<video src="video4.MP4" autoplay muted loop playsinline aria-label="Play live"></video>
+<h2>Play live</h2>
+<p>Lyrics teleprompter for every song, Follow Leader, metronome and tempo per song, frontman intro and personal notes for each musician.</p>
 </article>
 <article class="card">
-<video src="video5.MP4" autoplay muted loop playsinline></video>
+<video src="video5.MP4" autoplay muted loop playsinline aria-label="Monitor"></video>
 <h2>Monitor</h2>
-<p>Each musician can send notifications to the engineer to fix their own mix. The engineer also gets the night’s setlist with band annotations.</p>
+<p>Share a code or QR with the engineer. Send Quick Mix, Help or Call Attention, and he sees who needs what by name and instrument.</p>
 </article>
 </main>
-<div class="pricing">
-<h2>Pricing per band</h2>
-<p>Monthly $17.99 USD<br>3 months $44.99 USD<br>Pay per gig $7.99 USD<br>One price for the whole band, up to 6 musicians.</p>
-<a class="btn" href="pricing.html">See pricing</a>
+
+<section class="section" id="features">
+<p class="small">Everything in one place</p>
+<h2>From choosing songs to the last note</h2>
+<p class="lead">SetHit keeps the whole band on the same page before the gig, during rehearsal and while you play.</p>
+<div class="features">
+<article class="feature">
+<p class="num">01</p><h3>Find songs</h3>
+<ul>
+<li>Search songs and artists by popularity, title, artist or genre</li>
+<li>Ranked by crowd energy</li>
+<li>Hear a sample and save songs for rehearsal</li>
+<li>Decide which songs and artists to bring into your repertoire</li>
+</ul>
+</article>
+<article class="feature">
+<p class="num">02</p><h3>Rehearse</h3>
+<ul>
+<li>Rehearsal calendar with date, time and place</li>
+<li>Ready / Learning status per song</li>
+<li>Shared version links, so everyone practices the same version</li>
+<li>Saved songs ready for the next rehearsal</li>
+</ul>
+</article>
+<article class="feature">
+<p class="num">03</p><h3>Build the show</h3>
+<ul>
+<li>Gig calendar with date and time</li>
+<li>Venue and location links for Waze / Google Maps</li>
+<li>Synced setlists and multiple sets, drag to reorder</li>
+<li>Smart Order and energy flow</li>
+<li>Notes for each song, current and next song</li>
+</ul>
+</article>
+<article class="feature">
+<p class="num">04</p><h3>Play live</h3>
+<ul>
+<li>Lyrics teleprompter for every song</li>
+<li>Follow Leader, auto-scroll and tap anywhere to pause</li>
+<li>Metronome and tempo per song, with tap tempo</li>
+<li>Frontman intro with year, album and suggested intro text</li>
+<li>Personal notes for each musician</li>
+</ul>
+</article>
+<article class="feature monitor">
+<p class="num">05</p><h3>Monitor</h3>
+<ul>
+<li>Share a code or QR with the engineer, no account needed</li>
+<li>Send Quick Mix + / −, Help or Call Attention</li>
+<li>The engineer sees who needs what by name and instrument</li>
+<li>He replies Understood or Done</li>
+<li>The engineer’s setlist includes song notes from the band</li>
+</ul>
+</article>
+<article class="feature">
+<p class="num">06</p><h3>Whole band</h3>
+<ul>
+<li>Each member recognized on their own device</li>
+<li>Everyone synced on phone, tablet or computer</li>
+<li>English / Spanish</li>
+<li>Up to 6 musicians</li>
+<li>One price per band, not per musician</li>
+</ul>
+</article>
 </div>
+</section>
+
+<section class="section" id="pricing">
+<p class="small">Pricing per band</p>
+<h2>One price for the whole band</h2>
+<p class="lead">Per band, up to 6 musicians. Prices in USD; checkout may show your local currency.</p>
+<div class="pricing-grid">
+<article class="plan"><h3>Monthly</h3><p class="price">$17.99 <small>USD / month</small></p><p>For bands playing and rehearsing every month.</p></article>
+<article class="plan"><h3>3 Months</h3><p class="price">$44.99 <small>USD / 3 months</small></p><p>Save $8.98 compared with paying monthly.</p></article>
+<article class="plan"><h3>Pay Per Gig</h3><p class="price">$7.99 <small>USD / gig</small></p><p>One payment, no auto-renewal. Unlocks SetHit for 48 hours for one gig.</p></article>
+</div>
+<a class="btn" href="pricing.html">See pricing</a>
+</section>
+
+<section class="section">
+<p class="small">Questions</p>
+<h2>Before the gig</h2>
+<div class="faq">
+<details><summary>Does each musician pay?</summary><p>No. The price is per band, for up to 6 musicians.</p></details>
+<details><summary>Does the engineer need an account?</summary><p>No. Share the Monitor code or QR and the engineer can see the setlist, band song notes and mix requests.</p></details>
+<details><summary>Does everyone see the same version?</summary><p>Yes. Version links are shared with the band, so everyone practices the same version.</p></details>
+<details><summary>Is SetHit a digital service?</summary><p>Yes. SetHit is a subscription web app delivered online. No physical products are sold or shipped.</p></details>
+</div>
+</section>
+
+<section class="section">
+<div class="cta">
+<h2>Same rehearsal. Same songs. Same version.</h2>
+<p>Open SetHit, bring your band in and keep everyone connected from rehearsal to showtime.</p>
+<a class="btn" href="SETHIT-PG-NEW-BAND-FIXED8.html">Open the App</a>
+</div>
+</section>
+
 <footer>
 <div><a href="pricing.html">Pricing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a></div>
 <div>Contact: <a href="mailto:eduardo@sethitapp.com">eduardo@sethitapp.com</a></div>
