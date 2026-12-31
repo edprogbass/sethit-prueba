@@ -3463,7 +3463,8 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }
   function renderSetLists(){
     var box=document.getElementById('setLists'); if(!box) return; box.innerHTML='';
-    var sets={}; try{ var st=JSON.parse(localStorage.getItem('sethit-setlist-v1')||'null'); if(st&&st.sets) sets=st.sets; }catch(e){}
+    var sets={}; try{ var _slug=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-');
+      var st=JSON.parse(localStorage.getItem('sethit-setlist-v1'+(_slug?'-'+_slug:''))||'null'); if(st&&st.sets) sets=st.sets; }catch(e){}
     var keys=Object.keys(sets).map(Number).sort(function(x,y){ return x-y; });
     if(!keys.length){ var p=document.createElement('p'); p.style.cssText='color:#a9a7b8;font-size:13px;margin:0'; p.textContent=T('noLists'); box.appendChild(p); return; }
     keys.forEach(function(n){ var d=document.createElement('div'); d.style.cssText='background:#14141d;border:1px solid #2a2a3d;border-radius:14px;padding:12px;font-size:14px;font-weight:700'; d.textContent='Set '+n+' · '+((sets[n]||[]).length)+' '+T('songs'); box.appendChild(d); });
@@ -3561,7 +3562,13 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_permissions'); }catch(e){} }
   function can(area){ if(isLeader()) return true; var p=perms()[area];
     if(p==='all'||p===undefined) return true;
-    if(Array.isArray(p)) return p.some(function(n){ return String(n).trim().toLowerCase()===myName().toLowerCase(); });
+    if(Array.isArray(p)){
+      var mem=members().map(function(m){ return String(m.name||'').trim().toLowerCase(); });
+      if(mem.indexOf(myName().toLowerCase())<0) return true;
+      var valid=p.filter(function(n){ return mem.indexOf(String(n).trim().toLowerCase())>=0; });
+      if(!valid.length) return true;
+      return valid.some(function(n){ return String(n).trim().toLowerCase()===myName().toLowerCase(); });
+    }
     return true; }
   function chip(label,on,disabled,onclick){
     var b=document.createElement('button'); b.type='button'; b.textContent=label; b.disabled=!!disabled;
