@@ -3293,9 +3293,10 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   function downloadFromCloud(auto, btn){
     if(btn){ btn.textContent='Downloading...'; btn.disabled=true; }
     fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){
-      var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()==='echoes of prog'; });
+      var myBand=''; try{ myBand=(localStorage.getItem('sethit_band_name')||'').trim(); }catch(e){}
+      var rows=(all||[]).filter(function(x){ return x && x.band && myBand && String(x.band).trim().toLowerCase()===myBand.toLowerCase(); });
       if(!rows.length){
-        if(!auto) alert('Cloud is empty for Echoes of Prog');
+        if(!auto) alert('Cloud is empty for '+(myBand||'this band'));
         if(btn){ btn.textContent='Download'; btn.disabled=false; }
         return;
       }
@@ -3304,9 +3305,9 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
       if(auto && cloudIsOnlySeed) { if(btn){ btn.textContent='Download'; btn.disabled=false; } return; }
       try{
         var toDel=[];
-        for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && k!=='sethit_band_name') toDel.push(k); }
+        var keep={'sethit_band_name':1,'sethit_language':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_band_code':1,'sethit_my_bands':1};
+        for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && !keep[k]) toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        localStorage.setItem('sethit_band_name','Echoes of Prog');
         rows.forEach(function(row){ if(row&&row.key) try{ localStorage.setItem(row.key,row.value); }catch(e){} });
       }catch(e){}
       if(auto){
