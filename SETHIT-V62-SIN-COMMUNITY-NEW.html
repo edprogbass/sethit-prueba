@@ -1454,7 +1454,8 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
 
 <script>
 (function(){
-  var KEY='sethit-setlist-v1';
+  var _bandSlug=''; try{ _bandSlug=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'); }catch(e){}
+  var KEY='sethit-setlist-v1'+(_bandSlug?'-'+_bandSlug:'');
   var list=document.querySelector('.setlist-list');
   var list=document.querySelector('.setlist-list');
   // Master = canciones practicadas (Rehearsal); si aun no hay, de Saved. Sin demos.
@@ -1482,8 +1483,11 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function purgeSets(){ if(!Object.keys(byId).length) return; Object.keys(state.sets).forEach(function(k){ state.sets[k]=(state.sets[k]||[]).filter(function(id){ return !!byId[String(id)]; }); }); }
   var state={cur:1,sets:{1:[],2:[]},notes:{}};
   try{var saved=JSON.parse(localStorage.getItem(KEY)); if(saved&&saved.sets){state.sets=saved.sets; state.cur=saved.cur||1;}}catch(e){}
+  try{ if(_bandSlug && (!saved||!saved.sets)){ var _old=JSON.parse(localStorage.getItem('sethit-setlist-v1')||'null');
+    if(_old&&_old.sets){ var _ids=[]; Object.keys(_old.sets).forEach(function(k){ (_old.sets[k]||[]).forEach(function(id){ _ids.push(String(id)); }); });
+      if(_ids.length && _ids.every(function(id){ return !!byId[id]; })){ state.sets=_old.sets; state.cur=_old.cur||1; saved=_old; } } } }catch(e){}
   try{var pn=JSON.parse(localStorage.getItem('sethit-personal-notes')||'null'); if(pn&&typeof pn==='object') state.notes=pn; else if(saved&&saved.notes){state.notes=saved.notes;}}catch(e){ if(saved&&saved.notes) state.notes=saved.notes; } if(!state.notes) state.notes={};
-  try{var bk=JSON.parse(localStorage.getItem('sethit-setlist-backup-v1')||'null'); if((!saved||!saved.sets)&&bk&&bk.sets){var hasBk=false; Object.keys(bk.sets).forEach(function(k){ if((bk.sets[k]||[]).length) hasBk=true; }); if(hasBk){state.sets=bk.sets; state.cur=bk.cur||1;}}}catch(e){}
+  try{var bk=JSON.parse(localStorage.getItem('sethit-setlist-backup-v1'+(_bandSlug?'-'+_bandSlug:''))||'null'); if((!saved||!saved.sets)&&bk&&bk.sets){var hasBk=false; Object.keys(bk.sets).forEach(function(k){ if((bk.sets[k]||[]).length) hasBk=true; }); if(hasBk){state.sets=bk.sets; state.cur=bk.cur||1;}}}catch(e){}
   // v60: auto-notification when the setlist actually changes. save() runs on
   // every render (and on notes edits), so we compare the song lists and
   // debounce 3s, collapsing a burst (multi-add, drag) into one notification.
@@ -1552,7 +1556,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
     });
   }
   var sheet=document.getElementById('sheet'), back=document.getElementById('sheetBack'), pickList=document.getElementById('pickList');
-  function save(){try{localStorage.setItem('sethit-personal-notes',JSON.stringify(state.notes||{}));}catch(e){} try{var c={cur:state.cur,sets:state.sets,notes:{}}; localStorage.setItem(KEY,JSON.stringify(c)); var hasSong=false; Object.keys(state.sets||{}).forEach(function(k){ if((state.sets[k]||[]).length) hasSong=true; }); if(hasSong) localStorage.setItem('sethit-setlist-backup-v1',JSON.stringify(c));}catch(e){} setlistNotifyMaybe(); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY(KEY); }catch(e){} }
+  function save(){try{localStorage.setItem('sethit-personal-notes',JSON.stringify(state.notes||{}));}catch(e){} try{var c={cur:state.cur,sets:state.sets,notes:{}}; localStorage.setItem(KEY,JSON.stringify(c)); var hasSong=false; Object.keys(state.sets||{}).forEach(function(k){ if((state.sets[k]||[]).length) hasSong=true; }); if(hasSong) localStorage.setItem('sethit-setlist-backup-v1'+(_bandSlug?'-'+_bandSlug:''),JSON.stringify(c));}catch(e){} setlistNotifyMaybe(); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY(KEY); }catch(e){} }
   // Recomendaciones: CADA set guarda su propio orden original, asi al volver a presionar
   // siempre regresa al orden de ESE set, no al de otro set.
   var recoBySet={}, recoBtns={};
