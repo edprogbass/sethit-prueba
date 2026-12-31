@@ -4131,4 +4131,22 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }catch(e){}
 })();
 </script>
+
+<script>
+/* NAV ACTIVO: la pestaña en rojo sigue a la página visible. */
+(function(){
+  var MAP=[['page-search',0],['page-reh',1],['page-setlist',2],['page-mon',3],['page-com',4]];
+  function sync(){
+    var btns=document.querySelectorAll('nav button'); if(btns.length<5) return;
+    for(var i=0;i<MAP.length;i++){
+      var el=document.getElementById(MAP[i][0]);
+      if(el && !el.hidden){
+        btns.forEach(function(b,j){ b.classList.toggle('active', j===MAP[i][1]); });
+        return;
+      }
+    }
+  }
+  sync(); setInterval(sync,300);
+})();
+</script>
 </body></html>
