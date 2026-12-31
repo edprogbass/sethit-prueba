@@ -3685,4 +3685,24 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }catch(e){}
 })();
 </script>
+
+<script>
+/* Display clean band name without #code. Code stays internal for identity/payment. */
+(function(){
+  function clean(){
+    try{
+      var internal=(localStorage.getItem('sethit_band_name')||'').trim();
+      var display=(localStorage.getItem('sethit_band_display')||'').trim();
+      if(!display && internal) display=internal.replace(/\s+#\d{4}$/,'');
+      if(!display) return;
+      var el=document.getElementById('bandName');
+      if(el && el.textContent!==display) el.textContent=display;
+      if(internal && internal!==display){
+        document.querySelectorAll('.band,.band-name,#monBand,#monitorBand').forEach(function(n){ if(n.textContent && n.textContent.trim()===internal) n.textContent=display; });
+      }
+    }catch(e){}
+  }
+  clean(); setInterval(clean,1000);
+})();
+</script>
 </body></html>
