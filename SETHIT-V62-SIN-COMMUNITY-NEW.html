@@ -3861,7 +3861,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
    'All saved songs are already in this set.':'Todas las canciones guardadas ya están en este set.',
    'This set is empty — tap + to add songs from Rehearsal.':'Este set está vacío: toca + para agregar canciones del Ensayo.',
    'No songs in this set yet.':'Todavía no hay canciones en este set.',
-   'Notes…':'Notas…'
+   'Notes…':'Notas…','Notes...':'Notas...'
   };
   var EN={}; Object.keys(ES).forEach(function(k){ EN[ES[k]]=k; });
   var DAYS={Sun:'dom',Mon:'lun',Tue:'mar',Wed:'mié',Thu:'jue',Fri:'vie',Sat:'sáb'};
@@ -3905,7 +3905,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     }
     return t;
   }
-  var SEL='#page-setlist .sub,#page-setlist .gig .label,#page-setlist .gig .saved,#page-setlist .hint,#page-setlist .pop h2,#page-setlist .pos-pill,#page-setlist .legend span,#page-setlist .pills span,#page-setlist .pills b,#page-setlist .chiprow .sg,#page-setlist .summary,#page-setlist .add,#page-setlist .del,#page-setlist .sheet h3,#page-setlist .sheet p,#page-setlist .sheet label,#page-setlist .sheet button,#page-setlist .empty,#page-setlist .sum-row,#sumTitle,#sumSub,#sumTotal,#gigDate,#popSvg text';
+  var SEL='#page-setlist .sub,#page-setlist .gig .label,#page-setlist .gig .saved,#page-setlist .hint,#page-setlist .pop h2,#page-setlist .pos-pill,#page-setlist .legend span,#page-setlist .pills span,#page-setlist .pills b,#page-setlist .chiprow .sg,#page-setlist .summary,#page-setlist .add,#page-setlist .del,#page-setlist .sheet h3,#page-setlist .sheet p,#page-setlist .sheet label,#page-setlist .sheet button,#page-setlist .empty,#page-setlist .setlist-notes.ph,#page-setlist .sum-row,#sumTitle,#sumSub,#sumTotal,#gigDate,#popSvg text';
   function apply(){
     var es=lang()==='es';
     document.querySelectorAll(SEL).forEach(function(el){
