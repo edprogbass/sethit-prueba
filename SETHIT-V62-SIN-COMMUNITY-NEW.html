@@ -574,7 +574,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 <div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span onclick="try{document.getElementById('rehDateInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%;pointer-events:none">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span><span onclick="try{document.getElementById('rehTimeInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%;pointer-events:none">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Venue"><p class="summary" id="rehSummary"></p></div></div>
 <div style="min-width:0;width:100%">
 <label style="display:flex;align-items:center;gap:8px;background:#0a0a0f;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 14px;margin-bottom:10px"><span style="color:#a9a7b8">🔍</span><input id="rehSearch" placeholder="Search rehearsal songs..." style="background:transparent;outline:none;width:100%;min-height:36px;font-size:15px;font-weight:600;color:#fff;border:none"></label>
-<div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p id="rehViewingAs" style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as Eddy</p></div>
+<div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p id="rehViewingAs" style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as</p></div>
 <h2 style="font-size:20px;font-weight:900;line-height:1.2;margin:16px 0 10px;color:#fff">Songs for this rehearsal (<span id="rehCount">3</span>)</h2>
 <div id="rehSongs" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
 <article class="reh-song"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span style="flex:none;width:28px;height:28px;border-radius:12px;background:#8B5CF6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900">♪</span><div style="flex:1;min-width:0;text-align:left"><p style="font-size:18px;font-weight:800;color:#fff;line-height:1.2;margin:0;white-space:normal">Blackest Eyes</p><p style="font-size:14px;color:#a9a7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 0">Porcupine Tree</p></div><button type="button" style="flex:none;width:36px;height:36px;border-radius:999px;background:#262638;display:flex;align-items:center;justify-content:center;color:#a9a7b8;border:none;font-size:16px">✕</button></div><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="reh-status" style=""><span class="reh-dot" style="background:#EF4444;opacity:0.35;"></span><span style="font-size:13px;line-height:1;">Not Started</span></button><button type="button" class="reh-status" style=""><span class="reh-dot" style="background:#FACC15;opacity:0.35;"></span><span style="font-size:13px;line-height:1;">Learning</span></button><button type="button" class="reh-status on" style="border-color:#22C55E;border-width:2px;"><span class="reh-dot" style="background:#22C55E;opacity:1;box-shadow:0 0 12px #22C55E;"></span><span style="font-size:13px;line-height:1;font-weight:800;color:#fff">Ready</span></button></div><div style="display:flex;align-items:center;gap:8px;margin-top:12px;width:100%;min-width:0"><a href="#" style="flex:1 1 0;min-width:0;height:40px;border-radius:999px;background:#1E2B1E;border:1px solid #22C55E;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:13px;font-weight:700;color:#BEF264;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Watch version · Porcupine Tree - Blackest Eyes</span></a><button type="button" style="flex:none;font-size:13px;color:#A9A7B8;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;background:none;border:none;cursor:pointer">Edit link</button></div></article>
@@ -624,7 +624,6 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
   <div class="summaryrow"><button class="summary" type="button">View summary</button></div>
   <button class="add" type="button">+ Add Song</button>
   <button class="del" type="button">Delete</button>
-  <p class="hint" style="justify-content:center">Static mockup: songs and graphic are only to preview the design.</p>
 </div>
 <div class="sheet-back" id="sheetBack"></div>
 <div class="sheet" id="sheet"><h3>Add from Saved</h3><p>Tap a song to add it to this set.</p><div id="pickList"></div><button class="close" type="button" id="sheetClose">Close</button></div>
@@ -676,7 +675,6 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 
 
 <button class="backbtn" type="button" id="backBtn">‹ Back to Setlist</button>
-<p class="hint">INTEGRATED v2: Metronome unchanged. Teleprompter: Next in red, no arrow.</p>
 </div>
 <div id="teleScreen">
 <div id="teleScroll">
@@ -728,7 +726,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
     <div class="helplist" id="helplist"></div>
 
     <h2 class="f900" style="margin-top:24px">Quick Mix</h2>
-    <p class="txt13">Sending as <b style="color:#fff">Eddy</b> &middot; Bass.</p>
+    <p class="txt13">Sending as <b style="color:#fff">You</b> &middot; Bass.</p>
 
     <div class="qmlist" id="quickmix"></div>
 
@@ -889,7 +887,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
   function hideToast(){ try{ if(toastEl) toastEl.style.display='none'; }catch(e){} }
   function cloudKeys(){
     var out=[];
-    for(var i=0;i<localStorage.length;i++){ var k=null; try{ k=localStorage.key(i); }catch(e){} if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ var v=_get(k); if(v!==null && v!=='') out.push(k); } }
+    for(var i=0;i<localStorage.length;i++){ var k=null; try{ k=localStorage.key(i); }catch(e){} if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ var v=_get(k); if(v!==null && v!=='') out.push(k); } }
     return out;
   }
   var cloudErr='';
@@ -916,7 +914,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     upsertKey(k, cb||null);
   }
   function saveCloud(k,v){
-    if(k.indexOf('sethit-personal-')===0) return;
+    if(k.indexOf('sethit-personal-')===0 || k==='sethit_my_name' || k==='sethit_my_instrument') return;
     if(v && isPureSeed(v)) return; // solo bloquea ejemplo puro sin letra
     if(!cloudOn()) return;
     if(v==='[]'||v==='{}'){ toast('Kept your cloud copy safe - empty save not uploaded', true); return; }
@@ -975,7 +973,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
         var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal_meta':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1};
-        rows.forEach(function(r){ if(!r||!r.key) return; if(r.key==='sethit_members'){ try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
+        rows.forEach(function(r){ if(!r||!r.key || r.key==='sethit_my_name' || r.key==='sethit_my_instrument') return; if(r.key==='sethit_members'){ try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
           if(_syncKeys[r.key]){ var _dirty=false; try{ _dirty = localStorage.getItem('sethit_dirty_'+r.key)==='1'; }catch(e){} var _migKey='sethit_sync_migrated18_'+r.key; var _migrated=false; try{ _migrated = localStorage.getItem(_migKey)==='1'; }catch(e){} if(!_migrated && (r.key==='sethit_rehearsal_status'||r.key==='sethit_rehearsal_versions') && lv && String(lv).length>2 && !_isSeed){ try{ localStorage.setItem(_migKey,'1'); }catch(e){} upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else if(_dirty){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else { var _lsync=''; try{ _lsync = localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} var _cUp=String(r.updated_at||''); if(String(r.value||'')!==String(lv||'') && (!_lsync || _cUp > _lsync)){ _set(r.key,r.value); pulled=true; } } } else if(lv===null||lv===''||_isSeed||(r.key!=='sethit_members'&&String(r.value||'').length > String(lv||'').length + 50)){ _set(r.key,r.value); pulled=true; } });
         if(_freshMembers){ upsertKey('sethit_members', function(ok){ try{ if(ok) sessionStorage.removeItem('sethit_members_fresh'); }catch(e){} }); }
         if(pulled){ restorePending=false; hideVeil(); /* v58 silent */ location.reload(); return; }
@@ -1089,7 +1087,7 @@ document.getElementById('clearBtn').onclick=function(){ showingSaved=false; save
       var mm=d.match(/^(\d+)[:.]([0-5]?\d)$/);
       if(mm){ ms=(parseInt(mm[1],10)*60+parseInt(mm[2],10))*1000; }
       else if(/^\d+$/.test(d)){ ms=parseInt(d,10)*1000; }
-      if(ms<=0){ errEl.textContent='Use m:ss, e.g. 5:32'; durEl.focus(); return; }
+      if(ms<=0){ ms=210000; }
       var bandEl=document.getElementById('bandName');
       var band=bandEl?bandEl.textContent.trim():'';
       var cover='data:image/svg+xml;utf8,[STRIPPED]';
@@ -1192,7 +1190,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function setMeta(m){ try{ localStorage.setItem('sethit_rehearsal_meta', JSON.stringify(m)); }catch(e){} try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_meta'); }catch(e){} }
   var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var reh = getReh();
-  try{ var _va=document.getElementById('rehViewingAs'); if(_va){ var _nm=''; try{ _nm=localStorage.getItem('sethit_my_name')||''; }catch(e){} _va.textContent='Your progress · Viewing as '+(_nm||'Eddy'); } }catch(e){}
+  try{ var _va=document.getElementById('rehViewingAs'); if(_va){ var _nm=''; try{ _nm=localStorage.getItem('sethit_my_name')||''; }catch(e){} _va.textContent='Your progress · Viewing as '+(_nm||''); } }catch(e){}
   var selectedLibId = null;
   function setSaved(list){ try{ localStorage.setItem('sethit_saved', JSON.stringify(list)); }catch(e){}  try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_saved'); }catch(e){} }
   if(!reh){
@@ -1360,7 +1358,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
         var id = b.getAttribute('data-addlink') || b.getAttribute('data-edit');
         var song = reh.find(function(s){ return String(s.id)===String(id); });
         if(!song) return;
-        var link = prompt('Paste YouTube / Spotify link for this version', song.versionLink||'');
+        var link = prompt((function(){try{return localStorage.getItem('sethit_language')==='es'?'Pega el link de YouTube / Spotify de esta versión':'Paste YouTube / Spotify link for this version';}catch(e){return 'Paste YouTube / Spotify link for this version';}})(), song.versionLink||'');
         if(link===null) return;
         song.versionLink = link.trim();
         song.version = song.version || song.title;
@@ -1513,7 +1511,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   }
   function buildRow(s,i){
     var row=document.createElement('div'); row.className='setlist-row'; row.dataset.id=s.id;
-    row.innerHTML='<div class="setlist-handle"><span>\u283f</span></div><div style="flex:1;min-width:0"><span class="setlist-title"></span><span class="setlist-sub"></span><span class="setlist-notes ph">Notes\u2026</span></div>';
+    row.innerHTML='<div class="setlist-handle"><span>\u283f</span></div><div style="flex:1;min-width:0"><span class="setlist-title"></span><span class="setlist-sub"></span><span class="setlist-notes ph">Notas\u2026</span></div>';
     row.querySelector('.setlist-title').textContent=(i+1)+'. '+s.title;
     row.querySelector('.setlist-sub').textContent=s.band;
     var n=row.querySelector('.setlist-notes');
@@ -1532,7 +1530,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
       n.setAttribute('contenteditable','false');
       var val=n.textContent.trim();
       if(val){ state.notes[s.id]=val; n.textContent=val; n.classList.remove('ph'); }
-      else { delete state.notes[s.id]; n.textContent='Notes\u2026'; n.classList.add('ph'); }
+      else { delete state.notes[s.id]; n.textContent='Notas\u2026'; n.classList.add('ph'); }
       save();
     });
     return row;
@@ -1647,7 +1645,7 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   // Hoja de agregar
   function openSheet(){
     var inSet={}; (state.sets[state.cur]||[]).forEach(function(id){inSet[id]=1;});
-    var avail=master.filter(function(s){return !inSet[s.id];});
+    refreshMaster(); var avail=master.filter(function(s){return !inSet[s.id];});
     pickList.innerHTML='';
     if(!avail.length){var d=document.createElement('div'); d.className='empty'; d.textContent='All saved songs are already in this set.'; pickList.appendChild(d);}
     avail.forEach(function(s){var d=document.createElement('div'); d.className='prow'; d.innerHTML='<span>'+s.title+'<small>'+s.band+'</small></span><span class="padd">+</span>';
@@ -2339,25 +2337,25 @@ var S = {
   mode: 'musician',
   showCode: 'MON-4821',
   engineerConnected: true,
-  sender: { id: 'eddy', name: 'Eddy', role: 'Bass' },
+  sender: { id: 'eddy', name: 'You', role: 'Bass' },
   openHelpId: 'eddy',
   openSongId: 'blackest-eyes',
   openEngSongId: null, // cancion abierta en la copia del ingeniero
   engNotes: {}, // notas del ingeniero por cancion: solo suyas, no tocan las de la banda
   currentSongIndex: 0,
   members: [
-    { id: 'eddy', helpName: 'Eddy', instrument: 'Bass', channel: 'bajo', channelLabel: 'Bass', mixLabel: 'Request Mix for Bass only.' },
-    { id: 'voz', helpName: 'Voz', instrument: 'Voz', channel: 'voz', channelLabel: 'Voice', mixLabel: 'Request Mix for Voz only.' },
-    { id: 'guitarra', helpName: 'Guitarra', instrument: 'Guitarra', channel: 'guitarra', channelLabel: 'Guitar', mixLabel: 'Request Mix for Guitarra only.' },
-    { id: 'teclado', helpName: 'Teclado', instrument: 'Teclado', channel: 'teclado', channelLabel: 'Keys', mixLabel: 'Request Mix for Teclado only.' },
-    { id: 'bateria', helpName: 'Bater\u00eda', instrument: 'Bater\u00eda', channel: 'bateria', channelLabel: 'Drums', mixLabel: 'Request Mix for Bater\u00eda only.' }
+    { id: 'eddy', helpName: 'Tú', instrument: 'Bajo', channel: 'bajo', channelLabel: 'Bajo', mixLabel: 'Pedir mezcla solo para Bajo.' },
+    { id: 'voz', helpName: 'Voz', instrument: 'Voz', channel: 'voz', channelLabel: 'Voz', mixLabel: 'Pedir mezcla solo para Voz.' },
+    { id: 'guitarra', helpName: 'Guitarra', instrument: 'Guitarra', channel: 'guitarra', channelLabel: 'Guitarra', mixLabel: 'Pedir mezcla solo para Guitarra.' },
+    { id: 'teclado', helpName: 'Teclado', instrument: 'Teclado', channel: 'teclado', channelLabel: 'Teclado', mixLabel: 'Pedir mezcla solo para Teclado.' },
+    { id: 'bateria', helpName: 'Bater\u00eda', instrument: 'Bater\u00eda', channel: 'bateria', channelLabel: 'Bater\u00eda', mixLabel: 'Pedir mezcla solo para Bater\u00eda.' }
   ],
   quickMix: [
-    { channel: 'voz', label: 'Voice' },
-    { channel: 'guitarra', label: 'Guitar' },
-    { channel: 'bajo', label: 'Bass' },
-    { channel: 'bateria', label: 'Drums' },
-    { channel: 'teclado', label: 'Keys' },
+    { channel: 'voz', label: 'Voz' },
+    { channel: 'guitarra', label: 'Guitarra' },
+    { channel: 'bajo', label: 'Bajo' },
+    { channel: 'bateria', label: 'Batería' },
+    { channel: 'teclado', label: 'Teclado' },
     { channel: 'click', label: 'Click' },
     { channel: 'general', label: 'General' }
   ],
@@ -2374,16 +2372,20 @@ var S = {
    Antes S estaba fijo en Eddy/Bass + 5 miembros fijos, aunque PG mandara otra banda. */
 window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
   try{
-    var raw = localStorage.getItem('sethit_members'); if(!raw) return;
+    var raw = localStorage.getItem('sethit_members');
+    if(!raw){ var _mn=(localStorage.getItem('sethit_my_name')||'').trim(); var _mi=(localStorage.getItem('sethit_my_instrument')||'').trim();
+      if(_mn && S.members && S.members[0]){ S.members[0].helpName=_mn; if(_mi) S.members[0].instrument=_mi; S.sender={id:S.members[0].id,name:_mn,role:S.members[0].instrument}; S.openHelpId=S.members[0].id;
+        window.__updateSendingAs=function(){ document.querySelectorAll('#page-mon .txt13').forEach(function(el){ if(el.textContent.indexOf('Sending as')>=0||el.textContent.indexOf('Enviando como')>=0){ el.innerHTML='Sending as <b style="color:#fff">'+_mn+'</b> &middot; '+S.members[0].instrument+'.'; } }); }; }
+      return; }
     var mem = JSON.parse(raw); if(!Array.isArray(mem) || !mem.length) return;
     var chMap = {Bass:'bajo', Guitar:'guitarra', Voice:'voz', Voz:'voz', Vocals:'voz', Vocal:'voz', Keys:'teclado', Drums:'bateria', Click:'click', General:'general'};
-    var lblMap = {bajo:'Bass', guitarra:'Guitar', voz:'Voice', teclado:'Keys', bateria:'Drums'};
+    var lblMap = {bajo:'Bajo', guitarra:'Guitarra', voz:'Voz', teclado:'Teclado', bateria:'Batería'}; var _instES={Bass:'Bajo',Voice:'Voz',Vocals:'Voces',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería'};
     function slug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'member'; }
     var _base = mem.map(function(m){
       var inst = m.instrument || 'Bass';
       var ch = chMap[inst] || 'bajo';
       var _leadB = !!m.lead && (inst==='Vocals'||inst==='Voice'||inst==='Voz'||inst==='Vocal'||!!m.vocals);
-      return {id: slug(m.name), helpName: m.name, instrument: inst, channel: ch, channelLabel: _leadB?'Lead Singer':(lblMap[ch]||inst), mixLabel: 'Request Mix for ' + (_leadB?'Lead Singer':inst) + ' only.'};
+      return {id: slug(m.name), helpName: m.name, instrument: (_instES[inst]||inst), channel: ch, channelLabel: _leadB?'Cantante principal':(lblMap[ch]||_instES[inst]||inst), mixLabel: 'Pedir mezcla solo para ' + (_leadB?'Cantante principal':(_instES[inst]||inst)) + '.'};
     });
     // Vocals como un instrumento mas: si alguien trae Vocals prendido y su instrumento principal no es Vocals, se agrega una entrada extra de Vocals para ese miembro. Asi aparece en Quick Mix.
     S.members = [];
@@ -2391,9 +2393,10 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
       S.members.push(b);
       var _orig = mem[_idx] || {};
       var _isVoc = (_orig.instrument==='Vocals'||_orig.instrument==='Voice'||_orig.instrument==='Voz'||_orig.instrument==='Vocal');
-      if(_orig.vocals && !_isVoc){ var _leadV=!!_orig.lead; S.members.push({id: b.id+'-vocals', helpName: b.helpName, instrument: 'Vocals', channel: _leadV?'voz-lead':'voz', channelLabel: _leadV?'Lead Singer':'Vocals', mixLabel: 'Request Mix for '+(_leadV?'Lead Singer':'Vocals')+' only.'}); }
+      if(_orig.vocals && !_isVoc){ var _leadV=!!_orig.lead; S.members.push({id: b.id+'-vocals', helpName: b.helpName, instrument: 'Voces', channel: _leadV?'voz-lead':'voz', channelLabel: _leadV?'Cantante principal':'Voces', mixLabel: 'Pedir mezcla solo para '+(_leadV?'Cantante principal':'Voces')+'.'}); }
     });
-    var me = S.members[0];
+    var _myN=''; try{ _myN=(localStorage.getItem('sethit_my_name')||'').trim().toLowerCase(); }catch(e){}
+    var me = S.members.filter(function(m){ return _myN && String(m.helpName||'').trim().toLowerCase()===_myN; })[0] || S.members[0];
     S.sender = {id: me.id, name: me.helpName, role: me.instrument};
     S.openHelpId = me.id;
     // Quick Mix: los otros instrumentos (unicos) + Click + General al final
@@ -2420,7 +2423,7 @@ function $(sel, root) { return (root || document).querySelector(sel); }
 function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 function currentSong() { return S.setlist[S.currentSongIndex]; }
 function channelLabel(ch) {
-  var m = { voz: 'VOICE', guitarra: 'GUITAR', bajo: 'BASS', bateria: 'DRUMS', teclado: 'KEYS', click: 'CLICK', general: 'ALL' };
+  var m = { voz: 'VOZ', guitarra: 'GUITARRA', bajo: 'BAJO', bateria: 'BATERÍA', teclado: 'TECLADO', click: 'CLICK', general: 'TODO' };
   return m[ch] || ch.toUpperCase();
 }
 function memberActive(memberId) {
@@ -2432,7 +2435,7 @@ function requestActive(memberId, channel, direction) {
   });
 }
 function statusText(st) {
-  return st === 'sent' ? 'Sent' : st === 'acknowledged' ? 'Acknowledged' : st;
+  return st === 'sent' ? 'Enviado' : st === 'acknowledged' ? 'Confirmado' : st;
 }
 
 /* ---------- DIBUJAR: HELP ---------- */
@@ -2481,7 +2484,7 @@ function renderSetlist() {
     var open = S.openSongId === song.id;
     var cues = song.cues.length
       ? song.cues.map(function (c) { return '<li><b>[' + c[0] + ']</b> ' + c[1] + '</li>'; }).join('')
-      : '<li>No cues yet.</li>';
+      : '<li>Todavía no hay señales.</li>';
     return '<div><button class="songrow' + (i === S.currentSongIndex ? ' hot' : '') + '" data-action="select-song" data-song="' + song.id + '">'
       + '<span class="handle f900">&#10247;</span>'
       + '<span class="songmeta"><span class="t">' + song.title + '</span><span class="a">' + song.artist + '</span></span>'
@@ -2489,13 +2492,13 @@ function renderSetlist() {
       + '</button>'
       + '<div class="annot' + (open ? ' open' : '') + '">'
       + '<div class="top2"><div><h3 class="f900">' + song.title + '</h3><p>' + song.artist + '</p></div>'
-      + '<button class="close" data-action="close-annot">Close</button></div>'
-      + '<p class="cap">BAND NOTES</p>'
-      + '<p class="note">' + (song.bandNote || 'No band note yet.') + '</p>'
-      + '<p class="cap">ADD / EDIT BAND NOTE</p>'
+      + '<button class="close" data-action="close-annot">Cerrar</button></div>'
+      + '<p class="cap">NOTAS DE LA BANDA</p>'
+      + '<p class="note">' + (song.bandNote || 'Todavía no hay nota de la banda.') + '</p>'
+      + '<p class="cap">AGREGAR / EDITAR NOTA DE LA BANDA</p>'
       + '<textarea data-band-note="' + song.id + '">' + (song.bandNote || '') + '</textarea>'
-      + '<p class="cap">CUES</p><ul class="cues">' + cues + '</ul>'
-      + '<button class="savebtn" data-action="save-annot" data-song="' + song.id + '">Save annotations</button>'
+      + '<p class="cap">SEÑALES</p><ul class="cues">' + cues + '</ul>'
+      + '<button class="savebtn" data-action="save-annot" data-song="' + song.id + '">Guardar anotaciones</button>'
       + '</div></div>';
   }).join('');
 }
@@ -2512,12 +2515,12 @@ function renderEngSetlist() {
       + '</button>'
       + '<div class="annot' + (open ? ' open' : '') + '">'
       + '<div class="top2"><div><h3 class="f900">' + song.title + '</h3><p>' + song.artist + '</p></div>'
-      + '<button class="close" data-action="close-eng-annot">Close</button></div>'
-      + '<p class="cap">ENGINEER NOTES</p>'
-      + '<p class="note">' + (note || 'No engineer note yet.') + '</p>'
-      + '<p class="cap">ADD / EDIT YOUR NOTE</p>'
-      + '<textarea class="purple" data-eng-note="' + song.id + '" placeholder="e.g. In this venue the voice gets lost +2. Kick drum booms, bring it down 1.">' + note + '</textarea>'
-      + '<button class="savebtn" data-action="save-eng-note" data-song="' + song.id + '">Save engineer note</button>'
+      + '<button class="close" data-action="close-eng-annot">Cerrar</button></div>'
+      + '<p class="cap">NOTAS DEL INGENIERO</p>'
+      + '<p class="note">' + (note || 'Todavía no hay nota del ingeniero.') + '</p>'
+      + '<p class="cap">AGREGAR / EDITAR TU NOTA</p>'
+      + '<textarea class="purple" data-eng-note="' + song.id + '" placeholder="ej. En este lugar la voz se pierde +2. El bombo retumba, bájalo 1.">' + note + '</textarea>'
+      + '<button class="savebtn" data-action="save-eng-note" data-song="' + song.id + '">Guardar nota del ingeniero</button>'
       + '</div></div>';
   }).join('');
 }
@@ -2541,16 +2544,16 @@ function renderNowPlaying() {
 function renderLive() {
   var list = $('#live-list');
   if (!S.requests.length) {
-    list.innerHTML = '<p class="txt13">No live requests.</p>';
+    list.innerHTML = '<p class="txt13">No hay pedidos en vivo.</p>';
   } else {
     list.innerHTML = S.requests.map(function (r) {
       return '<div class="req"><p>' + r.member + ' \u2014 ' + r.label + '</p>'
         + '<p class="meta">' + r.songTitle + ' &middot; ' + statusText(r.status) + '</p>'
         + '<div class="reqbtns">'
         + (r.status === 'acknowledged'
-          ? '<button class="u f900">Understood \u2713</button>'
-          : '<button class="u f900" data-action="request-status" data-request="' + r.id + '" data-status="acknowledged">Understood</button>')
-        + '<button class="d f900" data-action="request-status" data-request="' + r.id + '" data-status="done">Done</button>'
+          ? '<button class="u f900">Entendido \u2713</button>'
+          : '<button class="u f900" data-action="request-status" data-request="' + r.id + '" data-status="acknowledged">Entendido</button>')
+        + '<button class="d f900" data-action="request-status" data-request="' + r.id + '" data-status="done">Hecho</button>'
         + '<button class="c" data-action="request-status" data-request="' + r.id + '" data-status="declined">Can&rsquo;t Now</button>'
         + '</div></div>';
     }).join('');
@@ -2558,10 +2561,9 @@ function renderLive() {
   var n = S.requests.length;
   var btn = $('#stage-btn');
   btn.className = 'stage f900' + (n > 0 ? ' has' : '');
-  btn.textContent = 'Stage Mix \u00a0\u00b7\u00a0 ' + n + ' pending';
+  btn.textContent = 'Stage Mix \u00a0\u00b7\u00a0 ' + n + ' pendientes';
   $('#stage-note').textContent = n > 0
-    ? 'Attention needed \u2014 ' + n + ' request' + (n === 1 ? '' : 's') + ' waiting'
-    : 'No pending requests.';
+    ? 'Atención: ' + n + ' pedidos esperando' : 'No hay pedidos pendientes.';
   $('#stage-banner').style.display = (S.mode === 'engineer' && n > 0) ? '' : 'none'; // solo Engineer y solo cuando se requiere
 }
 
@@ -2587,7 +2589,7 @@ function sendRequest(memberId, channel, direction) {
   if (requestActive(memberId, channel, direction)) return; // ya esta encendida, no duplicar
   S.requests.push({
     id: 'r' + Date.now(), memberId: memberId, member: member.helpName.toUpperCase(),
-    label: 'MY ' + channelLabel(channel) + ' ' + direction,
+    label: 'MI ' + channelLabel(channel) + ' ' + direction,
     channel: channel, direction: direction, kind: 'mix',
     songTitle: currentSong().title, status: 'sent'
   });
@@ -3336,7 +3338,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
 <script>
 window.SETHIT_FORCE_ALL=function(){
   var keys=[];
-  for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k.indexOf('sethit-personal-')!==0){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} if(v!==null && v!=='') keys.push(k); } }
+  for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k.indexOf('sethit-personal-')!==0){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} if(v!==null && v!=='') keys.push(k); } }
   var info='BUSQUEDA PROFUNDA DE JAMBI en todas las llaves:\n';
   var found=0;
   keys.forEach(function(k){
@@ -3391,7 +3393,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   pill.textContent='Auto-sync: esperando';
   document.addEventListener('DOMContentLoaded',function(){ document.body.appendChild(pill); });
   if(document.body) document.body.appendChild(pill);
-  function snap(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0||k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k.indexOf('sethit-personal-')!==0){ try{ o[k]=localStorage.getItem(k); }catch(e){} } } return o; }
+  function snap(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0||k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k.indexOf('sethit-personal-')!==0){ try{ o[k]=localStorage.getItem(k); }catch(e){} } } return o; }
   var prev=snap();
   var upLog=[];
   /* REGISTRO DE BANDA: al dar de alta (?new=1) registrar en Supabase aunque no haya canciones todavia.
@@ -3446,7 +3448,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 (function(){
   var INSTR=['Bass','Guitar','Vocals','Keys','Drums'];
   var LANGS={en:{title:'Settings',sub:'Band members for Monitor. First member is you — your HELP and Sending as.',langLabel:'Language',listsLabel:'My Setlists',openSetlist:'Open Setlist',notifLabel:'Notifications',notifText:'Band change notifications (bell)',bandLabel:'Band',addMember:'+ Add member',saveMembers:'Save members',savedMsg:'Saved — Monitor updated.',monitorSub:'Monitor Settings',you:'You (HELP + Sending as)',member:'Member ',sings:'Also sings — Vocals',del:'Delete member',noLists:'No setlists yet.',songs:'songs',nav:['Search','Rehearsal','Setlist','Monitor','Settings']},
-  es:{title:'Ajustes',sub:'Miembros de la banda para Monitor. El primero eres tú — tu HELP y Sending as.',langLabel:'Idioma',listsLabel:'Mis Setlists',openSetlist:'Abrir Setlist',notifLabel:'Notificaciones',notifText:'Notificaciones de cambios de la banda (campana)',bandLabel:'Banda',addMember:'+ Agregar miembro',saveMembers:'Guardar miembros',savedMsg:'Guardado — Monitor actualizado.',monitorSub:'Ajustes de Monitor',you:'Tú (HELP + Sending as)',member:'Miembro ',sings:'También canta — Vocals',del:'Borrar miembro',noLists:'Todavía no hay setlists.',songs:'canciones',nav:['Buscar','Ensayo','Setlist','Monitor','Ajustes']}};
+  es:{title:'Ajustes',sub:'Miembros de la banda para Monitor. El primero eres tú — tu AYUDA y Enviando como.',langLabel:'Idioma',listsLabel:'Mis Setlists',openSetlist:'Abrir Setlist',notifLabel:'Notificaciones',notifText:'Notificaciones de cambios de la banda (campana)',bandLabel:'Banda',addMember:'+ Agregar miembro',saveMembers:'Guardar miembros',savedMsg:'Guardado — Monitor actualizado.',monitorSub:'Ajustes de Monitor',you:'Tú (AYUDA + Enviando como)',member:'Miembro ',sings:'También canta — Voces',del:'Borrar miembro',noLists:'Todavía no hay setlists.',songs:'canciones',nav:['Buscar','Ensayo','Setlist','Monitor','Ajustes']}};
   function T(k){ var l='en'; try{ l=localStorage.getItem('sethit_language')||'en'; }catch(e){} var d=LANGS[l]||LANGS.en; return (d[k]!==undefined?d[k]:LANGS.en[k]); }
   function applyLang(){
     function set(id,txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
@@ -3469,7 +3471,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   }
   function getMembers(){
     try{ var m=JSON.parse(localStorage.getItem('sethit_members')||'[]'); if(Array.isArray(m)&&m.length) return m; }catch(e){}
-    var n=localStorage.getItem('sethit_my_name')||'Eddy'; var ins=localStorage.getItem('sethit_my_instrument')||'Bass';
+    var n=localStorage.getItem('sethit_my_name')||''; var ins=localStorage.getItem('sethit_my_instrument')||'Bass';
     return [{name:n,instrument:ins}];
   }
   function renderSettings(){
@@ -3543,9 +3545,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 /* LEADER CONTROLS: el lider decide quien mueve Metronome, Teleprompter, Setlist y Rehearsal.
    Chips = integrantes dados de alta (nombre + instrumento). Default: All en los 4. */
 (function(){
-  var AREAS=[['metronome','Metronome'],['teleprompter','Teleprompter'],['setlist','Setlist'],['rehearsal','Rehearsal']];
+  var AREAS=[['metronome','Metrónomo'],['teleprompter','Teleprompter'],['setlist','Setlist'],['rehearsal','Ensayo']];
   function members(){ try{ var m=JSON.parse(localStorage.getItem('sethit_members')||'[]'); if(Array.isArray(m)&&m.length) return m; }catch(e){}
-    return [{name:localStorage.getItem('sethit_my_name')||'Leader',instrument:localStorage.getItem('sethit_my_instrument')||'Bass'}]; }
+    return [{name:localStorage.getItem('sethit_my_name')||'Líder',instrument:localStorage.getItem('sethit_my_instrument')||'Bass'}]; }
   function myName(){ return (localStorage.getItem('sethit_my_name')||'').trim(); }
   function isLeader(){ var m=members(); return !myName() || (m[0] && String(m[0].name||'').trim().toLowerCase()===myName().toLowerCase()); }
   function perms(){ try{ var p=JSON.parse(localStorage.getItem('sethit_permissions')||'null'); if(p&&typeof p==='object') return p; }catch(e){}
@@ -3566,7 +3568,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var box=document.getElementById('setPerms'); if(!box) return;
     var mem=members(), p=perms(), lead=isLeader();
     var sub=document.getElementById('setPermSub');
-    if(sub) sub.textContent=lead?'Who can move each control. Tap names, or All.':'Set by the band leader. View only.';
+    if(sub) sub.textContent=lead?'Quién puede mover cada control. Toca nombres, o Todos.':'Lo define el líder de la banda. Solo lectura.';
     box.innerHTML='';
     AREAS.forEach(function(a){
       var area=a[0], val=p[area]===undefined?'all':p[area];
@@ -3575,10 +3577,10 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       var t=document.createElement('div'); t.textContent=a[1];
       t.style.cssText='font-size:14px;font-weight:800;margin-bottom:10px'; card.appendChild(t);
       var row=document.createElement('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
-      row.appendChild(chip('All',val==='all',!lead,function(){ var np=perms(); np[area]='all'; savePerms(np); render(); }));
+      row.appendChild(chip('Todos',val==='all',!lead,function(){ var np=perms(); np[area]='all'; savePerms(np); render(); }));
       mem.forEach(function(m,idx){
         var nm=String(m.name||'').trim(); if(!nm) return;
-        var inst=m.instrument||''; if(inst==='Voice'||inst==='Voz') inst='Vocals';
+        var inst=m.instrument||''; if(inst==='Voice'||inst==='Voz') inst='Vocals'; inst=({Bass:'Bajo',Guitar:'Guitarra',Vocals:'Voces',Keys:'Teclado',Drums:'Batería'})[inst]||inst;
         var on=(val==='all')||(Array.isArray(val)&&val.indexOf(nm)>=0)||idx===0;
         row.appendChild(chip(nm+(inst?' · '+inst:''),on,!lead||idx===0,function(){
           var np=perms(); var cur=np[area];
@@ -3595,7 +3597,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(!d){ d=document.createElement('div'); d.id='permToast';
       d.style.cssText='position:fixed;left:16px;right:16px;bottom:110px;z-index:9999;background:#262638;color:#fff;border:1px solid #ff3b30;border-radius:14px;padding:13px 15px;font-size:14px;font-weight:700;text-align:center;font-family:Space Grotesk,Arial,sans-serif';
       document.body.appendChild(d); }
-    d.textContent='Only selected members can move '+area+'. Ask the band leader.';
+    d.textContent='Solo los miembros elegidos pueden mover '+({metronome:'el metrónomo',teleprompter:'el teleprompter',setlist:'el setlist',rehearsal:'Ensayo'})[area]+'. Pregúntale al líder de la banda.';
     d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){ d.style.display='none'; },2600);
   }
   var RULES=[
@@ -3694,6 +3696,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       var internal=(localStorage.getItem('sethit_band_name')||'').trim();
       var display=(localStorage.getItem('sethit_band_display')||'').trim();
       if(!display && internal) display=internal.replace(/\s+#\d{4}$/,'');
+      try{ if(display==='My Band' && (localStorage.getItem('sethit_language')||'en')==='es') display='Mi Grupo'; }catch(e){}
       if(!display) return;
       var el=document.getElementById('bandName');
       if(el && el.textContent!==display) el.textContent=display;
@@ -3703,6 +3706,428 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     }catch(e){}
   }
   clean(); setInterval(clean,1000);
+})();
+</script>
+
+<script>
+/* TRADUCCION PG1 BUSCAR: un solo archivo, EN/ES. Generos quedan igual, solo All -> Todos. */
+(function(){
+  var ES={
+    'Let’s find the song people love most':'Encontremos la canción que más ama la gente',
+    'Genre ▾':'Género ▾','Search':'Buscar','Clear':'Limpiar','Original':'Original','Download':'Descargar','Downloading...':'Descargando...',
+    'All':'Todos','Sample':'Muestra','Playing':'Sonando','Save':'Guardar','Remove':'Quitar','Saving…':'Guardando…',
+    'Searching…':'Buscando…','No results. Try another song, artist or genre.':'Sin resultados. Prueba otra canción, artista o género.',
+    "Couldn't connect to iTunes from this browser. Open this page in Safari, not inside another app.":'No se pudo conectar a iTunes desde este navegador. Abre esta página en Safari, no dentro de otra app.',
+    'Original song':'Canción original','Song name':'Nombre de la canción','Duration (m:ss)':'Duración (m:ss)','Cancel':'Cancelar','Add song':'Agregar canción',
+    'Write the song name':'Escribe el nombre de la canción','Use m:ss, e.g. 5:32':'Usa m:ss, ej. 5:32',
+    'Saved (back to Search)':'Guardadas (volver a Buscar)',
+    'You have not saved any yet. Tap Save on a searched song and it appears here.':'Todavía no guardaste ninguna. Toca Guardar en una canción buscada y aparece aquí.'
+  };
+  var EN={}; Object.keys(ES).forEach(function(k){ EN[ES[k]]=k; });
+  function lang(){ try{return localStorage.getItem('sethit_language')||'en';}catch(e){return 'en';} }
+  function trText(t,es){
+    var map=es?ES:EN; if(map[t]) return map[t];
+    if(es){
+      t=t.replace(/^Results for "(.+)" — showing (\d+) of (\d+) · click Search again to rotate$/,'Resultados para "$1": mostrando $2 de $3 · toca Buscar otra vez para rotar');
+      t=t.replace(/^Genre: (.+?) — (by Deezer rank · )?showing (\d+) of (\d+) · click Search again to rotate( · Supabase)?$/,'Género: $1: $2mostrando $3 de $4 · toca Buscar otra vez para rotar$5').replace('by Deezer rank · ','por rank de Deezer · ');
+      t=t.replace(/^Saved — (\d+) songs · recorded only$/,'Guardadas: $1 canciones');
+      t=t.replace(/^Saved — 0 songs$/,'Guardadas: 0 canciones');
+      t=t.replace(/^Deezer rank /,'Rank de Deezer ');
+    }else{
+      t=t.replace(/^Resultados para "(.+)": mostrando (\d+) de (\d+) · toca Buscar otra vez para rotar$/,'Results for "$1" — showing $2 of $3 · click Search again to rotate');
+      t=t.replace(/^Género: (.+?): (por rank de Deezer · )?mostrando (\d+) de (\d+) · toca Buscar otra vez para rotar( · Supabase)?$/,'Genre: $1 — $2showing $3 of $4 · click Search again to rotate$5').replace('por rank de Deezer · ','by Deezer rank · ');
+      t=t.replace(/^Guardadas: (\d+) canciones$/,'Saved — $1 songs · recorded only');
+      t=t.replace(/^Rank de Deezer /,'Deezer rank ');
+    }
+    return t;
+  }
+  function apply(){
+    var es=lang()==='es';
+    var input=document.querySelector('#page-search .pill input');
+    if(input) input.placeholder=es?'Escribe canción o artista o busca por género':'Type song or artist or search Genre';
+    var edit=document.getElementById('bandEditBtn'); if(edit) edit.title=es?'Editar nombre de la banda':'Edit band name';
+    var bn=document.getElementById('bandName'); if(bn){ if(es && bn.textContent==='My Band') bn.textContent='Mi Grupo'; if(!es && bn.textContent==='Mi Grupo') bn.textContent='My Band'; }
+    var saved=document.getElementById('savedBtn');
+    if(saved){ if(es && saved.textContent==='Saved') saved.textContent='Guardadas'; if(!es && saved.textContent==='Guardadas') saved.textContent='Saved'; }
+    document.querySelectorAll('#page-search .band-sub,#page-search button,#page-search .res-head,#page-search .res-rank,#page-search .saved-empty,#origModal .orig-title,#origModal .orig-label,#origModal button,#origModal .orig-err').forEach(function(el){
+      if(el.id==='savedBtn' && (el.textContent==='Guardadas'||el.textContent==='Saved')) return;
+      if(el.classList && el.classList.contains('res-add') && el.hasAttribute('data-save')){
+        if(es && el.textContent==='Saved') el.textContent='Guardada';
+        if(!es && el.textContent==='Guardada') el.textContent='Saved';
+        if(el.textContent==='Guardada'||el.textContent==='Saved') return;
+      }
+      var old=el.textContent; var nw=trText(old,es); if(nw!==old) el.textContent=nw;
+    });
+    var name=document.getElementById('origName'); if(name) name.placeholder=es?'Nombre de la canción':'Song name';
+  }
+  apply(); setInterval(apply,500);
+})();
+</script>
+
+<script>
+/* TRADUCCION PG2 ENSAYO */
+(function(){
+  var ES={'Rehearsal':'Ensayo','Select songs to practice':'Elige canciones para practicar','REHEARSAL DATE':'FECHA DE ENSAYO','VENUE':'LUGAR',
+  'Not Started':'Sin empezar','Learning':'Aprendiendo','Ready':'Lista','Edit link':'Editar link','▶ + Add version link':'▶ + Agregar link de versión',
+  'Available from Library / Setlist — tap to add':'Disponibles de la biblioteca / setlist: toca para agregar','Add to Rehearsal':'Agregar al ensayo',
+  'Delete':'Borrar','Delete?':'¿Borrar?','Cancel':'Cancelar','▾ Save Rehearsal':'▾ Guardar ensayo','Send notification':'Enviar notificación',
+  'Add to Calendar':'Agregar al calendario',"Can't make it":'No puedo ir',"Can't make it - cancelled, tap to undo":'No puedo ir: cancelado, toca para deshacer',
+  'No songs selected for this rehearsal — add from Library below':'No hay canciones para este ensayo: agrega de la biblioteca abajo',
+  'Tap a song in the list below to select it first.':'Toca primero una canción de la lista de abajo para elegirla.',
+  'No recorded songs — save them on Pg 1 with Save and they will appear here':'No hay canciones guardadas: guárdalas en Pg. 1 con Guardar y aparecen aquí'};
+  var EN={}; Object.keys(ES).forEach(function(k){EN[ES[k]]=k;});
+  var DAYS={Mon:'lun',Tue:'mar',Wed:'mié',Thu:'jue',Fri:'vie',Sat:'sáb',Sun:'dom'};
+  var MON={Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',May:'may',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sep',Oct:'oct',Nov:'nov',Dec:'dic'};
+  function lang(){try{return localStorage.getItem('sethit_language')||'en';}catch(e){return 'en';}}
+  function dateTr(t,es){
+    if(es){ Object.keys(DAYS).forEach(function(k){t=t.replace(new RegExp('^'+k+', '),DAYS[k]+', ');}); Object.keys(MON).forEach(function(k){t=t.replace(new RegExp('(^|, )'+k+' '),'$1'+MON[k]+' ');}); }
+    else{ Object.keys(DAYS).forEach(function(k){t=t.replace(new RegExp('^'+DAYS[k]+', '),k+', ');}); Object.keys(MON).forEach(function(k){t=t.replace(new RegExp('(^|, )'+MON[k]+' '),'$1'+k+' ');}); }
+    return t;
+  }
+  function tr(t,es){
+    var map=es?ES:EN; if(map[t])return map[t];
+    if(es){
+      t=t.replace(/^(\d+) of (\d+) Ready · (\d+) Learning · (\d+) Not Started$/,'$1 de $2 Lista · $3 Aprendiendo · $4 Sin empezar');
+      t=t.replace(/^Your progress · Viewing as (.+)$/,'Tu progreso · Viendo como $1');
+      t=t.replace(/^Songs for this rehearsal \((\d+)\)$/,'Canciones para este ensayo ($1)');
+      t=t.replace(/^Watch version · /,'Ver versión · ');
+      t=t.replace(/^Delete "(.+)" from your saved songs\? It will also leave your setlists\.$/,'¿Borrar "$1" de tus canciones guardadas? También sale de tus setlists.');
+      t=t.replace(/ · Can't make it$/,' · No puedo ir');
+    }else{
+      t=t.replace(/^(\d+) de (\d+) Lista · (\d+) Aprendiendo · (\d+) Sin empezar$/,'$1 of $2 Ready · $3 Learning · $4 Not Started');
+      t=t.replace(/^Tu progreso · Viendo como (.+)$/,'Your progress · Viewing as $1');
+      t=t.replace(/^Canciones para este ensayo \((\d+)\)$/,'Songs for this rehearsal ($1)');
+      t=t.replace(/^Ver versión · /,'Watch version · ');
+      t=t.replace(/^¿Borrar "(.+)" de tus canciones guardadas\? También sale de tus setlists\.$/,'Delete "$1" from your saved songs? It will also leave your setlists.');
+      t=t.replace(/ · No puedo ir$/," · Can't make it");
+    }
+    return dateTr(t,es);
+  }
+  function apply(){
+    var es=lang()==='es';
+    var v=document.getElementById('reh-venue'); if(v)v.placeholder=es?'Lugar':'Venue';
+    var s=document.getElementById('rehSearch'); if(s)s.placeholder=es?'Buscar canciones del ensayo...':'Search rehearsal songs...';
+    var card=document.querySelector('#page-reh .rehearsal-card'); if(card)card.setAttribute('aria-label',es?'Progreso del ensayo':'Rehearsal progress');
+    document.querySelectorAll('#page-reh .reh-header h1,#page-reh .reh-header p,#page-reh .reh-header label,#page-reh h2,#page-reh .reh-prog,#rehViewingAs,#rehSummary,#rehDatePill,#page-reh .reh-status span:last-child,#page-reh .reh-version,#page-reh .reh-song a span,#page-reh .reh-lib button,#rehSongs > div p,#rehAvailable > div p,#rehDelBtn,#rehDelSheet h3,#rehDelMsg,#rehDelConfirm,#rehDelCancel,#rehSaveBtn,#rehWaBtn,#rehCalBtn,#rehCancelBtn').forEach(function(el){
+      var old=el.textContent; var nw=tr(old,es); if(nw!==old)el.textContent=nw;
+    });
+  }
+  apply(); setInterval(apply,500);
+})();
+</script>
+
+<script>
+/* IDENTIDAD POR DISPOSITIVO: el nombre guardado puede venir de otra banda (Eddy)
+   y no estar en los miembros de esta (Ed). Manda el miembro de esta banda. */
+(function(){
+  function members(){ try{ var m=JSON.parse(localStorage.getItem('sethit_members')||'[]'); return Array.isArray(m)?m:[]; }catch(e){ return []; } }
+  function resolve(){
+    var mem=members(); if(!mem.length) return '';
+    var mine=''; try{ mine=(localStorage.getItem('sethit_my_name')||'').trim(); }catch(e){}
+    var hit=mem.filter(function(m){ return mine && String(m.name||'').trim().toLowerCase()===mine.toLowerCase(); })[0];
+    return hit ? hit.name : (mem[0].name||'');
+  }
+  function apply(){
+    var name=resolve(); if(!name) return;
+    try{ if((localStorage.getItem('sethit_my_name')||'')!==name) localStorage.setItem('sethit_my_name',name); }catch(e){}
+    var el=document.getElementById('rehViewingAs'); if(!el) return;
+    var es=false; try{ es=localStorage.getItem('sethit_language')==='es'; }catch(e){}
+    var txt=es?('Tu progreso · Viendo como '+name):('Your progress · Viewing as '+name);
+    if(el.textContent!==txt) el.textContent=txt;
+  }
+  apply(); setInterval(apply,500);
+})();
+</script>
+
+<script>
+/* PG3 SETLIST: Setlist y Set se quedan en inglés. */
+(function(){
+  var ES={
+   'Saved':'Guardado','Popularity':'Popularidad','Crowd Energy':'Energía del público',
+   '✦ Smart Order':'✦ Orden inteligente','Best Opener':'Mejor para abrir','Best Closer':'Mejor para cerrar','Energy Flow':'Flujo de energía',
+   'View summary':'Ver resumen','+ Add Song':'+ Agregar canción','Delete':'Borrar','Close':'Cerrar','Cancel':'Cancelar','Save':'Guardar',
+   'Add from Saved':'Agregar de Guardadas','Tap a song to add it to this set.':'Toca una canción para agregarla a este set.',
+   'Show info':'Info del show','Change the venue and the date of this setlist.':'Cambia el lugar y la fecha de este setlist.',
+   'Venue':'Lugar','Date':'Fecha','Address (for Maps / Waze, optional)':'Dirección (para Maps / Waze, opcional)','Starts':'Empieza',
+   'Open in Maps':'Abrir en Maps','Delete?':'¿Borrar?',
+   'GIG · SHOW INFO':'TOCADA · INFO DEL SHOW',
+   '⠿ Drag to reorder · Double tap a song to open its page':'⠿ Arrastra para reordenar · Doble toque para abrir la canción',
+   'Static mockup: songs and graphic are only to preview the design.':'Maqueta estática: las canciones y la gráfica solo son para ver el diseño.',
+   'All saved songs are already in this set.':'Todas las canciones guardadas ya están en este set.',
+   'This set is empty — tap + to add songs from Rehearsal.':'Este set está vacío: toca + para agregar canciones del Ensayo.',
+   'No songs in this set yet.':'Todavía no hay canciones en este set.',
+   'Notes…':'Notas…'
+  };
+  var EN={}; Object.keys(ES).forEach(function(k){ EN[ES[k]]=k; });
+  var DAYS={Sun:'dom',Mon:'lun',Tue:'mar',Wed:'mié',Thu:'jue',Fri:'vie',Sat:'sáb'};
+  var MONS={Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',May:'may',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sep',Oct:'oct',Nov:'nov',Dec:'dic'};
+  var RDAYS={},RMONS={}; Object.keys(DAYS).forEach(function(k){RDAYS[DAYS[k]]=k;}); Object.keys(MONS).forEach(function(k){RMONS[MONS[k]]=k;});
+  var FULL={Sunday:'domingo',Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado'};
+  var RFULL={}; Object.keys(FULL).forEach(function(k){RFULL[FULL[k]]=k;});
+  function lang(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } }
+  function tr(t,es){
+    var map=es?ES:EN; if(map[t]) return map[t];
+    if(es){
+      t=t.replace(/^(\d+) songs · Tap to select · Double tap to open song page$/,'$1 canciones · Toca para elegir · Doble toque para abrir la canción');
+      t=t.replace(/^(\d+) songs · Tap a song to open its sheet$/,'$1 canciones · Toca una canción para abrir su hoja');
+      t=t.replace(/^Position 1 – (\d+)$/,'Posición 1 – $1'); t=t.replace(/^Position —$/,'Posición —');
+      t=t.replace(/^Opener:/,'Abre:'); t=t.replace(/^Peak:/,'Pico:'); t=t.replace(/^Closer:/,'Cierra:');
+      t=t.replace(/^Add songs to see Popularity$/,'Agrega canciones para ver la Popularidad');
+      t=t.replace(/^Delete "(.+)" from Set (\d+)\? It stays in your saved songs\.$/,'¿Borrar "$1" del Set $2? Se queda en tus canciones guardadas.');
+      t=t.replace(/^Delete all of Set (\d+) \((\d+) songs\)\? The set will be gone, its songs stay in your saved songs\.$/,'¿Borrar todo el Set $1 ($2 canciones)? El set desaparece, sus canciones se quedan en tus guardadas.');
+      t=t.replace(/^This is the only set, it can't be deleted\. Add another set with \+ first, or delete its songs one by one\.$/,'Es el único set, no se puede borrar. Agrega otro set con + primero, o borra sus canciones una por una.');
+      t=t.replace(/^Total duration:/,'Duración total:');
+      t=t.replace(/ · Meter /g,' · Compás '); t=t.replace(/ · Niche Score /g,' · Puntaje de nicho ');
+      t=t.replace(/ · (\d+) songs$/,' · $1 canciones');
+      var m=t.match(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d+)$/);
+      if(m) return DAYS[m[1]]+', '+MONS[m[2]]+' '+m[3];
+      Object.keys(FULL).forEach(function(k){ t=t.replace(new RegExp('^'+k+' — '),FULL[k]+' — '); t=t.replace(new RegExp(' · '+k+' · '),' · '+FULL[k]+' · '); });
+    }else{
+      t=t.replace(/^(\d+) canciones · Toca para elegir · Doble toque para abrir la canción$/,'$1 songs · Tap to select · Double tap to open song page');
+      t=t.replace(/^(\d+) canciones · Toca una canción para abrir su hoja$/,'$1 songs · Tap a song to open its sheet');
+      t=t.replace(/^Posición 1 – (\d+)$/,'Position 1 – $1'); t=t.replace(/^Posición —$/,'Position —');
+      t=t.replace(/^Abre:/,'Opener:'); t=t.replace(/^Pico:/,'Peak:'); t=t.replace(/^Cierra:/,'Closer:');
+      t=t.replace(/^Agrega canciones para ver la Popularidad$/,'Add songs to see Popularity');
+      t=t.replace(/^¿Borrar "(.+)" del Set (\d+)\? Se queda en tus canciones guardadas\.$/,'Delete "$1" from Set $2? It stays in your saved songs.');
+      t=t.replace(/^¿Borrar todo el Set (\d+) \((\d+) canciones\)\? El set desaparece, sus canciones se quedan en tus guardadas\.$/,'Delete all of Set $1 ($2 songs)? The set will be gone, its songs stay in your saved songs.');
+      t=t.replace(/^Es el único set, no se puede borrar\. Agrega otro set con \+ primero, o borra sus canciones una por una\.$/,"This is the only set, it can't be deleted. Add another set with + first, or delete its songs one by one.");
+      t=t.replace(/^Duración total:/,'Total duration:');
+      t=t.replace(/ · Compás /g,' · Meter '); t=t.replace(/ · Puntaje de nicho /g,' · Niche Score ');
+      t=t.replace(/ · (\d+) canciones$/,' · $1 songs');
+      var m2=t.match(/^(dom|lun|mar|mié|jue|vie|sáb), (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic) (\d+)$/);
+      if(m2) return RDAYS[m2[1]]+', '+RMONS[m2[2]]+' '+m2[3];
+      Object.keys(RFULL).forEach(function(k){ t=t.replace(new RegExp('^'+k+' — '),RFULL[k]+' — '); t=t.replace(new RegExp(' · '+k+' · '),' · '+RFULL[k]+' · '); });
+    }
+    return t;
+  }
+  var SEL='#page-setlist .sub,#page-setlist .gig .label,#page-setlist .gig .saved,#page-setlist .hint,#page-setlist .pop h2,#page-setlist .pos-pill,#page-setlist .legend span,#page-setlist .pills span,#page-setlist .pills b,#page-setlist .chiprow .sg,#page-setlist .summary,#page-setlist .add,#page-setlist .del,#page-setlist .sheet h3,#page-setlist .sheet p,#page-setlist .sheet label,#page-setlist .sheet button,#page-setlist .empty,#page-setlist .sum-row,#sumTitle,#sumSub,#sumTotal,#gigDate,#popSvg text';
+  function apply(){
+    var es=lang()==='es';
+    document.querySelectorAll(SEL).forEach(function(el){
+      if(el.children.length && !el.matches('.pills span,.legend span')) return;
+      Array.prototype.forEach.call(el.childNodes,function(n){
+        if(n.nodeType!==3) return;
+        var raw=n.textContent, core=raw.trim(); if(!core) return;
+        var out=tr(core,es); if(out!==core) n.textContent=raw.replace(core,out);
+      });
+    });
+    var pill=document.querySelector('#page-setlist .gig .pill');
+    if(pill) Array.prototype.forEach.call(pill.childNodes,function(n){
+      if(n.nodeType!==3) return;
+      if(es) n.textContent=n.textContent.replace('Starts','Empieza'); else n.textContent=n.textContent.replace('Empieza','Starts');
+    });
+    var pin=document.getElementById('gigPin'); if(pin) pin.title=es?'Abrir en Maps':'Open in Maps';
+    var addr=document.getElementById('gigAddressInput'); if(addr) addr.placeholder=es?'Calle, ciudad':'Street, city';
+  }
+  apply(); setInterval(apply,400);
+  /* Traducir en el mismo instante en que Monitor se redibuja (+ / -),
+     para que no flashee el instrumento en ingles. */
+  try{
+    var _root=document.getElementById('page-mon');
+    if(_root && window.MutationObserver){
+      new MutationObserver(function(){ apply(); }).observe(_root,{childList:true,subtree:true});
+    }
+  }catch(e){}
+  document.addEventListener('change',function(e){ if(e.target&&e.target.id==='setLang') setTimeout(apply,50); });
+})();
+</script>
+
+<script>
+/* ENTRAR AL METRONOMO desde Guardadas: tocar la cancion abre su hoja. */
+(function(){
+  document.addEventListener('click',function(e){
+    var card=e.target.closest&&e.target.closest('#page-search .res-card');
+    if(!card||e.target.closest('button')) return;
+    var title=((card.querySelector('.res-title')||{}).textContent||'').trim();
+    var list=[]; try{ list=JSON.parse(localStorage.getItem('sethit_saved')||'[]'); }catch(err){}
+    var s=list.filter(function(x){ return x.trackName===title; })[0];
+    if(!s||!window.openSongPage) return;
+    var meta={}; try{ meta=JSON.parse(localStorage.getItem('sethit-song-'+s.id)||'{}'); }catch(err){}
+    var metro=meta.metro||{};
+    window.openSongPage(String(s.id),{title:s.trackName,band:s.artistName||'',pos:1,total:1,bpm:metro.bpm||120,meterNum:metro.beatsPerBar||4,meterDen:metro.beatUnit||4,album:s.album||'',year:s.year||''});
+  });
+})();
+</script>
+<script>
+/* PG4 CANCION: metronomo + teleprompter. Play/Stop, Click, Tap Tempo,
+   Teleprompter, Follow Leader y Sync se quedan en ingles. */
+(function(){
+  var ES={
+   'METRONOME':'METRÓNOMO','Beat 1 accent':'Acento en el 1','Bars':'Compases','Always on':'Siempre',
+   'Click sound':'Sonido del click','Click track':'Click track','No click track yet':'Todavía no hay click track',
+   'Choose file':'Elegir archivo','▶ Play track':'▶ Tocar track','■ Stop track':'■ Parar track',
+   '▶ + Add click track link':'▶ + Agregar link del click track','Edit link':'Editar link','Delete track':'Borrar track','Link saved':'Link guardado',
+   'FRONTMAN INTRO':'INTRO DEL FRONTMAN','WHAT IT IS ABOUT':'DE QUÉ TRATA','Meaning':'Significado','Edit':'Editar','Save':'Guardar',
+   'One line: what the song is about. Edit the intro below to write or paste the frontman line.':'Una línea: de qué trata la canción. Edita la intro de abajo para escribir o pegar lo que dice el frontman.',
+   'LYRICS FOR TELEPROMPTER':'LETRA PARA TELEPROMPTER','Auto Scroll':'Auto Scroll','Slow':'Lento','Fast':'Rápido',
+   '‹ Back to Setlist':'‹ Volver al Setlist','Tap anywhere to resume':'Toca donde sea para seguir','Tap anywhere to pause':'Toca donde sea para pausar',
+   'Next':'Siguiente','Back':'Volver','Synced ✓':'Sincronizado ✓',
+   'What is this song about…':'De qué trata esta canción…',
+   'What the frontman says before this song…':'Lo que dice el frontman antes de esta canción…',
+   'paste lyrics in edit here':'pega la letra aquí en Editar',
+   'No lyrics yet. Paste them with Edit on the song page.':'Todavía no hay letra. Pégala con Editar en la hoja de la canción.'
+  };
+  var EN={}; Object.keys(ES).forEach(function(k){ EN[ES[k]]=k; });
+  function lang(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } }
+  function tr(t,es){
+    var map=es?ES:EN; if(map[t]) return map[t];
+    if(es){
+      t=t.replace(/^(\d+) of (\d+)$/,'$1 de $2');
+      t=t.replace(/^Beat (\d+) · tap anywhere to pause$/,'Tiempo $1 · toca donde sea para pausar');
+      t=t.replace(/^Bar (\d+) of (\d+) · Beat (\d+) · tap anywhere to pause$/,'Compás $1 de $2 · Tiempo $3 · toca donde sea para pausar');
+      t=t.replace(/^Bars · (\d+)$/,'Compases · $1');
+      t=t.replace(/^File: /,'Archivo: ');
+      t=t.replace(/^Code (\d+)$/,'Código $1');
+    }else{
+      t=t.replace(/^(\d+) de (\d+)$/,'$1 of $2');
+      t=t.replace(/^Tiempo (\d+) · toca donde sea para pausar$/,'Beat $1 · tap anywhere to pause');
+      t=t.replace(/^Compás (\d+) de (\d+) · Tiempo (\d+) · toca donde sea para pausar$/,'Bar $1 of $2 · Beat $3 · tap anywhere to pause');
+      t=t.replace(/^Compases · (\d+)$/,'Bars · $1');
+      t=t.replace(/^Archivo: /,'File: ');
+      t=t.replace(/^Código (\d+)$/,'Code $1');
+    }
+    return t;
+  }
+  var SEL='#songView .pos,#songView .label b,#accentPill,#barsPill,#barsRow .pill,#beatLabel,#songView .clickrow span,#clickTrackStatus,#clickTrackFileBtn,#clickTrackPlayBtn,#clickLinkBtn,#clickLinkEditBtn,#clickTrackDeleteBtn,#songView .aboutlabel,#meaningBtn,#introEditBtn,#meanPanel .small,#autoBtn,#lyricsEditBtn,#songView .speedopt,#backBtn,#teleHint,#teleScreen .speedopt,#teleSyncBtn,#teleNextBtn,#teleExitBtn,#teleScreen .teleCode,#teleLyrics .teleLine';
+  function apply(){
+    var es=lang()==='es';
+    document.querySelectorAll(SEL).forEach(function(el){
+      if(el.id==='teleLyrics') return;
+      if(el.classList.contains('teleLine') && !el.parentNode.classList.contains('ph')) return;
+      Array.prototype.forEach.call(el.childNodes,function(n){
+        if(n.nodeType!==3) return;
+        var raw=n.textContent, core=raw.trim(); if(!core) return;
+        var out=tr(core,es); if(out!==core) n.textContent=raw.replace(core,out);
+      });
+    });
+    ['aboutText','introText','lyricsText'].forEach(function(id){
+      var el=document.getElementById(id); if(!el||!el.classList.contains('ph')) return;
+      var out=tr(el.textContent.trim(),es); if(out!==el.textContent.trim()) el.textContent=out;
+    });
+    var mt=document.getElementById('meaningText');
+    if(mt) mt.placeholder=es?'¿De qué trata esta canción? Una línea…':'What is this song about? One line…';
+  }
+  apply(); setInterval(apply,300);
+  document.addEventListener('change',function(e){ if(e.target&&e.target.id==='setLang') setTimeout(apply,50); });
+})();
+</script>
+
+<script>
+/* PG5 MONITOR. Help, Quick Mix, Call Attention, Understood, Done,
+   Stage Mix e instrumentos se quedan en ingles. */
+(function(){
+  var ES={
+   'This section inform the engineer to help with your mix':'Esta sección le avisa al ingeniero para que te ayude con tu mezcla',
+   'Your Show Code:':'Tu código de show:','Give this code to the engineer so they can join your show.':'Dale este código al ingeniero para que entre a tu show.',
+   'Musician':'Músico','Engineer':'Ingeniero',
+   'Tap a HELP button to open that musician’s options. A HELP button turns white when that musician has an active request.':'Toca un botón AYUDA para abrir las opciones de ese músico. El botón AYUDA se pone blanco cuando ese músico tiene un pedido activo.',
+   "Tap a HELP button to open that musician's options. A HELP button turns white when that musician has an active request.":'Toca un botón AYUDA para abrir las opciones de ese músico. El botón AYUDA se pone blanco cuando ese músico tiene un pedido activo.',
+   'Sending as':'Enviando como',
+   '+ lights up green · − lights up red · Both stay lit until the engineer taps Done. Understood keeps the request lit.':'+ se enciende en verde · − se enciende en rojo · Los dos quedan encendidos hasta que el ingeniero toca Hecho. Entendido mantiene el pedido encendido.',
+   '✓ Connected to show':'✓ Conectado al show',
+   'You are connected as engineer. You can now see the setlist and live requests below.':'Estás conectado como ingeniero. Ya puedes ver el setlist y los pedidos en vivo abajo.',
+   'Use a different code':'Usar otro código','Enter Show Code':'Escribe el código de show','Ask the band for their show code':'Pídele a la banda su código de show','Connect':'Conectar',
+   'Engineer copy':'Copia del ingeniero','same songs · same order':'mismas canciones · mismo orden',
+   'Tonight’s setlist, copied for you. Your notes here are only yours — they don’t change the band’s notes.':'El setlist de esta noche, copiado para ti. Tus notas aquí son solo tuyas, no cambian las notas de la banda.',
+   "Tonight's setlist, copied for you. Your notes here are only yours — they don't change the band's notes.":'El setlist de esta noche, copiado para ti. Tus notas aquí son solo tuyas, no cambian las notas de la banda.',
+   'Green: this song has your engineer note':'Verde: esta canción tiene tu nota de ingeniero','Tap a song to write your note.':'Toca una canción para escribir tu nota.',
+   'NOW PLAYING':'SONANDO AHORA','Next:':'Sigue:','← Previous':'← Anterior','Next →':'Siguiente →','None':'Ninguna',
+   'Live requests':'Pedidos en vivo','Understood keeps the request lit · Done turns it off':'Entendido mantiene el pedido encendido · Hecho lo apaga',
+   'No pending requests.':'No hay pedidos pendientes.','No live requests.':'No hay pedidos en vivo.',
+   'Help':'Ayuda','Understood':'Entendido','Understood ✓':'Entendido ✓','Done':'Hecho','You':'Tú','Bass':'Bajo','Voice':'Voz','Vocals':'Voces','Guitar':'Guitarra','Keys':'Teclado','Drums':'Batería','Lead Singer':'Cantante principal','Active':'Activo','Call Attention — Active · Waiting for engineer':'Call Attention — Activo · Esperando al ingeniero','Call Attention - Need help':'Call Attention - Necesito ayuda',
+   'Call Attention sends an attention alert to the engineer and to the singer.':'Call Attention manda una alerta de atención al ingeniero y al cantante.',
+   'Close':'Cerrar','BAND NOTES':'NOTAS DE LA BANDA','No band note yet.':'Todavía no hay nota de la banda.','ADD / EDIT BAND NOTE':'AGREGAR / EDITAR NOTA DE LA BANDA','CUES':'SEÑALES','No cues yet.':'Todavía no hay señales.','Save annotations':'Guardar anotaciones',
+   'ENGINEER NOTES':'NOTAS DEL INGENIERO','No engineer note yet.':'Todavía no hay nota del ingeniero.','ADD / EDIT YOUR NOTE':'AGREGAR / EDITAR TU NOTA','Save engineer note':'Guardar nota del ingeniero',
+   'Sent':'Enviado','Acknowledged':'Confirmado','Can’t Now':'Ahora no puedo',"Can't Now":'Ahora no puedo',
+   'No setlist yet':'Todavía no hay setlist','Add songs to your setlist':'Añade canciones a tu setlist'
+  };
+  var EN={}; Object.keys(ES).forEach(function(k){ EN[ES[k]]=k; });
+  function lang(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } }
+  function tr(t,es){
+    var map=es?ES:EN; if(map[t]) return map[t];
+    if(es){
+      t=t.replace(/^(HELP|AYUDA) - (.+) - (Bass|Voice|Vocals|Guitar|Keys|Drums)$/,function(m,h,n,i){ return 'AYUDA - '+(n==='You'?'Tú':n)+' - '+({Bass:'Bajo',Voice:'Voz',Vocals:'Voces',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería'})[i]; });
+      t=t.replace(/^Pedir mezcla solo para (Bass|Voice|Vocals|Guitar|Keys|Drums|Lead Singer)\.$/,function(m,i){ return 'Pedir mezcla solo para '+({Bass:'Bajo',Voice:'Voz',Vocals:'Voces',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería','Lead Singer':'Cantante principal'})[i]+'.'; });
+      t=t.replace(/^Session (.+) · This app does not touch your console, it only sends requests\.$/,'Sesión $1 · Esta app no toca tu consola, solo manda pedidos.');
+      t=t.replace(/^Request Mix for (.+) only\.$/,'Pedir mezcla solo para $1.');
+      t=t.replace(/^Stage Mix\s+·\s+(\d+) pending$/,'Stage Mix · $1 pendientes');
+      t=t.replace(/^Attention needed — (\d+) requests? waiting$/,'Atención: $1 pedidos esperando');
+      t=t.replace(/^MY (VOICE|GUITAR|BASS|DRUMS|KEYS|CLICK|ALL) (.+)$/,function(m,ch,d){ return 'MI '+({VOICE:'VOZ',GUITAR:'GUITARRA',BASS:'BAJO',DRUMS:'BATERÍA',KEYS:'TECLADO',CLICK:'CLICK',ALL:'TODO'})[ch]+' '+d; });
+      t=t.replace(/^YOU — MY (VOICE|GUITAR|BASS|DRUMS|KEYS|CLICK|ALL) (.+)$/,function(m,ch,d){ return 'TÚ — MI '+({VOICE:'VOZ',GUITAR:'GUITARRA',BASS:'BAJO',DRUMS:'BATERÍA',KEYS:'TECLADO',CLICK:'CLICK',ALL:'TODO'})[ch]+' '+d; });
+      t=t.replace(/^No setlist yet · (Sent|Acknowledged)$/,function(m,s){ return 'Todavía no hay setlist · '+({Sent:'Enviado',Acknowledged:'Confirmado'})[s]; });
+    }else{
+      t=t.replace(/^(HELP|AYUDA) - (.+) - (Bajo|Voz|Voces|Guitarra|Teclado|Batería)$/,function(m,h,n,i){ return 'HELP - '+(n==='Tú'?'You':n)+' - '+({Bajo:'Bass',Voz:'Voice',Voces:'Vocals',Guitarra:'Guitar',Teclado:'Keys',Batería:'Drums'})[i]; });
+      t=t.replace(/^Pedir mezcla solo para (Bajo|Voz|Voces|Guitarra|Teclado|Batería|Cantante principal)\.$/,function(m,i){ return 'Request Mix for '+({Bajo:'Bass',Voz:'Voice',Voces:'Vocals',Guitarra:'Guitar',Teclado:'Keys',Batería:'Drums','Cantante principal':'Lead Singer'})[i]+' only.'; });
+      t=t.replace(/^Sesión (.+) · Esta app no toca tu consola, solo manda pedidos\.$/,'Session $1 · This app does not touch your console, it only sends requests.');
+      t=t.replace(/^Pedir mezcla solo para (.+)\.$/,'Request Mix for $1 only.');
+      t=t.replace(/^Stage Mix · (\d+) pendientes$/,'Stage Mix  ·  $1 pending');
+      t=t.replace(/^Atención: (\d+) pedidos esperando$/,'Attention needed — $1 requests waiting');
+      t=t.replace(/^MI (VOZ|GUITARRA|BAJO|BATERÍA|TECLADO|CLICK|TODO) (.+)$/,function(m,ch,d){ return 'MY '+({VOZ:'VOICE',GUITARRA:'GUITAR',BAJO:'BASS',BATERÍA:'DRUMS',TECLADO:'KEYS',CLICK:'CLICK',TODO:'ALL'})[ch]+' '+d; });
+      t=t.replace(/^TÚ — MI (VOZ|GUITARRA|BAJO|BATERÍA|TECLADO|CLICK|TODO) (.+)$/,function(m,ch,d){ return 'YOU — MY '+({VOZ:'VOICE',GUITARRA:'GUITAR',BAJO:'BASS',BATERÍA:'DRUMS',TECLADO:'KEYS',CLICK:'CLICK',TODO:'ALL'})[ch]+' '+d; });
+      t=t.replace(/^Todavía no hay setlist · (Enviado|Confirmado)$/,function(m,s){ return 'No setlist yet · '+({Enviado:'Sent',Confirmado:'Acknowledged'})[s]; });
+    }
+    return t;
+  }
+  function apply(){
+    var es=lang()==='es', root=document.getElementById('page-mon'); if(!root) return;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); var nodes=[];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(n){
+      var par=n.parentNode; if(!par||par.tagName==='TEXTAREA'||par.tagName==='SCRIPT') return;
+      if(par.classList&&(par.classList.contains('t')||par.classList.contains('a'))){
+        var _c=n.textContent.trim();
+        if(['No setlist yet','Add songs to your setlist','Todavía no hay setlist','Añade canciones a tu setlist'].indexOf(_c)<0) return;
+      }
+      var raw=n.textContent, core=raw.trim(); if(!core) return;
+      var out=tr(core,es); if(out!==core) n.textContent=raw.replace(core,out);
+    });
+    root.querySelectorAll('textarea[data-eng-note]').forEach(function(ta){
+      ta.placeholder=es?'ej. En este lugar la voz se pierde +2. El bombo retumba, bájalo 1.':'e.g. In this venue the voice gets lost +2. Kick drum booms, bring it down 1.';
+    });
+  }
+  var _alert=window.alert;
+  window.alert=function(msg){
+    if(lang()==='es'){
+      if(msg==='Engineer note saved.') msg='Nota del ingeniero guardada.';
+      if(msg==='Annotations saved.') msg='Anotaciones guardadas.';
+    }
+    return _alert.call(window,msg);
+  };
+  apply(); setInterval(apply,400);
+  document.addEventListener('change',function(e){ if(e.target&&e.target.id==='setLang') setTimeout(apply,50); });
+})();
+</script>
+
+<script>
+/* PG6 AJUSTES: lo que faltaba (Leader Controls y opciones de instrumento). */
+(function(){
+  var ES={'Leader Controls':'Controles del líder','Who can move each control. Tap names, or All.':'Quién puede mover cada control. Toca nombres, o Todos.',
+   'Metronome':'Metrónomo','Rehearsal':'Ensayo','All':'Todos','Bass':'Bajo','Guitar':'Guitarra','Vocals':'Voces','Keys':'Teclado','Drums':'Batería','Voice':'Voz'};
+  var EN={}; Object.keys(ES).forEach(function(k){ EN[ES[k]]=k; });
+  function lang(){ try{ return localStorage.getItem('sethit_language')||'en'; }catch(e){ return 'en'; } }
+  function apply(){
+    var es=lang()==='es', map=es?ES:EN, root=document.getElementById('page-com'); if(!root) return;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); var nodes=[];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(n){
+      var par=n.parentNode; if(!par||par.tagName==='SCRIPT') return;
+      var raw=n.textContent, core=raw.trim(); if(!core) return;
+      var out=map[core];
+      if(!out && es) out=core.replace(/^Leader · (Bass|Guitar|Vocals|Keys|Drums)$/,function(m,i){ return 'Líder · '+ES[i]; })
+                             .replace(/^(.+) · (Bass|Guitar|Vocals|Keys|Drums)$/,function(m,nm,i){ return nm+' · '+ES[i]; });
+      if(!out && !es) out=core.replace(/^Líder · (Bajo|Guitarra|Voces|Teclado|Batería)$/,function(m,i){ return 'Leader · '+EN[i]; })
+                              .replace(/^(.+) · (Bajo|Guitarra|Voces|Teclado|Batería)$/,function(m,nm,i){ return nm+' · '+EN[i]; });
+      if(out && out!==core) n.textContent=raw.replace(core,out);
+    });
+    root.querySelectorAll('option').forEach(function(o){
+      if(o.value==='en'||o.value==='es') return;
+      var t=o.textContent.trim(); if(map[t]) o.textContent=map[t];
+    });
+  }
+  apply(); setInterval(apply,400);
+  try{ var r=document.getElementById('page-com');
+    if(r&&window.MutationObserver) new MutationObserver(function(){ apply(); }).observe(r,{childList:true,subtree:true});
+  }catch(e){}
 })();
 </script>
 </body></html>
