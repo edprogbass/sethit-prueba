@@ -899,13 +899,14 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
         else { bn.parentNode.insertBefore(el, bn.nextSibling); }
       } else { document.body.insertBefore(el, document.body.firstChild); }
     }catch(e){}
-  }
+  } }
   setTimeout(showVersionBanner, 600);
   setTimeout(showVersionBanner, 2000);
   setTimeout(showVersionBanner, 4000);
   setInterval(showVersionBanner, 3000);
 
   function bandName(){ return (_get('sethit_band_name')||'').trim(); }
+  function isEngineerView(){ try{ var q=new URLSearchParams(location.search); return q.get('engview')==='1' || q.get('engineer') || (q.get('myname')||'')==='Engineer' || (_get('sethit_my_name')||'')==='Engineer'; }catch(e){ return false; } }
   function cloudOn(){ return !!bandName(); }
   function toast(msg, keep){ return; /* V62 silencioso */ if(false){
     try{
@@ -920,7 +921,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
       if(toastTimer) clearTimeout(toastTimer);
       if(!keep) toastTimer=setTimeout(hideToast, 5000);
     }catch(e){}
-  }
+  } }
   function hideToast(){ try{ if(toastEl) toastEl.style.display='none'; }catch(e){} }
   function cloudKeys(){
     var out=[];
@@ -929,7 +930,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
   }
   var cloudErr='';
   function setCloudStatus(t){ try{ var el=document.getElementById('cloudStatus'); if(!el){ el=document.createElement('div'); el.id='cloudStatus'; el.style.cssText='text-align:center;font-size:11px;color:#888;margin:2px 0'; var bs=document.querySelector('.band-sub'); if(bs && bs.parentNode) bs.parentNode.insertBefore(el, bs.nextSibling); } el.textContent=t; }catch(e){} }
-  function upsertKey(k, cb){ setCloudStatus('Uploading '+k+' ...');
+  function upsertKey(k, cb){ if(isEngineerView()){ if(cb) cb(false); return; } setCloudStatus('Uploading '+k+' ...');
     var b=bandName(); if(!b){ if(cb) cb(false); return; }
     var body=JSON.stringify({band:b,key:k,value:String(_get(k)),updated_at:new Date().toISOString()});
     var hdr={'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
@@ -951,6 +952,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     upsertKey(k, cb||null);
   }
   function saveCloud(k,v){
+    if(isEngineerView()) return;
     if(k.indexOf('sethit-personal-')===0 || k==='sethit_my_name' || k==='sethit_my_instrument') return;
     if(v && isPureSeed(v)) return; // solo bloquea ejemplo puro sin letra
     if(!cloudOn()) return;
@@ -966,7 +968,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     /* FIX: si cambias de banda (Echoes -> The Third) con el lapiz, _lastSent seguia con los valores viejos
        y poll creia que nada cambio, por eso nunca subia nada como The Third. Al cambiar de banda, vaciar _lastSent. */
     try{ var _bNow=bandName(); if(_bNow!==_lastBand){ _lastBand=_bNow; _lastSent={}; } }catch(e){}
-    if(!cloudOn()||restorePending) return;
+    if(!cloudOn()||restorePending||isEngineerView()) return;
     try{
       var keys=cloudKeys();
       for(var i=0;i<keys.length;i++){
@@ -999,14 +1001,14 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     if(!cloudOn()) return;
     var _keysNow=cloudKeys();
     var _onlySeed=_keysNow.length>0 && _keysNow.every(function(k){ try{ return isPureSeed(_get(k)||''); }catch(e){ return false; } });
-    var localEmpty=_keysNow.length===0 || _onlySeed || (typeof location!=='undefined' && location.search.indexOf('restore=1')>=0);
+    var localEmpty=_keysNow.length===0 || _onlySeed || (typeof location!=='undefined' && (location.search.indexOf('restore=1')>=0 || location.search.indexOf('engview=1')>=0));
     if(localEmpty){ restorePending=true; showVeil(); }
     var _bq=bandName().replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
     fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band,updated_at&band=ilike.'+encodeURIComponent(_bq)+'&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){ var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===bandName().trim().toLowerCase(); });
       rows=Array.isArray(rows)?rows:[];
       if(localEmpty){
         restorePending=false;
-        if(rows.length){ rows.forEach(function(row){ if(row&&row.key) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
+        if(rows.length){ rows.forEach(function(row){ if(row&&row.key && row.key!=='sethit_my_name' && row.key!=='sethit_my_instrument' && row.key.indexOf('sethit-personal-')!==0) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
         var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal':1,'sethit_rehearsal_meta':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1};
@@ -4413,7 +4415,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
      var eng=document.querySelector('[data-view="engineer"]');
      if(pill&&eng&&eng.style.display==='none') pill.click();
    }catch(e){} };
-   lock(); setTimeout(lock,300); setInterval(lock,1000);
+   lock(); setTimeout(lock,300); setInterval(function(){ lock(); try{ if(window.SETHIT_MONITOR_SYNC) window.SETHIT_MONITOR_SYNC(); }catch(e){} },1000);
  }
 }catch(e){} })();
 </script>
