@@ -2489,7 +2489,7 @@ function $(sel, root) { return (root || document).querySelector(sel); }
 function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 function currentSong() { return S.setlist[S.currentSongIndex]; }
 function channelLabel(ch) {
-  var m = { voz: 'VOZ', guitarra: 'GUITARRA', bajo: 'BAJO', bateria: 'BATERÍA', teclado: 'TECLADO', click: 'CLICK', general: 'TODO' };
+  var m = { voz: 'VOCALS', guitarra: 'GUITAR', bajo: 'BASS', bateria: 'DRUMS', teclado: 'KEYS', click: 'CLICK', general: 'ALL' };
   return m[ch] || ch.toUpperCase();
 }
 function memberActive(memberId) {
@@ -2501,7 +2501,7 @@ function requestActive(memberId, channel, direction) {
   });
 }
 function statusText(st) {
-  return st === 'sent' ? 'Enviado' : st === 'acknowledged' ? 'Confirmado' : st;
+  return st === 'sent' ? 'Sent' : st === 'acknowledged' ? 'Acknowledged' : st;
 }
 
 /* ---------- DIBUJAR: HELP ---------- */
@@ -2616,16 +2616,16 @@ function renderLive() {
   var list = $('#live-list');
   var _live = S.requests.filter(function(r){ return r.status!=='done'; });
   if (!_live.length) {
-    list.innerHTML = '<p class="txt13">No hay pedidos en vivo.</p>';
+    list.innerHTML = '<p class="txt13">No live requests.</p>';
   } else {
     list.innerHTML = _live.map(function (r) {
-      return '<div class="req"><p>' + r.member + ' \u2014 ' + r.label + '</p>'
+      return '<div class="req"><p>' + r.member + ' \u2014 ' + (r.kind==='attention' ? 'CALL ATTENTION' : 'MY ' + channelLabel(r.channel||'') + ' ' + (r.direction||'')) + '</p>'
         + '<p class="meta">' + r.songTitle + ' &middot; ' + statusText(r.status) + '</p>'
         + '<div class="reqbtns">'
         + (r.status === 'acknowledged'
-          ? '<button class="u f900">Entendido \u2713</button>'
-          : '<button class="u f900" data-action="request-status" data-request="' + r.id + '" data-status="acknowledged">Entendido</button>')
-        + '<button class="d f900" data-action="request-status" data-request="' + r.id + '" data-status="done">Hecho</button>'
+          ? '<button class="u f900">Understood \u2713</button>'
+          : '<button class="u f900" data-action="request-status" data-request="' + r.id + '" data-status="acknowledged">Understood</button>')
+        + '<button class="d f900" data-action="request-status" data-request="' + r.id + '" data-status="done">Done</button>'
         + '<button class="c" data-action="request-status" data-request="' + r.id + '" data-status="declined">Can&rsquo;t Now</button>'
         + '</div></div>';
     }).join('');
@@ -2633,9 +2633,9 @@ function renderLive() {
   var n = _live.length;
   var btn = $('#stage-btn');
   btn.className = 'stage f900' + (n > 0 ? ' has' : '');
-  btn.textContent = 'Stage Mix \u00a0\u00b7\u00a0 ' + n + ' pendientes';
+  btn.textContent = 'Stage Mix \u00a0\u00b7\u00a0 ' + n + ' pending';
   $('#stage-note').textContent = n > 0
-    ? 'Atención: ' + n + ' pedidos esperando' : 'No hay pedidos pendientes.';
+    ? 'Attention needed \u2014 ' + n + ' requests waiting' : 'No pending requests.';
   $('#stage-banner').style.display = (S.mode === 'engineer' && n > 0) ? '' : 'none'; // solo Engineer y solo cuando se requiere
 }
 
@@ -2661,7 +2661,7 @@ function sendRequest(memberId, channel, direction) {
   if (requestActive(memberId, channel, direction)) return; // ya esta encendida, no duplicar
   S.requests.push({
     id: 'r' + Date.now(), memberId: memberId, member: member.helpName.toUpperCase(),
-    label: 'MI ' + channelLabel(channel) + ' ' + direction,
+    label: 'MY ' + channelLabel(channel) + ' ' + direction,
     channel: channel, direction: direction, kind: 'mix',
     songTitle: ((currentSong()||{}).title||''), status: 'sent'
   });
@@ -4355,7 +4355,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var band=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
  var skip=['sethit_band_name','sethit_band_display','sethit_band_registered','sethit_access','sethit_band_code','sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit-personal-monitor-code','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'];
  var url='https://dhykikjgcklbsvagpncg.supabase.co';
- var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&select=key,value,updated_at',{headers:{apikey:key,Authorization:'Bearer '+key}})
  .then(function(r){return r.json();}).then(function(rows){
   if(!Array.isArray(rows)) return; var ch=false;
@@ -4373,7 +4373,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
 /* FIX38 MONITOR: codigo real por banda + pedidos en vivo con el ingeniero */
 (function(){ try{
  var URL_='https://dhykikjgcklbsvagpncg.supabase.co';
- var KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ var KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  var H={apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json',Prefer:'return=representation,resolution=merge-duplicates'};
  var HG={apikey:KEY_,Authorization:'Bearer '+KEY_};
  function up(band,key,value){ var body=JSON.stringify({band:band,key:key,value:String(value),updated_at:new Date().toISOString()});
