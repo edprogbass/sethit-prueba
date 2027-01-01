@@ -4504,4 +4504,62 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  }
 }catch(e){} })();
 </script>
+
+<script>
+/* FOLLOW LEADER: boton verde Following + posicion del teleprompter por banda */
+(function(){ try{
+ var URL_='https://dhykikjgcklbsvagpncg.supabase.co';
+ var KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ var H={apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json',Prefer:'return=representation,resolution=merge-duplicates'};
+ var HG={apikey:KEY_,Authorization:'Bearer '+KEY_};
+ function following(){ try{ return localStorage.getItem('sethit_follow_leader')==='1'; }catch(e){ return false; } }
+ function band(){ try{ return (localStorage.getItem('sethit_band_name')||'').trim(); }catch(e){ return ''; } }
+ function btn(){ return document.getElementById('teleFollowBtn'); }
+ function paint(){ var b=btn(); if(!b) return; var f=following();
+   b.textContent=f?'Following':'Follow Leader';
+   b.classList.toggle('teleGreen',f); b.classList.toggle('teleYellow',!f); }
+ document.addEventListener('click',function(e){
+   var b=e.target&&e.target.closest?e.target.closest('#teleFollowBtn'):null; if(!b) return;
+   e.preventDefault(); e.stopPropagation();
+   try{ localStorage.setItem('sethit_follow_leader',following()?'0':'1'); }catch(err){}
+   paint(); if(following()) pull();
+ },true);
+ function teleOpen(){ var t=document.getElementById('teleScreen'); return !!(t&&t.classList.contains('open')); }
+ function title(){ var t=document.getElementById('teleTitle'); return t?(t.textContent||'').trim():''; }
+ function norm(x){ return String(x||'').trim().toLowerCase(); }
+ var lastPub='', lastPubAt=0;
+ function publish(){ if(following()||!teleOpen()||!band()||!title()) return;
+   var el=document.getElementById('teleScroll'); if(!el) return;
+   var max=Math.max(1,el.scrollHeight-el.clientHeight);
+   var ratio=Math.max(0,Math.min(1,el.scrollTop/max));
+   var sig=title()+'|'+ratio.toFixed(3);
+   if(sig===lastPub && Date.now()-lastPubAt<3000) return;
+   lastPub=sig; lastPubAt=Date.now();
+   var v=JSON.stringify({title:title(),ratio:ratio,by:(localStorage.getItem('sethit_my_name')||''),at:Date.now()});
+   fetch(URL_+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:H,body:JSON.stringify({band:band(),key:'sethit_tele_state',value:v,updated_at:new Date().toISOString()})}).catch(function(){});
+ }
+ var targetRatio=null;
+ function pull(){ if(!following()||!teleOpen()||!band()) return;
+   var esc=band().replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
+   fetch(URL_+'/rest/v1/sethit_store?band=ilike.'+encodeURIComponent(esc)+'&key=eq.sethit_tele_state&select=value&limit=1',{headers:HG})
+   .then(function(r){ return r.json(); }).then(function(rows){
+     if(!Array.isArray(rows)||!rows.length) return;
+     var st=null; try{ st=JSON.parse(rows[0].value||'null'); }catch(e){}
+     if(!st) return;
+     var hint=document.getElementById('teleHint');
+     if(norm(st.title)!==norm(title())){ if(hint) hint.textContent='Leader is on: '+(st.title||''); targetRatio=null; return; }
+     if(hint && /^Leader is on:/.test(hint.textContent||'')) hint.textContent='Following leader';
+     targetRatio=Math.max(0,Math.min(1,+st.ratio||0));
+   }).catch(function(){});
+ }
+ setInterval(function(){ paint(); publish(); pull(); },600);
+ setInterval(function(){ if(!following()||targetRatio===null||!teleOpen()) return;
+   var el=document.getElementById('teleScroll'); if(!el) return;
+   var max=Math.max(1,el.scrollHeight-el.clientHeight);
+   var want=targetRatio*max, diff=want-el.scrollTop;
+   if(Math.abs(diff)>2) el.scrollTop+=diff*0.35;
+ },80);
+ paint();
+}catch(e){} })();
+</script>
 </body></html>
