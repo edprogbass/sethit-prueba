@@ -4421,12 +4421,16 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    };
    _tryResolve();
  }
- var band=(localStorage.getItem('sethit_band_name')||'').trim(); if(!band && !eng) return;
+ var band=(localStorage.getItem('sethit_band_name')||'').trim();
  var _bn=band.toLowerCase().trim(); var h=0;
  for(var i=0;i<_bn.length;i++) h=(h*31+_bn.charCodeAt(i))%9000;
- var code=eng || ('MON-'+(1000+h));
- localStorage.setItem('sethit_monitor_code',code);
- function showCode(){ ['show-code','conn-code'].forEach(function(id){var e=document.getElementById(id); if(e&&e.textContent!==code) e.textContent=code;});
+ var code=eng || (band?('MON-'+(1000+h)):'');
+ if(code) localStorage.setItem('sethit_monitor_code',code);
+ function _refreshBand(){ try{ var b=(localStorage.getItem('sethit_band_name')||'').trim();
+   if(b&&b!==band){ band=b; if(!eng){ var bn=b.toLowerCase(),hh=0; for(var i=0;i<bn.length;i++) hh=(hh*31+bn.charCodeAt(i))%9000; code='MON-'+(1000+hh); localStorage.setItem('sethit_monitor_code',code); } }
+   else if(b&&!code&&!eng){ var bn2=b.toLowerCase(),h2=0; for(var j=0;j<bn2.length;j++) h2=(h2*31+bn2.charCodeAt(j))%9000; code='MON-'+(1000+h2); }
+ }catch(e){} }
+ function showCode(){ _refreshBand(); if(!code) return; ['show-code','conn-code'].forEach(function(id){var e=document.getElementById(id); if(e&&e.textContent!==code) e.textContent=code;});
    var inp=document.getElementById('code-input'); if(inp&&document.activeElement!==inp) inp.value=code;
    try{ if(typeof S!=='undefined') S.showCode=code; var ms=document.getElementById('monitor-sub'); var ev=document.querySelector('[data-view="engineer"]');
      if(ms&&ev&&ev.style.display!=='none'){ var t='Session '+code+' \u00b7 This app does not touch your console, it only sends requests.'; if(ms.textContent!==t) ms.textContent=t; } }catch(e){} }
@@ -4434,7 +4438,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var _qr=document.getElementById('eng-qr');
  if(_qr){ var _link=location.origin+location.pathname+'?engineer='+encodeURIComponent(code);
    _qr.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(_link); }
- function publishCode(){ if(!band||_unresolved) return; up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code})); up(band,'sethit_monitor_code',code); }
+ function publishCode(){ _refreshBand(); if(!band||!code||_unresolved) return; up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code})); up(band,'sethit_monitor_code',code); }
  publishCode(); setInterval(publishCode,30000); document.addEventListener('click',function(){ setTimeout(publishCode,600); },true);
  var lastReq='';
  function _bandNow(){ return (localStorage.getItem('sethit_band_name')||band||'').trim(); }
@@ -4447,7 +4451,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    if(ch){ S.requests=Object.keys(byId).map(function(k){return byId[k];});
      try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
    return ch; }
- function _reqChannels(){ var out=[]; function add(x){ x=(x||'').trim(); if(x&&out.indexOf(x)<0) out.push(x); }
+ function _reqChannels(){ _refreshBand(); var out=[]; function add(x){ x=(x||'').trim(); if(x&&out.indexOf(x)<0) out.push(x); }
    add(_bandNow()); add(code);
    var _isEng=false; try{ _isEng=qs.get('engview')==='1'||!!qs.get('engineer')||(localStorage.getItem('sethit_my_name')||'')==='Engineer'||localStorage.getItem('sethit_engineer_view')==='1'; }catch(e){}
    if(_isEng){ try{ add(qs.get('engineer')); add(localStorage.getItem('sethit-personal-monitor-code')); }catch(e){} }
@@ -4462,8 +4466,9 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var _pushing=false;
  function pushReq(){ try{ if(typeof S==='undefined'||_pushing) return;
    if(!S.requests||!S.requests.length) return; /* nunca pisar la nube con lista vacia */
+   _refreshBand(); if(!band&&!eng) return;
    _pushing=true;
-   Promise.all(_reqChannels().map(_pullOne)).then(function(){
+   Promise.race([Promise.all(_reqChannels().map(_pullOne)),new Promise(function(res){ setTimeout(res,1500); })]).then(function(){
      _pushing=false;
      var v=JSON.stringify(S.requests||[]); lastReq=v;
      _reqChannels().forEach(function(ch){ up(ch,'sethit_monitor_requests',v); });
@@ -4474,7 +4479,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  document.addEventListener('click',function(){ setTimeout(pushReq,600); },true);
  function pullReq(){ Promise.all(_reqChannels().map(_pullOne)).then(function(res){
      try{ renderLive(); }catch(e){}
-     _diag(code+' · '+_bandNow()+' · '+new Date().toLocaleTimeString()+' · '+((typeof S!=='undefined'&&S.requests)?S.requests.filter(function(r){return r.status!=='done';}).length:0));
+     _diag((code||'no-code')+' · '+(_bandNow()||'no-band')+' · '+new Date().toLocaleTimeString()+' · '+((typeof S!=='undefined'&&S.requests)?S.requests.filter(function(r){return r.status!=='done';}).length:0));
      if(res.some(function(x){return x;})) setTimeout(pushReq,300);
    }).catch(function(){}); }
  pullReq(); setInterval(pullReq,2000);
