@@ -2638,7 +2638,7 @@ function sendRequest(memberId, channel, direction) {
     id: 'r' + Date.now(), memberId: memberId, member: member.helpName.toUpperCase(),
     label: 'MI ' + channelLabel(channel) + ' ' + direction,
     channel: channel, direction: direction, kind: 'mix',
-    songTitle: currentSong().title, status: 'sent'
+    songTitle: ((currentSong()||{}).title||''), status: 'sent'
   });
   renderHelp(); renderQuickMix(); renderLive();
 }
@@ -2648,7 +2648,7 @@ function sendAttention(memberId) {
   S.requests.push({
     id: 'r' + Date.now(), memberId: memberId, member: member.helpName.toUpperCase(),
     label: 'CALL ATTENTION', channel: null, direction: null, kind: 'attention',
-    songTitle: currentSong().title, status: 'sent'
+    songTitle: ((currentSong()||{}).title||''), status: 'sent'
   });
   renderHelp(); renderLive();
 }
@@ -4348,10 +4348,9 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    return;
  }
  var band=(localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
- var bc=(localStorage.getItem('sethit_band_code')||'').replace(/\D/g,'');
- var code;
- if(bc.length>=4) code='MON-'+bc.slice(-4);
- else { var h=0; for(var i=0;i<band.length;i++) h=(h*31+band.charCodeAt(i))%9000; code='MON-'+(1000+h); }
+ var _bn=band.toLowerCase().trim(); var h=0;
+ for(var i=0;i<_bn.length;i++) h=(h*31+_bn.charCodeAt(i))%9000;
+ var code='MON-'+(1000+h);
  localStorage.setItem('sethit_monitor_code',code);
  function showCode(){ ['show-code','conn-code'].forEach(function(id){var e=document.getElementById(id); if(e) e.textContent=code;});
    var inp=document.getElementById('code-input'); if(inp) inp.value=code; }
