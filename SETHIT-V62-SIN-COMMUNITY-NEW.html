@@ -1019,7 +1019,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
       rows=Array.isArray(rows)?rows:[];
       if(localEmpty){
         restorePending=false;
-        if(rows.length){ rows.forEach(function(row){ if(row&&row.key && row.key!=='sethit_my_name' && row.key!=='sethit_my_instrument' && row.key.indexOf('sethit-personal-')!==0) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
+        if(rows.length){ rows.forEach(function(row){ if(row&&row.key && row.key!=='sethit_my_name' && row.key!=='sethit_my_instrument' && row.key!=='sethit_band_name' && row.key!=='sethit_band_display' && row.key.indexOf('sethit-personal-')!==0) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
         var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal':1,'sethit_rehearsal_meta':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1};
@@ -2492,11 +2492,11 @@ function channelLabel(ch) {
   return m[ch] || ch.toUpperCase();
 }
 function memberActive(memberId) {
-  return S.requests.some(function (r) { return r.memberId === memberId; });
+  return S.requests.some(function (r) { return r.memberId === memberId && r.status!=='done'; });
 }
 function requestActive(memberId, channel, direction) {
   return S.requests.some(function (r) {
-    return r.memberId === memberId && r.channel === channel && r.direction === direction;
+    return r.memberId === memberId && r.channel === channel && r.direction === direction && r.status!=='done';
   });
 }
 function statusText(st) {
@@ -2508,7 +2508,7 @@ function renderHelp() {
   $('#helplist').innerHTML = S.members.filter(function (m) { return m.id === S.sender.id; }).map(function (m) { // arriba: solo tu Help
     var active = memberActive(m.id);
     var open = S.openHelpId === m.id;
-    var att = S.requests.some(function (r) { return r.memberId === m.id && r.kind === 'attention'; });
+    var att = S.requests.some(function (r) { return r.memberId === m.id && r.kind === 'attention' && r.status!=='done'; });
     var plus = requestActive(m.id, m.channel, '+');
     var minus = requestActive(m.id, m.channel, '\u2212');
     return '<div>'
@@ -2570,6 +2570,7 @@ function renderSetlist() {
 
 /* ---------- COPIA DEL SETLIST PARA EL INGENIERO ---------- */
 function renderEngSetlist() {
+  var _es=false; try{ _es=localStorage.getItem('sethit_language')==='es'; }catch(e){}
   $('#setlist-eng').innerHTML = S.setlist.map(function (song, i) {
     var open = S.openEngSongId === song.id;
     var note = S.engNotes[song.id] || '';
@@ -2580,12 +2581,12 @@ function renderEngSetlist() {
       + '</button>'
       + '<div class="annot' + (open ? ' open' : '') + '">'
       + '<div class="top2"><div><h3 class="f900">' + song.title + '</h3><p>' + song.artist + '</p></div>'
-      + '<button class="close" data-action="close-eng-annot">Cerrar</button></div>'
-      + '<p class="cap">NOTAS DEL INGENIERO</p>'
-      + '<p class="note">' + (note || 'Todavía no hay nota del ingeniero.') + '</p>'
-      + '<p class="cap">AGREGAR / EDITAR TU NOTA</p>'
-      + '<textarea class="purple" data-eng-note="' + song.id + '" placeholder="ej. En este lugar la voz se pierde +2. El bombo retumba, bájalo 1.">' + note + '</textarea>'
-      + '<button class="savebtn" data-action="save-eng-note" data-song="' + song.id + '">Guardar nota del ingeniero</button>'
+      + '<button class="close" data-action="close-eng-annot">'+(_es?'Cerrar':'Close')+'</button></div>'
+      + '<p class="cap">'+(_es?'NOTAS DEL INGENIERO':'ENGINEER NOTES')+'</p>'
+      + '<p class="note">' + (note || (_es?'Todavía no hay nota del ingeniero.':'No engineer note yet.')) + '</p>'
+      + '<p class="cap">'+(_es?'AGREGAR / EDITAR TU NOTA':'ADD / EDIT YOUR NOTE')+'</p>'
+      + '<textarea class="purple" data-eng-note="' + song.id + '" placeholder="'+(_es?'ej. En este lugar la voz se pierde +2. El bombo retumba, bájalo 1.':'e.g. In this venue the voice gets lost +2. Kick drum booms, bring it down 1.')+'">' + note + '</textarea>'
+      + '<button class="savebtn" data-action="save-eng-note" data-song="' + song.id + '">'+(_es?'Guardar nota del ingeniero':'Save engineer note')+'</button>'
       + '</div></div>';
   }).join('');
 }
@@ -2612,10 +2613,11 @@ function renderNowPlaying() {
 }
 function renderLive() {
   var list = $('#live-list');
-  if (!S.requests.length) {
+  var _live = S.requests.filter(function(r){ return r.status!=='done'; });
+  if (!_live.length) {
     list.innerHTML = '<p class="txt13">No hay pedidos en vivo.</p>';
   } else {
-    list.innerHTML = S.requests.map(function (r) {
+    list.innerHTML = _live.map(function (r) {
       return '<div class="req"><p>' + r.member + ' \u2014 ' + r.label + '</p>'
         + '<p class="meta">' + r.songTitle + ' &middot; ' + statusText(r.status) + '</p>'
         + '<div class="reqbtns">'
@@ -2627,7 +2629,7 @@ function renderLive() {
         + '</div></div>';
     }).join('');
   }
-  var n = S.requests.length;
+  var n = _live.length;
   var btn = $('#stage-btn');
   btn.className = 'stage f900' + (n > 0 ? ' has' : '');
   btn.textContent = 'Stage Mix \u00a0\u00b7\u00a0 ' + n + ' pendientes';
@@ -2666,7 +2668,7 @@ function sendRequest(memberId, channel, direction) {
 }
 function sendAttention(memberId) {
   var member = S.members.filter(function (m) { return m.id === memberId; })[0] || S.sender;
-  if (S.requests.some(function (r) { return r.memberId === memberId && r.kind === 'attention'; })) return;
+  if (S.requests.some(function (r) { return r.memberId === memberId && r.kind === 'attention' && r.status!=='done'; })) return;
   S.requests.push({
     id: 'r' + Date.now(), memberId: memberId, member: member.helpName.toUpperCase(),
     label: 'CALL ATTENTION', channel: null, direction: null, kind: 'attention',
@@ -2676,7 +2678,7 @@ function sendAttention(memberId) {
 }
 function setRequestStatus(id, status) {
   if (status === 'done' || status === 'declined') {
-    S.requests = S.requests.filter(function (r) { return r.id !== id; }); // Done apaga
+    var _r0 = S.requests.filter(function (r) { return r.id === id; })[0]; if(_r0) _r0.status='done'; // tombstone: no resucita al fusionar
   } else {
     var r = S.requests.filter(function (x) { return x.id === id; })[0];
     if (r) r.status = 'acknowledged'; // Understood: sigue encendida
@@ -3380,7 +3382,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
         var keep={'sethit_band_name':1,'sethit_language':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_band_code':1,'sethit_my_bands':1};
         for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && !keep[k]) toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        rows.forEach(function(row){ if(row&&row.key&&['sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language'].indexOf(row.key)<0&&row.key.indexOf('personal')<0) try{ var _v=String(row.value); try{var _o=JSON.parse(_v); if(_o&&typeof _o==='object'&&_o.notes){delete _o.notes;_v=JSON.stringify(_o);}}catch(e){} localStorage.setItem(row.key,_v); }catch(e){} });
+        rows.forEach(function(row){ if(row&&row.key&&['sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit_band_name','sethit_band_display'].indexOf(row.key)<0&&row.key.indexOf('personal')<0) try{ var _v=String(row.value); try{var _o=JSON.parse(_v); if(_o&&typeof _o==='object'&&_o.notes){delete _o.notes;_v=JSON.stringify(_o);}}catch(e){} localStorage.setItem(row.key,_v); }catch(e){} });
       }catch(e){}
       if(auto){
         // Solo recargar si de verdad cambió algo (para no hacer loop)
@@ -3776,7 +3778,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     try{
       var internal=(localStorage.getItem('sethit_band_name')||'').trim();
       var display=(localStorage.getItem('sethit_band_display')||'').trim();
-      if(!display && internal) display=internal.replace(/\s+#\d{4}$/,'');
+      if(!display && internal) display=internal.replace(/\s+#\d{4}$/,''); if(display==='My Band' && internal && internal!=='My Band') display=internal.replace(/\s+#\d{4}$/,'');
       try{ if(display==='My Band' && (localStorage.getItem('sethit_language')||'en')==='es') display='Mi Grupo'; }catch(e){}
       if(!display) return;
       var el=document.getElementById('bandName');
@@ -4333,7 +4335,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  if(changed && qs.get('new')==='1'){ reloadOnce(); return; }
  if(qs.get('new')!=='1') return;
  var band=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
- var skip=['sethit_band_registered','sethit_access','sethit_band_code','sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit-personal-monitor-code'];
+ var skip=['sethit_band_name','sethit_band_display','sethit_band_registered','sethit_access','sethit_band_code','sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit-personal-monitor-code'];
  var url='https://dhykikjgcklbsvagpncg.supabase.co';
  var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&select=key,value,updated_at',{headers:{apikey:key,Authorization:'Bearer '+key}})
@@ -4412,16 +4414,25 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  function publishCode(){ up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code})); up(band,'sethit_monitor_code',code); }
  publishCode(); setInterval(publishCode,30000); document.addEventListener('click',function(){ setTimeout(publishCode,600); },true);
  var lastReq='';
+ function _bandNow(){ return (localStorage.getItem('sethit_band_name')||band||'').trim(); }
+ function _mergeReq(arr){ if(typeof S==='undefined'||!Array.isArray(arr)) return false;
+   var byId={}; (S.requests||[]).forEach(function(r){ byId[r.id]=r; }); var ch=false;
+   arr.forEach(function(r){ if(!r||!r.id) return; var cur=byId[r.id];
+     if(!cur){ byId[r.id]=r; ch=true; }
+     else if(r.status==='done'&&cur.status!=='done'){ cur.status='done'; ch=true; }
+     else if(r.status==='acknowledged'&&cur.status==='sent'){ cur.status='acknowledged'; ch=true; } });
+   if(ch){ S.requests=Object.keys(byId).map(function(k){return byId[k];});
+     try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
+   return ch; }
  function pushReq(){ try{ if(typeof S==='undefined') return;
    var v=JSON.stringify(S.requests||[]); if(v===lastReq) return; lastReq=v;
-   up(band,'sethit_monitor_requests',v); }catch(e){} }
- document.addEventListener('click',function(){ setTimeout(pushReq,400); },true);
- function pullReq(){ fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:H})
+   up(_bandNow(),'sethit_monitor_requests',v); }catch(e){} }
+ document.addEventListener('click',function(){ setTimeout(function(){ pullReq(); setTimeout(pushReq,500); },400); },true);
+ function pullReq(){ fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(_bandNow())+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:H})
    .then(function(r){return r.json();}).then(function(j){
-     var v=j&&j[0]&&j[0].value; if(!v||v===lastReq) return;
+     var v=j&&j[0]&&j[0].value; if(!v) return;
      var arr=JSON.parse(v); if(!Array.isArray(arr)) return;
-     lastReq=v; if(typeof S!=='undefined'){ S.requests=arr;
-       try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
+     if(_mergeReq(arr)) setTimeout(pushReq,300);
    }).catch(function(){}); }
  pullReq(); setInterval(pullReq,4000);
  if(qs.get('engview')==='1' || (localStorage.getItem('sethit_my_name')||'')==='Engineer' || localStorage.getItem('sethit_engineer_view')==='1'){ localStorage.setItem('sethit_engineer_view','1'); localStorage.setItem('sethit_my_name','Engineer'); localStorage.setItem('sethit_my_instrument','Engineer');
