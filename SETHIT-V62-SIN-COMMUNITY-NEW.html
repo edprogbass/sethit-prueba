@@ -567,6 +567,36 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
  var mem=[]; try{ mem=JSON.parse(localStorage.getItem('sethit_members')||'[]')||[]; }catch(e){}
  mem.forEach(function(m){ if(m&&map[m.instrument]) m.instrument=map[m.instrument]; });
  if(mem.some(function(m){return String(m.name||'').trim().toLowerCase()==='edd';})) mem=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()!=='eddy';});
+ var _alias={ed:'edd',eddy:'edd',fed:'fedex'};
+ function _norm(n){ return String(n||'').trim().toLowerCase(); }
+ function _cleanMem(list){
+   if(!Array.isArray(list)) return [];
+   var names=list.map(function(m){ return _norm(m&&m.name); });
+   var out=[],seen={};
+   list.forEach(function(m){
+     if(!m) return;
+     var nm=String(m.name||'').trim(), key=_norm(nm); if(!key) return;
+     if((key==='me'||key==='you'||key==='tú'||key==='tu'||key==='engineer') && list.length>1) return;
+     var canon=_alias[key];
+     if(canon && names.indexOf(canon)>=0) key=canon;
+     if(seen[key]){ var ex=seen[key]; if(!ex.instrument&&m.instrument) ex.instrument=m.instrument; if(m.vocals) ex.vocals=true; if(m.lead) ex.lead=true; return; }
+     var copy={}; Object.keys(m).forEach(function(k){ copy[k]=m[k]; });
+     copy.name=(key!==_norm(nm)) ? (key==='edd'?'Edd':'Fedex') : nm;
+     seen[key]=copy; out.push(copy);
+   });
+   return out;
+ }
+ try{ window.SETHIT_CLEAN_MEMBERS=_cleanMem; }catch(e){}
+ var _memBefore=JSON.stringify(mem); mem=_cleanMem(mem);
+ if(JSON.stringify(mem)!==_memBefore){ try{ sessionStorage.setItem('sethit_members_fresh','1'); localStorage.setItem('sethit_dirty_sethit_members','1'); }catch(e){} }
+ if(me){ var _mk=_norm(me);
+   if(_alias[_mk] && mem.some(function(m){ return _norm(m.name)===_alias[_mk]; })) me=(_alias[_mk]==='edd'?'Edd':'Fedex');
+   else if(_mk==='me'||_mk==='you') me='';
+ }
+ try{ var _stored=(localStorage.getItem('sethit_my_name')||'').trim(), _sk=_norm(_stored);
+   if(_alias[_sk] && mem.some(function(m){ return _norm(m.name)===_alias[_sk]; })) localStorage.setItem('sethit_my_name',_alias[_sk]==='edd'?'Edd':'Fedex');
+ }catch(e){}
+
  if(me){
    var mine=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()===me.toLowerCase();})[0];
    if(inst&&mine) mine.instrument=inst;
@@ -574,7 +604,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
    localStorage.setItem('sethit_my_name',me); if(me==='Engineer') localStorage.setItem('sethit_engineer_view','1'); else localStorage.removeItem('sethit_engineer_view');
    if(inst) localStorage.setItem('sethit_my_instrument',inst);
    if(me!=='Engineer'){ var _hitM=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()===me.toLowerCase();})[0];
-     if(_hitM){ if(inst) _hitM.instrument=inst; } else mem.push({name:me,instrument:inst||'Bass'}); }
+     if(_hitM){ if(inst) _hitM.instrument=inst; } else if(mem.length<6) mem.push({name:me,instrument:inst||'Bass'}); }
  }
  if(mem.length) localStorage.setItem('sethit_members',JSON.stringify(mem));
  var who=me||(localStorage.getItem('sethit_my_name')||'').trim();
@@ -3547,7 +3577,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(!on){ try{ localStorage.setItem('sethit_notif_read', String(JSON.parse(localStorage.getItem('sethit_notifications')||'[]').length)); }catch(e){} var badge=document.getElementById('notifBadge'); if(badge) badge.style.display='none'; }
   }
   function getMembers(){
-    try{ var m=JSON.parse(localStorage.getItem('sethit_members')||'[]'); if(Array.isArray(m)&&m.length) return m; }catch(e){}
+    try{ var m=JSON.parse(localStorage.getItem('sethit_members')||'[]'); if(Array.isArray(m)&&m.length){ var _cl=(window.SETHIT_CLEAN_MEMBERS?window.SETHIT_CLEAN_MEMBERS(m):m); if(JSON.stringify(_cl)!==JSON.stringify(m)){ localStorage.setItem('sethit_members',JSON.stringify(_cl)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){} } return _cl; } }catch(e){}
     var n=localStorage.getItem('sethit_my_name')||''; var ins=localStorage.getItem('sethit_my_instrument')||'Bass';
     return [{name:n,instrument:ins}];
   }
@@ -3608,6 +3638,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var names=document.querySelectorAll('.set-m-name'); var insts=document.querySelectorAll('.set-m-inst');
     var vocs=document.querySelectorAll('.set-m-voc');     var leads=document.querySelectorAll('.set-m-lead');
     var out=[]; for(var i=0;i<names.length;i++){ var nm=(names[i].value||'').trim(); if(!nm) continue; var _in=insts[i]?insts[i].value:'Bass'; var _voc=(_in!=='Vocals')&&!!(vocs[i]&&vocs[i].checked); var _lead=((_in==='Vocals')||_voc)&&!!(leads[i]&&leads[i].checked); out.push({name:nm,instrument:_in,vocals:_voc,lead:_lead}); }
+    if(window.SETHIT_CLEAN_MEMBERS) out=window.SETHIT_CLEAN_MEMBERS(out);
     if(!out.length) return;
     localStorage.setItem('sethit_members',JSON.stringify(out)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){}
     var _mine=(localStorage.getItem('sethit_my_name')||'').trim();
