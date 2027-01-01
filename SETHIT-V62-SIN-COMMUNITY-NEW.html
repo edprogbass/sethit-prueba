@@ -3560,7 +3560,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     return {metronome:'all',teleprompter:'all',setlist:'all',rehearsal:'all'}; }
   function savePerms(p){ try{ localStorage.setItem('sethit_permissions',JSON.stringify(p)); }catch(e){}
     try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_permissions'); }catch(e){} }
-  function can(area){ if(isLeader()) return true; var p=perms()[area];
+  function can(area){ var _mn=myName().trim().toLowerCase(); if(!_mn||_mn==='me') return true; if(isLeader()) return true; var p=perms()[area];
     if(p==='all'||p===undefined) return true;
     if(Array.isArray(p)){
       var mem=members().map(function(m){ return String(m.name||'').trim().toLowerCase(); });
@@ -3615,8 +3615,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   var RULES=[
     ['metronome','#playBtn,#tapBtn,#bpmMinus,#bpmPlus,#meterPill,#accentPill,#clickSwitch,#teleClickBtn'],
     ['teleprompter','.speedopt,#teleScroll'],
-    ['setlist','#addSetBtn,.chiprow .sg,#pickList button'],
-    ['rehearsal','.reh-status,#rehDelBtn,#rehDatePill,#rehTimePill,#rehSaveBtn']
+    ['setlist','#addSetBtn,.chiprow .sg,#pickList button']
   ];
   document.addEventListener('click',function(e){
     for(var i=0;i<RULES.length;i++){
