@@ -1231,7 +1231,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   function getReh(){ try{ var r=JSON.parse(localStorage.getItem('sethit_rehearsal')||'null'); if(Array.isArray(r)) return r; }catch(e){} return null; }
   function setReh(list){ try{ localStorage.setItem('sethit_rehearsal', JSON.stringify(list)); }catch(e){} try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal'); }catch(e){} }
   function getStatusMap(){ try{ return JSON.parse(localStorage.getItem('sethit_rehearsal_status')||'{}')||{}; }catch(e){ return {}; } }
-  function setStatusMap(m){ try{ localStorage.setItem('sethit_rehearsal_status', JSON.stringify(m)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_status'); }catch(e){} }catch(e){} }
+  function setStatusMap(m){ try{ localStorage.setItem('sethit_rehearsal_status', JSON.stringify(m)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_status'); }catch(e){} }catch(e){} } function _meName(){ try{ return (localStorage.getItem('sethit_my_name')||'').trim(); }catch(e){ return ''; } } function _skey(id){ var me=_meName(); return me?me+'::'+String(id):String(id); }
   function getVersionMap(){ try{ return JSON.parse(localStorage.getItem('sethit_rehearsal_versions')||'{}')||{}; }catch(e){ return {}; } }
   function setVersionMap(m){ try{ localStorage.setItem('sethit_rehearsal_versions', JSON.stringify(m)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_versions'); }catch(e){} }catch(e){} }
   function getLib(){ try{ var l=JSON.parse(localStorage.getItem('sethit_rehearsal_library')||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
@@ -1301,12 +1301,13 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     return '<article class="reh-song"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span style="flex:none;width:28px;height:28px;border-radius:12px;background:#8B5CF6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:900">♪</span><div style="flex:1;min-width:0;text-align:left"><p style="font-family:\'Archivo\',system-ui,sans-serif;letter-spacing:-.02em;font-size:18px;font-weight:800;color:#fff;line-height:1.2;margin:0;white-space:normal">'+esc(song.title)+'</p><p style="font-size:14px;color:#a9a7b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 0">'+esc(song.artist)+'</p></div><button type="button" data-remove="'+esc(song.id)+'" style="flex:none;width:36px;height:36px;border-radius:999px;background:#262638;display:flex;align-items:center;justify-content:center;color:#a9a7b8;border:none;font-size:16px">✕</button></div><div style="display:flex;gap:8px;margin-top:12px">'+statusBtn(song,'Not Started','#EF4444',song.status==='Not Started')+statusBtn(song,'Learning','#FACC15',song.status==='Learning')+statusBtn(song,'Ready','#22C55E',song.status==='Ready')+'</div>'+v+'</article>';
   }
   function libCard(s){
-    var st = getStatusMap()[String(s.id)];
+    var st = getStatusMap()[_skey(s.id)] || getStatusMap()[String(s.id)];
     var boxBorder = st==='Ready' ? '#22C55E' : (st==='Learning' ? '#FACC15' : '#8A8A9E');
     var isSel = String(s.id)===String(selectedLibId);
     return '<article class="reh-lib'+(isSel?' sel':'')+'" data-libsel="'+esc(s.id)+'"><span style="flex:none;width:28px;height:28px;border:2px solid '+boxBorder+';border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center">'+(isSel?'<b style="color:#ff3b30;font-size:16px;line-height:1">\u2713</b>':'')+'</span><div style="flex:1 1 0;min-width:0;overflow:hidden"><p style="font-family:\'Space Grotesk\',system-ui,sans-serif;font-size:17px;font-weight:700;line-height:1.15;color:#fff;margin:0;white-space:normal">'+esc(s.trackName)+'</p><p style="font-family:\'Space Grotesk\',system-ui,sans-serif;font-weight:700;font-size:14px;line-height:1.2;color:#A9A7B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 0">'+esc(s.artistName)+'</p></div><button type="button" data-add="'+esc(s.id)+'" style="font-family:\'Space Grotesk\',system-ui,sans-serif;flex:none;white-space:nowrap;background:#000;color:#fff;border-radius:999px;padding:8px 12px;height:38px;font-size:13px;font-weight:700;border:none;cursor:pointer">Add to Rehearsal</button></article>';
   }
   function render(){
+    try{ var _sm=getStatusMap(); reh.forEach(function(sg){ var pv=_sm[_skey(sg.id)]; if(pv) sg.status=pv; }); }catch(e){}
     var q = (searchInput.value||'').trim().toLowerCase();
     var list = reh.filter(function(s){ return !q || (s.title+' '+s.artist).toLowerCase().indexOf(q)>-1; });
     var songsEl = document.getElementById('rehSongs');
@@ -1382,13 +1383,13 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
     document.querySelectorAll('[data-status]').forEach(function(b){
       b.onclick = function(){
         var song = reh.find(function(s){ return String(s.id)===b.getAttribute('data-id'); });
-        if(song){ song.status = b.getAttribute('data-status'); var sm = getStatusMap(); sm[String(song.id)] = song.status; setStatusMap(sm); setReh(reh); render(); }
+        if(song){ song.status = b.getAttribute('data-status'); var sm = getStatusMap(); sm[_skey(song.id)] = song.status; setStatusMap(sm); setReh(reh); render(); }
       };
     });
     document.querySelectorAll('[data-remove]').forEach(function(b){
       b.onclick = function(){
         var gone = reh.find(function(s){ return String(s.id)===b.getAttribute('data-remove'); });
-        if(gone){ var sm2 = getStatusMap(); sm2[String(gone.id)] = gone.status; setStatusMap(sm2); addToLib({id:gone.id, title:gone.title, artist:gone.artist}); }
+        if(gone){ var sm2 = getStatusMap(); sm2[_skey(gone.id)] = gone.status; setStatusMap(sm2); addToLib({id:gone.id, title:gone.title, artist:gone.artist}); }
         reh = reh.filter(function(s){ return String(s.id)!==b.getAttribute('data-remove'); }); setReh(reh); render();
       };
     });
@@ -1396,7 +1397,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
       b.onclick = function(){
         var s = getSaved().concat(getLib()).find(function(x){ return String(x.id)===b.getAttribute('data-add'); });
         if(s && !reh.some(function(x){ return String(x.id)===String(s.id); })){
-          var prev = getStatusMap()[String(s.id)];
+          var prev = getStatusMap()[_skey(s.id)] || getStatusMap()[String(s.id)];
           var nm = s.trackName || s.title, ar = s.artistName || s.artist;
           var savedV = getVersionMap()[String(s.id)] || {};
           reh.push({id:s.id, title:nm, artist:ar, status:prev||'Not Started', version:savedV.version||'', versionLink:savedV.versionLink||''});
@@ -4613,6 +4614,41 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    if(fresh.length&&isEng()) alertEng(fresh.some(function(r){ return r.kind==='attention'; }));
  }
  setInterval(scan,500); scan();
+}catch(e){} })();
+</script>
+
+<style>.reh-status{cursor:pointer;touch-action:manipulation}</style>
+<script>
+/* REHEARSAL STATUS backup click (mouse) + estado por persona */
+(function(){ try{
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.reh-status[data-status]'):null; if(!b) return;
+  var id=b.getAttribute('data-id'), st=b.getAttribute('data-status'); if(!id||!st) return;
+  var me=''; try{ me=(localStorage.getItem('sethit_my_name')||'').trim(); }catch(err){}
+  var key=me?me+'::'+id:id;
+  try{ var sm=JSON.parse(localStorage.getItem('sethit_rehearsal_status')||'{}')||{}; sm[key]=st;
+    localStorage.setItem('sethit_rehearsal_status',JSON.stringify(sm)); }catch(err){}
+  var reh=[]; try{ reh=JSON.parse(localStorage.getItem('sethit_rehearsal')||'[]')||[]; }catch(err){}
+  reh.forEach(function(sg){ if(String(sg.id)===String(id)) sg.status=st; });
+  try{ localStorage.setItem('sethit_rehearsal',JSON.stringify(reh)); }catch(err){}
+  try{ if(window.SETHIT_UPLOAD_KEY){ window.SETHIT_UPLOAD_KEY('sethit_rehearsal_status'); window.SETHIT_UPLOAD_KEY('sethit_rehearsal'); } }catch(err){}
+  var colors={'Not Started':'#EF4444','Learning':'#FACC15','Ready':'#22C55E'};
+  var card=b.closest('article')||b.parentNode;
+  if(card) card.querySelectorAll('.reh-status[data-status]').forEach(function(x){
+    var on=x.getAttribute('data-status')===st, col=colors[x.getAttribute('data-status')]||'#2A2A3D';
+    x.style.borderColor=on?col:'#2A2A3D'; x.style.borderWidth=on?'2px':'1px';
+    var dot=x.querySelector('.reh-dot'); if(dot){ dot.style.opacity=on?'1':'0.35'; dot.style.boxShadow=on?'0 0 12px '+col:''; }
+    var lab=x.querySelector('span:last-child'); if(lab){ lab.style.color=on?'#fff':''; lab.style.fontWeight=on?'800':'700'; }
+  });
+  var ready=reh.filter(function(sg){return sg.status==='Ready';}).length;
+  var learning=reh.filter(function(sg){return sg.status==='Learning';}).length;
+  var notStarted=reh.filter(function(sg){return sg.status==='Not Started';}).length;
+  var prog=document.querySelector('.reh-prog');
+  if(prog&&reh.length) prog.textContent=ready+' of '+reh.length+' Ready · '+learning+' Learning · '+notStarted+' Not Started';
+  var pct=reh.length?Math.round(ready/reh.length*100):0;
+  var p=document.getElementById('rehPct'); if(p) p.textContent=pct+'%';
+  var bar=document.getElementById('rehBar'); if(bar) bar.style.width=pct+'%';
+ },true);
 }catch(e){} })();
 </script>
 </body></html>
