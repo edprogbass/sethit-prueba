@@ -3635,6 +3635,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   if(add) add.onclick=function(){ var cur=getMembers(); if(cur.length>=6){ alert('Up to 6 musicians per band'); return; } cur.push({name:'',instrument:'Guitar',vocals:false}); localStorage.setItem('sethit_members',JSON.stringify(cur)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){} renderSettings(); };
   var save=document.getElementById('setSaveMembers');
   if(save) save.onclick=function(){
+    var _oldMem=getMembers();
     var names=document.querySelectorAll('.set-m-name'); var insts=document.querySelectorAll('.set-m-inst');
     var vocs=document.querySelectorAll('.set-m-voc');     var leads=document.querySelectorAll('.set-m-lead');
     var out=[]; for(var i=0;i<names.length;i++){ var nm=(names[i].value||'').trim(); if(!nm) continue; var _in=insts[i]?insts[i].value:'Bass'; var _voc=(_in!=='Vocals')&&!!(vocs[i]&&vocs[i].checked); var _lead=((_in==='Vocals')||_voc)&&!!(leads[i]&&leads[i].checked); out.push({name:nm,instrument:_in,vocals:_voc,lead:_lead}); }
@@ -3645,6 +3646,8 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var _hit=out.filter(function(m){ return m.name.toLowerCase()===_mine.toLowerCase(); })[0];
     if(_hit){ localStorage.setItem('sethit_my_name',_hit.name); localStorage.setItem('sethit_my_instrument',_hit.instrument); }
     else if(!_mine || _mine.toLowerCase()==='me'){ localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument); }
+    else { var _oldIdx=-1; _oldMem.forEach(function(m,i){ if(String(m.name||'').trim().toLowerCase()===_mine.toLowerCase()) _oldIdx=i; });
+      if(_oldIdx>=0 && out[_oldIdx]){ localStorage.setItem('sethit_my_name',out[_oldIdx].name); localStorage.setItem('sethit_my_instrument',out[_oldIdx].instrument); } }
     var msg=document.getElementById('setSavedMsg'); if(msg) msg.style.display='block';
     try{ if(window.SETHIT_REFRESH_MONITOR_MEMBERS) window.SETHIT_REFRESH_MONITOR_MEMBERS(); }catch(e){} setTimeout(function(){ if(msg) msg.style.display='none'; },2500);
   };
