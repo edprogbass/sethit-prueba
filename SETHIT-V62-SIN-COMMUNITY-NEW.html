@@ -1237,6 +1237,7 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   dateInput.onchange = function(){ if(dateInput.value){ meta.date = dateInput.value; setMeta(meta); renderMeta(); } };
   timeInput.onchange = function(){ if(timeInput.value){ meta.time = timeInput.value; setMeta(meta); renderMeta(); } };
   venueInput.onchange = function(){ meta.venue = venueInput.value.trim(); setMeta(meta); renderMeta(); };
+  var _vt=null; venueInput.oninput = function(){ meta.venue = venueInput.value.trim(); clearTimeout(_vt); _vt=setTimeout(function(){ setMeta(meta); },600); };
   venueInput.onblur = venueInput.onchange;
   function statusBtn(song, label, color, active){
     var op = active ? 1 : 0.35, glow = active ? 'box-shadow:0 0 12px '+color+';' : '';
