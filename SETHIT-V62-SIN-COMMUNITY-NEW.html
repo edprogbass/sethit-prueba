@@ -969,7 +969,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     var localEmpty=_keysNow.length===0 || _onlySeed || (typeof location!=='undefined' && location.search.indexOf('restore=1')>=0);
     if(localEmpty){ restorePending=true; showVeil(); }
     var _bq=bandName().replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
-    fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band,updated_at&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){ var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===bandName().trim().toLowerCase(); });
+    fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band,updated_at&band=ilike.'+encodeURIComponent(_bq)+'&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){ var rows=(all||[]).filter(function(x){ return x && x.band && String(x.band).trim().toLowerCase()===bandName().trim().toLowerCase(); });
       rows=Array.isArray(rows)?rows:[];
       if(localEmpty){
         restorePending=false;
@@ -3300,7 +3300,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   }
   function downloadFromCloud(auto, btn){
     if(btn){ btn.textContent='Downloading...'; btn.disabled=true; }
-    fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){
+    fetch(CLOUD_URL+'/rest/v1/sethit_store?select=key,value,band&band=ilike.'+encodeURIComponent(((localStorage.getItem('sethit_band_name')||'').trim()).replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_'))+'&limit=1000',{headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY}}).then(function(r){ return r.json(); }).then(function(all){
       var myBand=''; try{ myBand=(localStorage.getItem('sethit_band_name')||'').trim(); }catch(e){}
       var rows=(all||[]).filter(function(x){ return x && x.band && myBand && String(x.band).trim().toLowerCase()===myBand.toLowerCase(); });
       if(!rows.length){
