@@ -3843,7 +3843,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     });
     var name=document.getElementById('origName'); if(name) name.placeholder=es?'Nombre de la canción':'Song name';
   }
-  apply(); setInterval(apply,500);
+  apply(); setInterval(apply,500); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
 })();
 </script>
 
@@ -3895,7 +3897,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       var old=el.textContent; var nw=tr(old,es); if(nw!==old)el.textContent=nw;
     });
   }
-  apply(); setInterval(apply,500);
+  apply(); setInterval(apply,500); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
 })();
 </script>
 
@@ -3919,7 +3923,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var txt=es?('Tu progreso · Viendo como '+name):('Your progress · Viewing as '+name);
     if(el.textContent!==txt) el.textContent=txt;
   }
-  apply(); setInterval(apply,500);
+  apply(); setInterval(apply,500); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
 })();
 </script>
 
@@ -4003,7 +4009,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var pin=document.getElementById('gigPin'); if(pin) pin.title=es?'Abrir en Maps':'Open in Maps';
     var addr=document.getElementById('gigAddressInput'); if(addr) addr.placeholder=es?'Calle, ciudad':'Street, city';
   }
-  apply(); setInterval(apply,400);
+  apply(); setInterval(apply,400); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
   /* Traducir en el mismo instante en que Monitor se redibuja (+ / -),
      para que no flashee el instrumento en ingles. */
   try{
@@ -4091,7 +4099,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var mt=document.getElementById('meaningText');
     if(mt) mt.placeholder=es?'¿De qué trata esta canción? Una línea…':'What is this song about? One line…';
   }
-  apply(); setInterval(apply,300);
+  apply(); setInterval(apply,300); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='setLang') setTimeout(apply,50); });
 })();
 </script>
@@ -4177,7 +4187,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     }
     return _alert.call(window,msg);
   };
-  apply(); setInterval(apply,400);
+  apply(); setInterval(apply,400); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='setLang') setTimeout(apply,50); });
 })();
 </script>
@@ -4208,7 +4220,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       var t=o.textContent.trim(); if(map[t]) o.textContent=map[t];
     });
   }
-  apply(); setInterval(apply,400);
+  apply(); setInterval(apply,400); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){}
   try{ var r=document.getElementById('page-com');
     if(r&&window.MutationObserver) new MutationObserver(function(){ apply(); }).observe(r,{childList:true,subtree:true});
   }catch(e){}
@@ -4238,7 +4252,9 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
  function apply(){ var es=false; try{ es=localStorage.getItem('sethit_language')==='es'; }catch(e){}
   var labels=es?ES:EN;
   document.querySelectorAll('nav .nav-inner button span').forEach(function(sp,i){ if(labels[i]&&sp.textContent!==labels[i]) sp.textContent=labels[i]; }); }
- apply(); setInterval(apply,500); })();
+ apply(); setInterval(apply,500); try{ if(window.MutationObserver&&document.body&&!apply.__obs){ apply.__obs=1; var _busy=false;
+   new MutationObserver(function(){ if(_busy)return; _busy=true; try{apply();}catch(e){} _busy=false; })
+   .observe(document.body,{childList:true,subtree:true}); } }catch(e){} })();
 </script>
 <script>/* MEMBERS AUTOSAVE: escribir un integrante ya lo guarda y lo sube, sin depender de Save */
 (function(){ var t=null;
@@ -4425,18 +4441,30 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    if(ch){ S.requests=Object.keys(byId).map(function(k){return byId[k];});
      try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
    return ch; }
- function pushReq(){ try{ if(typeof S==='undefined') return;
-   var v=JSON.stringify(S.requests||[]); if(v===lastReq) return; lastReq=v;
-   up(_bandNow(),'sethit_monitor_requests',v); }catch(e){} }
+ function _reqChannels(){ var out=[]; function add(x){ x=(x||'').trim(); if(x&&out.indexOf(x)<0) out.push(x); }
+   add(_bandNow()); add(code);
+   var _isEng=false; try{ _isEng=qs.get('engview')==='1'||!!qs.get('engineer')||(localStorage.getItem('sethit_my_name')||'')==='Engineer'||localStorage.getItem('sethit_engineer_view')==='1'; }catch(e){}
+   if(_isEng){ try{ add(qs.get('engineer')); add(localStorage.getItem('sethit-personal-monitor-code')); }catch(e){} }
+   return out; }
+ function _pullOne(ch){ return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(ch)+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:HG})
+   .then(function(r){return r.json();}).then(function(j){ var v=j&&j[0]&&j[0].value; if(!v) return false;
+     var arr=JSON.parse(v); if(!Array.isArray(arr)) return false; return _mergeReq(arr); }).catch(function(){ return false; }); }
+ var _pushing=false;
+ function pushReq(){ try{ if(typeof S==='undefined'||_pushing) return;
+   if(!S.requests||!S.requests.length) return; /* nunca pisar la nube con lista vacia */
+   _pushing=true;
+   Promise.all(_reqChannels().map(_pullOne)).then(function(){
+     _pushing=false;
+     var v=JSON.stringify(S.requests||[]); lastReq=v;
+     _reqChannels().forEach(function(ch){ up(ch,'sethit_monitor_requests',v); });
+   }).catch(function(){ _pushing=false; });
+ }catch(e){ _pushing=false; } }
  window.__pushReq=pushReq; window.__pullReq=pullReq;
- document.addEventListener('click',function(){ setTimeout(function(){ pullReq(); setTimeout(pushReq,500); },400); },true);
- function pullReq(){ fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(_bandNow())+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:H})
-   .then(function(r){return r.json();}).then(function(j){
-     var v=j&&j[0]&&j[0].value; if(!v) return;
-     var arr=JSON.parse(v); if(!Array.isArray(arr)) return;
-     if(_mergeReq(arr)) setTimeout(pushReq,300);
+ document.addEventListener('click',function(){ setTimeout(pushReq,600); },true);
+ function pullReq(){ Promise.all(_reqChannels().map(_pullOne)).then(function(res){
+     if(res.some(function(x){return x;})) setTimeout(pushReq,300);
    }).catch(function(){}); }
- pullReq(); setInterval(pullReq,4000);
+ pullReq(); setInterval(pullReq,2000);
  if(qs.get('engview')==='1' || (localStorage.getItem('sethit_my_name')||'')==='Engineer' || localStorage.getItem('sethit_engineer_view')==='1'){ localStorage.setItem('sethit_engineer_view','1'); localStorage.setItem('sethit_my_name','Engineer'); localStorage.setItem('sethit_my_instrument','Engineer');
    var st=document.createElement('style');
    st.textContent='nav{display:none!important} [id^="page-"]{display:none!important} #page-mon{display:block!important} #page-mon .code,#page-mon .pills{display:none!important} [data-view="musician"]{display:none!important} [data-view="engineer"]{display:block!important}';
