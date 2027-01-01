@@ -570,7 +570,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
    var mine=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()===me.toLowerCase();})[0];
    if(inst&&mine) mine.instrument=inst;
    if(!inst&&mine) inst=mine.instrument||'';
-   localStorage.setItem('sethit_my_name',me);
+   localStorage.setItem('sethit_my_name',me); if(me==='Engineer') localStorage.setItem('sethit_engineer_view','1'); else localStorage.removeItem('sethit_engineer_view');
    if(inst) localStorage.setItem('sethit_my_instrument',inst);
  }
  if(mem.length) localStorage.setItem('sethit_members',JSON.stringify(mem));
@@ -906,7 +906,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
   setInterval(showVersionBanner, 3000);
 
   function bandName(){ return (_get('sethit_band_name')||'').trim(); }
-  function isEngineerView(){ try{ var q=new URLSearchParams(location.search); return q.get('engview')==='1' || q.get('engineer') || (q.get('myname')||'')==='Engineer' || (_get('sethit_my_name')||'')==='Engineer'; }catch(e){ return false; } }
+  function isEngineerView(){ try{ var q=new URLSearchParams(location.search); return q.get('engview')==='1' || q.get('engineer') || (q.get('myname')||'')==='Engineer' || (_get('sethit_my_name')||'')==='Engineer' || _get('sethit_engineer_view')==='1'; }catch(e){ return false; } }
   function cloudOn(){ return !!bandName(); }
   function toast(msg, keep){ return; /* V62 silencioso */ if(false){
     try{
@@ -929,7 +929,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
     return out;
   }
   var cloudErr='';
-  function setCloudStatus(t){ try{ var el=document.getElementById('cloudStatus'); if(!el){ el=document.createElement('div'); el.id='cloudStatus'; el.style.cssText='text-align:center;font-size:11px;color:#888;margin:2px 0'; var bs=document.querySelector('.band-sub'); if(bs && bs.parentNode) bs.parentNode.insertBefore(el, bs.nextSibling); } el.textContent=t; }catch(e){} }
+  function setCloudStatus(t){ return; try{ var el=document.getElementById('cloudStatus'); if(!el){ el=document.createElement('div'); el.id='cloudStatus'; el.style.cssText='text-align:center;font-size:11px;color:#888;margin:2px 0'; var bs=document.querySelector('.band-sub'); if(bs && bs.parentNode) bs.parentNode.insertBefore(el, bs.nextSibling); } el.textContent=t; }catch(e){} }
   function upsertKey(k, cb){ if(isEngineerView()){ if(cb) cb(false); return; } setCloudStatus('Uploading '+k+' ...');
     var b=bandName(); if(!b){ if(cb) cb(false); return; }
     var body=JSON.stringify({band:b,key:k,value:String(_get(k)),updated_at:new Date().toISOString()});
@@ -3884,6 +3884,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   function resolve(){
     var mem=members(); if(!mem.length) return '';
     var mine=''; try{ mine=(localStorage.getItem('sethit_my_name')||'').trim(); }catch(e){}
+    if(mine==='Engineer' || localStorage.getItem('sethit_engineer_view')==='1') return 'Engineer';
     var hit=mem.filter(function(m){ return mine && String(m.name||'').trim().toLowerCase()===mine.toLowerCase(); })[0];
     return hit ? hit.name : (mem[0].name||'');
   }
@@ -4405,7 +4406,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
        try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
    }).catch(function(){}); }
  pullReq(); setInterval(pullReq,4000);
- if(qs.get('engview')==='1' || (localStorage.getItem('sethit_my_name')||'')==='Engineer'){
+ if(qs.get('engview')==='1' || (localStorage.getItem('sethit_my_name')||'')==='Engineer' || localStorage.getItem('sethit_engineer_view')==='1'){ localStorage.setItem('sethit_engineer_view','1'); localStorage.setItem('sethit_my_name','Engineer'); localStorage.setItem('sethit_my_instrument','Engineer');
    var st=document.createElement('style');
    st.textContent='nav{display:none!important} [id^="page-"]{display:none!important} #page-mon{display:block!important} #page-mon .code,#page-mon .pills{display:none!important} [data-view="musician"]{display:none!important} [data-view="engineer"]{display:block!important}';
    document.head.appendChild(st);
