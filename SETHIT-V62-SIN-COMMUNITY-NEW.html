@@ -4378,7 +4378,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  function up(band,key,value){ var body=JSON.stringify({band:band,key:key,value:String(value),updated_at:new Date().toISOString()});
    return fetch(URL_+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:H,body:body})
    .then(function(r){ if(r.ok) return r;
-     return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&key=eq.'+encodeURIComponent(key),{method:'PATCH',headers:H,body:body})
+     return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&key=eq.'+encodeURIComponent(key),{method:'PATCH',headers:{apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json',Prefer:'return=representation'},body:body})
      .then(function(r2){ return r2.json().then(function(rows){ if(r2.ok&&Array.isArray(rows)&&rows.length) return r2;
        return fetch(URL_+'/rest/v1/sethit_store',{method:'POST',headers:H,body:body}); }); });
    }).catch(function(){}); }
@@ -4446,9 +4446,13 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    var _isEng=false; try{ _isEng=qs.get('engview')==='1'||!!qs.get('engineer')||(localStorage.getItem('sethit_my_name')||'')==='Engineer'||localStorage.getItem('sethit_engineer_view')==='1'; }catch(e){}
    if(_isEng){ try{ add(qs.get('engineer')); add(localStorage.getItem('sethit-personal-monitor-code')); }catch(e){} }
    return out; }
- function _pullOne(ch){ return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(ch)+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:HG})
-   .then(function(r){return r.json();}).then(function(j){ var v=j&&j[0]&&j[0].value; if(!v) return false;
-     var arr=JSON.parse(v); if(!Array.isArray(arr)) return false; return _mergeReq(arr); }).catch(function(){ return false; }); }
+ function _diag(txt){ try{ var el=document.getElementById('req-diag'); if(!el){ var ll=document.getElementById('live-list'); if(!ll||!ll.parentNode) return; el=document.createElement('p'); el.id='req-diag'; el.style.cssText='font-size:11px;color:#888;margin:6px 0 0'; ll.parentNode.appendChild(el); } el.textContent=txt; }catch(e){} }
+ function _pullOne(ch){ var esc=String(ch).replace(/\\/g,'\\\\').replace(/%/g,'\\%').replace(/_/g,'\\_');
+   return fetch(URL_+'/rest/v1/sethit_store?band=ilike.'+encodeURIComponent(esc)+'&key=eq.sethit_monitor_requests&select=value,band&limit=5',{headers:HG})
+   .then(function(r){return r.json();}).then(function(j){ if(!Array.isArray(j)||!j.length) return false;
+     var changed=false;
+     j.forEach(function(row){ try{ var arr=JSON.parse(row.value); if(Array.isArray(arr)&&_mergeReq(arr)) changed=true; }catch(e){} });
+     return changed; }).catch(function(){ return false; }); }
  var _pushing=false;
  function pushReq(){ try{ if(typeof S==='undefined'||_pushing) return;
    if(!S.requests||!S.requests.length) return; /* nunca pisar la nube con lista vacia */
@@ -4457,11 +4461,14 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
      _pushing=false;
      var v=JSON.stringify(S.requests||[]); lastReq=v;
      _reqChannels().forEach(function(ch){ up(ch,'sethit_monitor_requests',v); });
+     try{ localStorage.setItem('sethit_monitor_requests',v); if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_monitor_requests'); }catch(e){}
    }).catch(function(){ _pushing=false; });
  }catch(e){ _pushing=false; } }
  window.__pushReq=pushReq; window.__pullReq=pullReq;
  document.addEventListener('click',function(){ setTimeout(pushReq,600); },true);
  function pullReq(){ Promise.all(_reqChannels().map(_pullOne)).then(function(res){
+     try{ renderLive(); }catch(e){}
+     _diag(code+' · '+_bandNow()+' · '+new Date().toLocaleTimeString()+' · '+((typeof S!=='undefined'&&S.requests)?S.requests.filter(function(r){return r.status!=='done';}).length:0));
      if(res.some(function(x){return x;})) setTimeout(pushReq,300);
    }).catch(function(){}); }
  pullReq(); setInterval(pullReq,2000);
