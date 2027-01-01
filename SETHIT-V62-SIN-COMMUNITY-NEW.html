@@ -962,7 +962,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     });
   }
   setTimeout(function(){ try{ cloudKeys().forEach(function(k){ _lastSent[k]=_get(k); }); }catch(e){} },1000);
-  window.SETHIT_UPLOAD_KEY = function(k){ try{ localStorage.setItem('sethit_dirty_'+k,'1'); }catch(e){} try{ upsertKey(k, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+k); localStorage.setItem('sethit_sync_'+k, new Date().toISOString()); }catch(e){} } }); }catch(e){} };
+  window.SETHIT_UPLOAD_KEY = function(k){ try{ var _v=_get(k); if((k==='sethit_rehearsal'||k==='sethit_members') && _v){ var _a=JSON.parse(_v); if(Array.isArray(_a)&&_a.length===0) return; } }catch(e){} try{ localStorage.setItem('sethit_dirty_'+k,'1'); }catch(e){} try{ upsertKey(k, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+k); localStorage.setItem('sethit_sync_'+k, new Date().toISOString()); }catch(e){} } }); }catch(e){} };
   function bootCloud(){
     if(!cloudOn()) return;
     var _keysNow=cloudKeys();
