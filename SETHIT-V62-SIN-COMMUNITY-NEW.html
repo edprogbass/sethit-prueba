@@ -3507,7 +3507,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
       sel.onchange=function(){ vocWrap.style.display=(sel.value==='Vocals')?'none':'flex'; syncLeadVis(); }; syncLeadVis();
       row.appendChild(lbl); row.appendChild(name); row.appendChild(sel); row.appendChild(vocWrap); row.appendChild(leadWrap);
       if(idx>0){ var del=document.createElement('button'); del.type='button'; del.textContent=T('del'); del.style.cssText='background:none;border:none;color:#ff6b6b;font-size:13px;font-weight:700;text-align:left;padding:4px 0;cursor:pointer';
-        del.onclick=function(){ var cur=getMembers(); cur.splice(idx,1); localStorage.setItem('sethit_members',JSON.stringify(cur)); renderSettings(); };
+        del.onclick=function(){ var cur=getMembers(); cur.splice(idx,1); localStorage.setItem('sethit_members',JSON.stringify(cur)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){} renderSettings(); };
         row.appendChild(del); }
       box.appendChild(row);
     });
@@ -3531,7 +3531,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   var btns=document.querySelectorAll('nav button');
   if(btns[4]) btns[4].onclick=function(e){ if(e) e.stopPropagation(); showSettings(); };
   var add=document.getElementById('setAddMember');
-  if(add) add.onclick=function(){ var cur=getMembers(); if(cur.length>=6){ alert('Up to 6 musicians per band'); return; } cur.push({name:'',instrument:'Guitar',vocals:false}); localStorage.setItem('sethit_members',JSON.stringify(cur)); renderSettings(); };
+  if(add) add.onclick=function(){ var cur=getMembers(); if(cur.length>=6){ alert('Up to 6 musicians per band'); return; } cur.push({name:'',instrument:'Guitar',vocals:false}); localStorage.setItem('sethit_members',JSON.stringify(cur)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){} renderSettings(); };
   var save=document.getElementById('setSaveMembers');
   if(save) save.onclick=function(){
     var names=document.querySelectorAll('.set-m-name'); var insts=document.querySelectorAll('.set-m-inst');
@@ -3539,7 +3539,10 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var out=[]; for(var i=0;i<names.length;i++){ var nm=(names[i].value||'').trim(); if(!nm) continue; var _in=insts[i]?insts[i].value:'Bass'; var _voc=(_in!=='Vocals')&&!!(vocs[i]&&vocs[i].checked); var _lead=((_in==='Vocals')||_voc)&&!!(leads[i]&&leads[i].checked); out.push({name:nm,instrument:_in,vocals:_voc,lead:_lead}); }
     if(!out.length) return;
     localStorage.setItem('sethit_members',JSON.stringify(out)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){}
-    localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument);
+    var _mine=(localStorage.getItem('sethit_my_name')||'').trim();
+    var _hit=out.filter(function(m){ return m.name.toLowerCase()===_mine.toLowerCase(); })[0];
+    if(_hit){ localStorage.setItem('sethit_my_name',_hit.name); localStorage.setItem('sethit_my_instrument',_hit.instrument); }
+    else if(!_mine || _mine.toLowerCase()==='me'){ localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument); }
     var msg=document.getElementById('setSavedMsg'); if(msg) msg.style.display='block';
     setTimeout(function(){ try{ if(typeof window.SETHIT_SHOW_MON==='function'){ window.SETHIT_SHOW_MON(); return; } }catch(e){} location.reload(); },600);
   };
