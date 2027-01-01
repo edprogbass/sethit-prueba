@@ -4213,4 +4213,33 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   ['gigVenueInput','gigDateInput','gigAddressInput','gigStartsInput'].forEach(function(id){ var el=document.getElementById(id); if(el)el.value=''; }); }; });
 })();
 </script>
+<script>
+/* Vocals/Bass en ingles aunque este guardado en espanol */
+(function(){ var map={'Voces':'Vocals','Voz':'Vocals','Bajo':'Bass','Guitarra':'Guitar','Teclados':'Keys','Teclado':'Keys','Bateria':'Drums','Batería':'Drums'};
+function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') return;
+ var mi=localStorage.getItem('sethit_my_instrument'); if(mi&&map[mi]) localStorage.setItem('sethit_my_instrument',map[mi]);
+ document.querySelectorAll('*').forEach(function(el){ if(el.children.length===0&&el.textContent&&el.textContent.indexOf('Voces')>=0) el.textContent=el.textContent.replace(/Voces/g,'Vocals'); });
+}catch(e){} } fix(); setInterval(fix,1200); })();
+</script>
+<script>
+/* DESCARGA FORZADA AL ENTRAR: manda la nube si trae datos, ignora timestamps locales */
+(function(){ try{
+ var qs=new URLSearchParams(location.search); if(qs.get('new')!=='1') return;
+ var band=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
+ var sig='force:'+band+':'+(qs.get('myname')||'')+':'+Date.now().toString().slice(0,-4);
+ if(sessionStorage.getItem('sethit_force_dl')===sig) return;
+ var url='https://dhykikjgcklbsvagpncg.supabase.co';
+ var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpampnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU1NzA0MTksImV4cCI6MjA4MTE0NjQxOX0.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&select=key,value,updated_at',{headers:{apikey:key,Authorization:'Bearer '+key}})
+ .then(function(r){return r.json();}).then(function(rows){
+  if(!Array.isArray(rows)||!rows.length) return; var changed=false;
+  rows.forEach(function(row){ if(!row||!row.key||row.value==null) return;
+   if(['sethit_band_registered','sethit_access','sethit_band_code'].indexOf(row.key)>=0) return;
+   var v=String(row.value); if(v==='[]'||v==='{}'||v==='') return;
+   if(localStorage.getItem(row.key)!==v){ localStorage.setItem(row.key,v); changed=true; } });
+  try{sessionStorage.setItem('sethit_force_dl',sig);}catch(e){}
+  if(changed) location.reload();
+ }).catch(function(){});
+}catch(e){} })();
+</script>
 </body></html>
