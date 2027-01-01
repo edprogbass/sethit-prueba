@@ -4332,7 +4332,13 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var URL_='https://dhykikjgcklbsvagpncg.supabase.co';
  var KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  var H={apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json',Prefer:'return=representation,resolution=merge-duplicates'};
- function up(band,key,value){ return fetch(URL_+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:H,body:JSON.stringify({band:band,key:key,value:String(value),updated_at:new Date().toISOString()})}).catch(function(){}); }
+ function up(band,key,value){ var body=JSON.stringify({band:band,key:key,value:String(value),updated_at:new Date().toISOString()});
+   return fetch(URL_+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:H,body:body})
+   .then(function(r){ if(r.ok) return r;
+     return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&key=eq.'+encodeURIComponent(key),{method:'PATCH',headers:H,body:body})
+     .then(function(r2){ return r2.json().then(function(rows){ if(r2.ok&&Array.isArray(rows)&&rows.length) return r2;
+       return fetch(URL_+'/rest/v1/sethit_store',{method:'POST',headers:H,body:body}); }); });
+   }).catch(function(){}); }
  var qs=new URLSearchParams(location.search);
  var eng=(qs.get('engineer')||'').trim().toUpperCase();
  if(eng && !sessionStorage.getItem('sethit_eng_'+eng)){
