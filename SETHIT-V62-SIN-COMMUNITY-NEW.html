@@ -3548,7 +3548,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     if(_hit){ localStorage.setItem('sethit_my_name',_hit.name); localStorage.setItem('sethit_my_instrument',_hit.instrument); }
     else if(!_mine || _mine.toLowerCase()==='me'){ localStorage.setItem('sethit_my_name',out[0].name); localStorage.setItem('sethit_my_instrument',out[0].instrument); }
     var msg=document.getElementById('setSavedMsg'); if(msg) msg.style.display='block';
-    setTimeout(function(){ try{ if(typeof window.SETHIT_SHOW_MON==='function'){ window.SETHIT_SHOW_MON(); return; } }catch(e){} location.reload(); },600);
+    try{ if(window.SETHIT_REFRESH_MONITOR_MEMBERS) window.SETHIT_REFRESH_MONITOR_MEMBERS(); }catch(e){} setTimeout(function(){ if(msg) msg.style.display='none'; },2500);
   };
   window.SETHIT_SHOW_SETTINGS=showSettings;
 })();
@@ -4173,5 +4173,20 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   var labels=es?ES:EN;
   document.querySelectorAll('nav .nav-inner button span').forEach(function(sp,i){ if(labels[i]&&sp.textContent!==labels[i]) sp.textContent=labels[i]; }); }
  apply(); setInterval(apply,500); })();
+</script>
+<script>/* MEMBERS AUTOSAVE: escribir un integrante ya lo guarda y lo sube, sin depender de Save */
+(function(){ var t=null;
+ function collect(){ var names=document.querySelectorAll('.set-m-name'); if(!names.length) return;
+  var insts=document.querySelectorAll('.set-m-inst'), vocs=document.querySelectorAll('.set-m-voc'), leads=document.querySelectorAll('.set-m-lead');
+  var out=[]; for(var i=0;i<names.length;i++){ var nm=(names[i].value||'').trim(); if(!nm) continue;
+   var ins=insts[i]?insts[i].value:'Bass'; var voc=(ins!=='Vocals')&&!!(vocs[i]&&vocs[i].checked);
+   var lead=((ins==='Vocals')||voc)&&!!(leads[i]&&leads[i].checked);
+   out.push({name:nm,instrument:ins,vocals:voc,lead:lead}); }
+  if(!out.length) return;
+  try{ localStorage.setItem('sethit_members',JSON.stringify(out)); }catch(e){}
+  clearTimeout(t); t=setTimeout(function(){ try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){} },600); }
+ document.addEventListener('input',function(e){ if(e.target.classList&&e.target.classList.contains('set-m-name')) collect(); },true);
+ document.addEventListener('change',function(e){ var c=e.target.classList; if(c&&(c.contains('set-m-inst')||c.contains('set-m-voc')||c.contains('set-m-lead'))) collect(); },true);
+})();
 </script>
 </body></html>
