@@ -557,6 +557,38 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
 .nav-inner button span{white-space:nowrap}
 .nav-inner button.active{color:#ff3b30}
 </style>
+<script>
+/* FIX36 TEMPRANO: identidad y notas personales antes de que arranque la app */
+(function(){ try{
+ var map={'Voces':'Vocals','Voz':'Vocals','Bajo':'Bass','Guitarra':'Guitar','Teclados':'Keys','Teclado':'Keys','Bateria':'Drums','Batería':'Drums'};
+ var qs=new URLSearchParams(location.search);
+ var me=(qs.get('myname')||'').trim();
+ var inst=(qs.get('myinstrument')||'').trim(); if(map[inst]) inst=map[inst];
+ var mem=[]; try{ mem=JSON.parse(localStorage.getItem('sethit_members')||'[]')||[]; }catch(e){}
+ mem.forEach(function(m){ if(m&&map[m.instrument]) m.instrument=map[m.instrument]; });
+ if(me){
+   var mine=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()===me.toLowerCase();})[0];
+   if(inst&&mine) mine.instrument=inst;
+   if(!inst&&mine) inst=mine.instrument||'';
+   localStorage.setItem('sethit_my_name',me);
+   if(inst) localStorage.setItem('sethit_my_instrument',inst);
+ }
+ if(mem.length) localStorage.setItem('sethit_members',JSON.stringify(mem));
+ var who=me||(localStorage.getItem('sethit_my_name')||'').trim();
+ var owner=localStorage.getItem('sethit_personal_owner')||'';
+ if(who&&owner&&owner.toLowerCase()!==who.toLowerCase()){
+   localStorage.removeItem('sethit-personal-notes');
+   Object.keys(localStorage).filter(function(k){return k.indexOf('sethit-personal-song-')===0;}).forEach(function(k){localStorage.removeItem(k);});
+ }
+ if(who) localStorage.setItem('sethit_personal_owner',who);
+ Object.keys(localStorage).forEach(function(k){
+   if(k.indexOf('setlist')<0) return;
+   try{ var o=JSON.parse(localStorage.getItem(k)||'null');
+     if(o&&typeof o==='object'&&o.notes&&Object.keys(o.notes).length){ delete o.notes; localStorage.setItem(k,JSON.stringify(o)); }
+   }catch(e){}
+ });
+}catch(e){} })();
+</script>
 </head><body>
 <script>/* DEFAULT LANG EN: sin idioma guardado, todo inicia en ingles */
 try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_language','en'); }catch(e){}
@@ -2393,7 +2425,7 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
         window.__updateSendingAs=function(){ document.querySelectorAll('#page-mon .txt13').forEach(function(el){ if(el.textContent.indexOf('Sending as')>=0||el.textContent.indexOf('Enviando como')>=0){ el.innerHTML='Sending as <b style="color:#fff">'+_mn+'</b> &middot; '+S.members[0].instrument+'.'; } }); }; }
       return; }
     var mem = JSON.parse(raw); if(!Array.isArray(mem) || !mem.length) return;
-    var chMap = {Bass:'bajo', Guitar:'guitarra', Voice:'voz', Voz:'voz', Vocals:'voz', Vocal:'voz', Keys:'teclado', Drums:'bateria', Click:'click', General:'general'};
+    var chMap = {Bass:'bajo', Bajo:'bajo', Guitar:'guitarra', Guitarra:'guitarra', Voice:'voz', Voz:'voz', Voces:'voz', Vocals:'voz', Vocal:'voz', Keys:'teclado', Teclado:'teclado', Teclados:'teclado', Drums:'bateria', Bateria:'bateria', 'Batería':'bateria', Click:'click', General:'general'};
     var lblMap = {bajo:'Bajo', guitarra:'Guitarra', voz:'Voz', teclado:'Teclado', bateria:'Batería'}; var _instES={Bass:'Bajo',Voice:'Voz',Vocals:'Voces',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería'};
     function slug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'member'; }
     var _base = mem.map(function(m){
@@ -2416,7 +2448,7 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
     S.openHelpId = me.id;
     // Quick Mix: los otros instrumentos (unicos) + Click + General al final
     var seen = {}, qm = [];
-    S.members.slice(1).forEach(function(m){ if(!seen[m.channel]){ seen[m.channel]=1; qm.push({channel:m.channel, label: m.channelLabel||lblMap[m.channel]||m.instrument}); } });
+    S.members.filter(function(m){return m!==me;}).forEach(function(m){ if(!seen[m.channel]){ seen[m.channel]=1; qm.push({channel:m.channel, label: m.channelLabel||lblMap[m.channel]||m.instrument}); } });
     qm.push({channel:'click', label:'Click'});
     qm.push({channel:'general', label:'General'});
     S.quickMix = qm;
@@ -4270,7 +4302,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  if(mch){ localStorage.setItem('sethit_members',JSON.stringify(mem)); changed=true; }
  function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') return;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var n;
-  while(n=w.nextNode()){ if(n.nodeValue) n.nodeValue=n.nodeValue.replace(/·\s*Batería/g,'· Drums').replace(/·\s*Voces/g,'· Vocals').replace(/·\s*Bajo/g,'· Bass').replace(/·\s*Guitarra/g,'· Guitar').replace(/·\s*Teclados?/g,'· Keys'); }
+  while(n=w.nextNode()){ if(n.parentElement&&n.parentElement.closest&&n.parentElement.closest('[contenteditable="true"]')) continue; if(n.nodeValue&&n.nodeValue.trim()==='Batería') n.nodeValue='Drums'; if(n.nodeValue&&n.nodeValue.trim()==='Voces') n.nodeValue='Vocals'; if(n.nodeValue n.nodeValue=n.nodeValue.replace(/·\s*Batería/g,'· Drums').replace(/·\s*Voces/g,'· Vocals').replace(/·\s*Bajo/g,'· Bass').replace(/·\s*Guitarra/g,'· Guitar').replace(/·\s*Teclados?/g,'· Keys'); }
  }catch(e){} }
  fix(); setInterval(fix,800);
  var last=+(sessionStorage.getItem('sethit_fix34_at')||0);
