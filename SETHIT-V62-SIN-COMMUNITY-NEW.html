@@ -4378,10 +4378,18 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
        try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
    }).catch(function(){}); }
  pullReq(); setInterval(pullReq,4000);
- if(qs.get('engview')==='1'){ setTimeout(function(){
-   var nav=document.querySelectorAll('nav button'); if(nav[3]) nav[3].click();
-   var pill=document.querySelector('[data-action="mode"][data-mode="engineer"]'); if(pill) pill.click();
- },1500); }
+ if(qs.get('engview')==='1' || (localStorage.getItem('sethit_my_name')||'')==='Engineer'){
+   var st=document.createElement('style');
+   st.textContent='nav{display:none!important} [data-action="mode"][data-mode="musician"]{display:none!important}';
+   document.head.appendChild(st);
+   var lock=function(){ try{
+     var mon=document.getElementById('page-mon'); if(mon&&mon.hidden){ var nav=document.querySelectorAll('nav button'); if(nav[3]) nav[3].click(); }
+     var pill=document.querySelector('[data-action="mode"][data-mode="engineer"]');
+     var eng=document.querySelector('[data-view="engineer"]');
+     if(pill&&eng&&eng.style.display==='none') pill.click();
+   }catch(e){} };
+   setTimeout(lock,800); setInterval(lock,1000);
+ }
 }catch(e){} })();
 </script>
 </body></html>
