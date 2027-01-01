@@ -2421,18 +2421,20 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
   try{
     var raw = localStorage.getItem('sethit_members');
     if(!raw){ var _mn=(localStorage.getItem('sethit_my_name')||'').trim(); var _mi=(localStorage.getItem('sethit_my_instrument')||'').trim();
-      if(_mn && S.members && S.members[0]){ S.members[0].helpName=_mn; if(_mi) S.members[0].instrument=_mi; S.sender={id:S.members[0].id,name:_mn,role:S.members[0].instrument}; S.openHelpId=S.members[0].id;
+      if(_mn && S.members && S.members[0]){ S.members[0].helpName=_mn; if(_mi){ var _mapEN={Voces:'Vocals',Voz:'Vocals',Bajo:'Bass',Guitarra:'Guitar',Teclado:'Keys',Teclados:'Keys',Bateria:'Drums','Batería':'Drums'}; var _mapES={Vocals:'Voces',Voice:'Voces',Bass:'Bajo',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería'}; var _isES=false; try{_isES=(localStorage.getItem('sethit_language')||'en')==='es';}catch(e){} S.members[0].instrument=(_isES?_mapES[_mi]:_mapEN[_mi])||_mi; } S.sender={id:S.members[0].id,name:_mn,role:S.members[0].instrument}; S.openHelpId=S.members[0].id;
         window.__updateSendingAs=function(){ document.querySelectorAll('#page-mon .txt13').forEach(function(el){ if(el.textContent.indexOf('Sending as')>=0||el.textContent.indexOf('Enviando como')>=0){ el.innerHTML='Sending as <b style="color:#fff">'+_mn+'</b> &middot; '+S.members[0].instrument+'.'; } }); }; }
       return; }
     var mem = JSON.parse(raw); if(!Array.isArray(mem) || !mem.length) return;
     var chMap = {Bass:'bajo', Bajo:'bajo', Guitar:'guitarra', Guitarra:'guitarra', Voice:'voz', Voz:'voz', Voces:'voz', Vocals:'voz', Vocal:'voz', Keys:'teclado', Teclado:'teclado', Teclados:'teclado', Drums:'bateria', Bateria:'bateria', 'Batería':'bateria', Click:'click', General:'general'};
-    var lblMap = {bajo:'Bajo', guitarra:'Guitarra', voz:'Voz', teclado:'Teclado', bateria:'Batería'}; var _instES={Bass:'Bajo',Voice:'Voz',Vocals:'Voces',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería'};
+    var _es=false; try{ _es=(localStorage.getItem('sethit_language')||'en')==='es'; }catch(e){}
+    var lblMap = _es?{bajo:'Bajo', guitarra:'Guitarra', voz:'Voz', teclado:'Teclado', bateria:'Batería'}:{bajo:'Bass', guitarra:'Guitar', voz:'Vocals', teclado:'Keys', bateria:'Drums'};
+    var _instES=_es?{Bass:'Bajo',Voice:'Voz',Vocals:'Voces',Guitar:'Guitarra',Keys:'Teclado',Drums:'Batería',Bajo:'Bajo',Voz:'Voz',Voces:'Voces',Guitarra:'Guitarra',Teclado:'Teclado',Teclados:'Teclado',Bateria:'Batería','Batería':'Batería'}:{Bass:'Bass',Voice:'Vocals',Vocals:'Vocals',Guitar:'Guitar',Keys:'Keys',Drums:'Drums',Bajo:'Bass',Voz:'Vocals',Voces:'Vocals',Guitarra:'Guitar',Teclado:'Keys',Teclados:'Keys',Bateria:'Drums','Batería':'Drums'};
     function slug(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'member'; }
     var _base = mem.map(function(m){
       var inst = m.instrument || 'Bass';
       var ch = chMap[inst] || 'bajo';
       var _leadB = !!m.lead && (inst==='Vocals'||inst==='Voice'||inst==='Voz'||inst==='Vocal'||!!m.vocals);
-      return {id: slug(m.name), helpName: m.name, instrument: (_instES[inst]||inst), channel: ch, channelLabel: _leadB?'Cantante principal':(lblMap[ch]||_instES[inst]||inst), mixLabel: 'Pedir mezcla solo para ' + (_leadB?'Cantante principal':(_instES[inst]||inst)) + '.'};
+      return {id: slug(m.name), helpName: m.name, instrument: (_instES[inst]||inst), channel: ch, channelLabel: _leadB?(_es?'Cantante principal':'Lead vocals'):(lblMap[ch]||_instES[inst]||inst), mixLabel: (_es?'Pedir mezcla solo para ':'Ask mix only for ') + (_leadB?(_es?'Cantante principal':'Lead vocals'):(_instES[inst]||inst)) + '.'};
     });
     // Vocals como un instrumento mas: si alguien trae Vocals prendido y su instrumento principal no es Vocals, se agrega una entrada extra de Vocals para ese miembro. Asi aparece en Quick Mix.
     S.members = [];
@@ -2440,7 +2442,7 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
       S.members.push(b);
       var _orig = mem[_idx] || {};
       var _isVoc = (_orig.instrument==='Vocals'||_orig.instrument==='Voice'||_orig.instrument==='Voz'||_orig.instrument==='Vocal');
-      if(_orig.vocals && !_isVoc){ var _leadV=!!_orig.lead; S.members.push({id: b.id+'-vocals', helpName: b.helpName, instrument: 'Voces', channel: _leadV?'voz-lead':'voz', channelLabel: _leadV?'Cantante principal':'Voces', mixLabel: 'Pedir mezcla solo para '+(_leadV?'Cantante principal':'Voces')+'.'}); }
+      if(_orig.vocals && !_isVoc){ var _leadV=!!_orig.lead; S.members.push({id: b.id+'-vocals', helpName: b.helpName, instrument: _es?'Voces':'Vocals', channel: _leadV?'voz-lead':'voz', channelLabel: _leadV?(_es?'Cantante principal':'Lead vocals'):(_es?'Voces':'Vocals'), mixLabel: (_es?'Pedir mezcla solo para ':'Ask mix only for ')+(_leadV?(_es?'Cantante principal':'Lead vocals'):(_es?'Voces':'Vocals'))+'.'}); }
     });
     var _myN=''; try{ _myN=(localStorage.getItem('sethit_my_name')||'').trim().toLowerCase(); }catch(e){}
     var me = S.members.filter(function(m){ return _myN && String(m.helpName||'').trim().toLowerCase()===_myN; })[0] || S.members[0];
@@ -4261,7 +4263,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var sig='force:'+band+':'+(qs.get('myname')||'')+':'+Date.now().toString().slice(0,-4);
  if(sessionStorage.getItem('sethit_force_dl')===sig) return;
  var url='https://dhykikjgcklbsvagpncg.supabase.co';
- var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpampnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU1NzA0MTksImV4cCI6MjA4MTE0NjQxOX0.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&select=key,value,updated_at',{headers:{apikey:key,Authorization:'Bearer '+key}})
  .then(function(r){return r.json();}).then(function(rows){
   if(!Array.isArray(rows)||!rows.length) return; var changed=false;
@@ -4302,7 +4304,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  if(mch){ localStorage.setItem('sethit_members',JSON.stringify(mem)); changed=true; }
  function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') return;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var n;
-  while(n=w.nextNode()){ if(n.parentElement&&n.parentElement.closest&&n.parentElement.closest('[contenteditable="true"]')) continue; if(n.nodeValue&&n.nodeValue.trim()==='Batería') n.nodeValue='Drums'; if(n.nodeValue&&n.nodeValue.trim()==='Voces') n.nodeValue='Vocals'; if(n.nodeValue n.nodeValue=n.nodeValue.replace(/·\s*Batería/g,'· Drums').replace(/·\s*Voces/g,'· Vocals').replace(/·\s*Bajo/g,'· Bass').replace(/·\s*Guitarra/g,'· Guitar').replace(/·\s*Teclados?/g,'· Keys'); }
+  while(n=w.nextNode()){ if(n.parentElement&&n.parentElement.closest&&n.parentElement.closest('[contenteditable="true"]')) continue; if(n.nodeValue&&n.nodeValue.trim()==='Batería') n.nodeValue='Drums'; if(n.nodeValue&&n.nodeValue.trim()==='Voces') n.nodeValue='Vocals'; if(n.nodeValue) n.nodeValue=n.nodeValue.replace(/·\s*Batería/g,'· Drums').replace(/·\s*Voces/g,'· Vocals').replace(/·\s*Bajo/g,'· Bass').replace(/·\s*Guitarra/g,'· Guitar').replace(/·\s*Teclados?/g,'· Keys'); }
  }catch(e){} }
  fix(); setInterval(fix,800);
  var last=+(sessionStorage.getItem('sethit_fix34_at')||0);
@@ -4342,8 +4344,18 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var qs=new URLSearchParams(location.search);
  var eng=(qs.get('engineer')||'').trim().toUpperCase();
  if(eng && !sessionStorage.getItem('sethit_eng_'+eng)){
+   function _codeFor(b){ var bn=String(b||'').toLowerCase().trim(),hh=0; for(var i=0;i<bn.length;i++) hh=(hh*31+bn.charCodeAt(i))%9000; return 'MON-'+(1000+hh); }
    fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_monitor_code&value=eq.'+encodeURIComponent(eng)+'&select=band,value&limit=1',{headers:H})
    .then(function(r){return r.json();}).then(function(j){
+     if(j&&j[0]&&j[0].band) return j;
+     return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(eng)+'&key=eq.sethit_monitor_state&select=band,value&limit=1',{headers:H}).then(function(r){return r.json();}).then(function(j2){
+       try{ var v=j2&&j2[0]&&JSON.parse(j2[0].value); if(v&&v.band) return [{band:v.band}]; }catch(e){}
+       return fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_band_name&select=band,value&limit=1000',{headers:H}).then(function(r){return r.json();}).then(function(j3){
+         var hit=(Array.isArray(j3)?j3:[]).filter(function(row){ return row&&row.band&&_codeFor(row.band)===eng; })[0];
+         return hit?[{band:hit.band}]:[];
+       });
+     });
+   }).then(function(j){
      var st=(j&&j[0]&&j[0].band)?{band:j[0].band}:null;
      if(st&&st.band){ sessionStorage.setItem('sethit_eng_'+eng,'1');
        localStorage.setItem('sethit_band_name',st.band);
@@ -4364,7 +4376,8 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var _qr=document.getElementById('eng-qr');
  if(_qr){ var _link=location.origin+location.pathname+'?engineer='+encodeURIComponent(code);
    _qr.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(_link); }
- up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code})); up(band,'sethit_monitor_code',code);
+ function publishCode(){ up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code})); up(band,'sethit_monitor_code',code); }
+ publishCode(); setInterval(publishCode,30000); document.addEventListener('click',function(){ setTimeout(publishCode,600); },true);
  var lastReq='';
  function pushReq(){ try{ if(typeof S==='undefined') return;
    var v=JSON.stringify(S.requests||[]); if(v===lastReq) return; lastReq=v;
@@ -4380,7 +4393,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  pullReq(); setInterval(pullReq,4000);
  if(qs.get('engview')==='1' || (localStorage.getItem('sethit_my_name')||'')==='Engineer'){
    var st=document.createElement('style');
-   st.textContent='nav{display:none!important} [data-action="mode"][data-mode="musician"]{display:none!important}';
+   st.textContent='nav{display:none!important} [id^="page-"]{display:none!important} #page-mon{display:block!important} #page-mon .code,#page-mon .pills{display:none!important} [data-view="musician"]{display:none!important} [data-view="engineer"]{display:block!important}';
    document.head.appendChild(st);
    var lock=function(){ try{
      var mon=document.getElementById('page-mon'); if(mon&&mon.hidden){ var nav=document.querySelectorAll('nav button'); if(nav[3]) nav[3].click(); }
@@ -4388,7 +4401,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
      var eng=document.querySelector('[data-view="engineer"]');
      if(pill&&eng&&eng.style.display==='none') pill.click();
    }catch(e){} };
-   setTimeout(lock,800); setInterval(lock,1000);
+   lock(); setTimeout(lock,300); setInterval(lock,1000);
  }
 }catch(e){} })();
 </script>

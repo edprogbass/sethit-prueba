@@ -181,6 +181,18 @@ document.getElementById('enggo').onclick=async function(){
     var _r=await fetch(_url+'/rest/v1/sethit_store?key=eq.sethit_monitor_code&value=eq.'+encodeURIComponent(raw)+'&select=band,value&limit=1',{headers:{apikey:_key,Authorization:'Bearer '+_key}});
     var _j=await _r.json();
     var _st=(_j&&_j[0]&&_j[0].band)?{band:_j[0].band}:null;
+    if(!_st){
+      var _r2=await fetch(_url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(raw)+'&key=eq.sethit_monitor_state&select=band,value&limit=1',{headers:{apikey:_key,Authorization:'Bearer '+_key}});
+      var _j2=await _r2.json();
+      try{ var _v=_j2&&_j2[0]&&JSON.parse(_j2[0].value); if(_v&&_v.band) _st={band:_v.band}; }catch(e){}
+    }
+    if(!_st){
+      var _codeFor=function(b){ var bn=String(b||'').toLowerCase().trim(),hh=0; for(var i=0;i<bn.length;i++) hh=(hh*31+bn.charCodeAt(i))%9000; return 'MON-'+(1000+hh); };
+      var _r3=await fetch(_url+'/rest/v1/sethit_store?key=eq.sethit_band_name&select=band,value&limit=1000',{headers:{apikey:_key,Authorization:'Bearer '+_key}});
+      var _j3=await _r3.json();
+      var _hit=(Array.isArray(_j3)?_j3:[]).filter(function(row){ return row&&row.band&&_codeFor(row.band)===raw; })[0];
+      if(_hit) _st={band:_hit.band};
+    }
     if(!_st||!_st.band){ msg.style.color='#ff6b61'; msg.textContent='Code not found. Ask the band to open Monitor and give you their show code.'; return; }
   }catch(e){}
   try{ localStorage.setItem('sethit-personal-monitor-code',raw); }catch(e){}
