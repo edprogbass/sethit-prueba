@@ -579,11 +579,19 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
  if(mem.length) localStorage.setItem('sethit_members',JSON.stringify(mem));
  var who=me||(localStorage.getItem('sethit_my_name')||'').trim();
  var owner=localStorage.getItem('sethit_personal_owner')||'';
- if(who&&owner&&owner.toLowerCase()!==who.toLowerCase()){
-   localStorage.removeItem('sethit-personal-notes');
-   Object.keys(localStorage).filter(function(k){return k.indexOf('sethit-personal-song-')===0;}).forEach(function(k){localStorage.removeItem(k);});
- }
+ var _bnd=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-');
+ function _ns(k,own){ return k+'::'+_bnd+'::'+String(own||'').trim().toLowerCase(); }
+ try{ var _legacy=['sethit-personal-notes'].concat(Object.keys(localStorage).filter(function(k){return k.indexOf('sethit-personal-song-')===0 && k.indexOf('::')<0;}));
+   _legacy.forEach(function(k){ var v=localStorage.getItem(k); if(v==null) return; var dest=_ns(k,owner||who);
+     if(localStorage.getItem(dest)==null) localStorage.setItem(dest,v); localStorage.removeItem(k); }); }catch(e){}
  if(who) localStorage.setItem('sethit_personal_owner',who);
+ try{ if(who && !window.__pnMapped){ window.__pnMapped=1;
+   var _g=localStorage.getItem.bind(localStorage), _st=localStorage.setItem.bind(localStorage), _rm=localStorage.removeItem.bind(localStorage);
+   function _map(k){ return (k==='sethit-personal-notes'||k.indexOf('sethit-personal-song-')===0) && k.indexOf('::')<0 ? _ns(k,who) : k; }
+   localStorage.getItem=function(k){ return _g(_map(k)); };
+   localStorage.setItem=function(k,v){ return _st(_map(k),v); };
+   localStorage.removeItem=function(k){ return _rm(_map(k)); };
+ } }catch(e){}
  Object.keys(localStorage).forEach(function(k){
    if(k.indexOf('setlist')<0) return;
    try{ var o=JSON.parse(localStorage.getItem(k)||'null');
@@ -955,7 +963,7 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
     upsertKey(k, cb||null);
   }
   function saveCloud(k,v){
-    if(isEngineerView()) return;
+    if(isEngineerView() && k.indexOf('sethit-eng-notes')!==0) return;
     if(k.indexOf('sethit-personal-')===0 || k==='sethit_my_name' || k==='sethit_my_instrument') return;
     if(v && isPureSeed(v)) return; // solo bloquea ejemplo puro sin letra
     if(!cloudOn()) return;
@@ -2581,9 +2589,13 @@ function renderEngSetlist() {
       + '</div></div>';
   }).join('');
 }
+function engNotesKey(){ var b=(localStorage.getItem('sethit_band_name')||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'); return 'sethit-eng-notes'+(b?'-'+b:''); }
+try{ var _en=JSON.parse(localStorage.getItem(engNotesKey())||'null'); if(_en&&typeof _en==='object') S.engNotes=_en; }catch(e){}
 function saveEngNote(id) {
   var note = $('[data-eng-note="' + id + '"]').value.trim();
   S.engNotes[id] = note;
+  try{ localStorage.setItem(engNotesKey(), JSON.stringify(S.engNotes)); }catch(e){}
+  try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY(engNotesKey()); }catch(e){}
   renderEngSetlist();
   alert('Engineer note saved.');
 }
@@ -2732,6 +2744,9 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
       }
       S.setlist = list.map(function(s){ return {id:String(s.id), title:s.title||'', artist:s.artist||'', bpm:s.bpm||0, hasNotes:false, bandNote:'', cues:[]}; });
       if(S.currentSongIndex >= S.setlist.length) S.currentSongIndex = 0;
+      var _sig=JSON.stringify(S.setlist)+'|'+S.currentSongIndex+'|'+(S.openSongId||'')+'|'+(S.openEngSongId||'')+'|'+JSON.stringify(S.engNotes||{});
+      if(window.__monSig===_sig) return; window.__monSig=_sig;
+      var _ae=document.activeElement; if(_ae && _ae.tagName==='TEXTAREA' && _ae.closest && _ae.closest('#page-mon')) return;
       renderSetlist(); renderEngSetlist(); renderNowPlaying();
     }catch(e){}
   }
@@ -4297,10 +4312,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  if(myInst && localStorage.getItem('sethit_my_instrument')!==myInst){ localStorage.setItem('sethit_my_instrument',myInst); changed=true; }
  if(!me) me=(localStorage.getItem('sethit_my_name')||'').trim();
  var owner=localStorage.getItem('sethit_personal_owner')||'';
- if(me && owner && owner.toLowerCase()!==me.toLowerCase()){
-   localStorage.removeItem('sethit-personal-notes'); changed=true;
-   Object.keys(localStorage).filter(function(k){return k.indexOf('sethit-personal-song-')===0;}).forEach(function(k){localStorage.removeItem(k);});
- }
+ /* notas personales por persona: no se borran */
  if(me) localStorage.setItem('sethit_personal_owner',me);
  Object.keys(localStorage).forEach(function(k){
    if(k.indexOf('setlist')<0) return;
