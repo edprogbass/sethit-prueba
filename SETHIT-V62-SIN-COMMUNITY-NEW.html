@@ -49,10 +49,10 @@ main{max-width:1080px;margin:0 auto;padding:0 16px 120px}
 .pill{display:flex;align-items:center;gap:10px;background:#14141d;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .pill input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:15px;font-weight:600;min-height:40px;width:100%}
 .pill input::placeholder{color:#77778d}
-.genre-row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;justify-content:center}
-.genre-btn{background:#262638;color:#fff;border:1px solid #2a2a3d;border-radius:999px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;width:134px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.search-btn{background:#ff3b30;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:800;cursor:pointer}
-.clear-btn{background:#262638;color:#fff;border:1px solid #2a2a3d;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.genre-row{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.genre-btn{background:#262638;color:#fff;border:1px solid #2a2a3d;border-radius:999px;padding:9px 10px;font-size:12px;font-weight:700;cursor:pointer;width:102px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.search-btn{background:#ff3b30;color:#fff;border:0;border-radius:999px;padding:9px 14px;flex-shrink:0;font-size:12px;font-weight:800;cursor:pointer}
+.clear-btn{background:#262638;color:#fff;border:1px solid #2a2a3d;border-radius:999px;padding:9px 12px;flex-shrink:0;font-size:12px;font-weight:700;cursor:pointer}
 .clear-btn.active{background:#fff;color:#000;border-color:#fff}
 .genre-list{display:none;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .genre-list.open{display:flex}
@@ -936,7 +936,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
   function hideToast(){ try{ if(toastEl) toastEl.style.display='none'; }catch(e){} }
   function cloudKeys(){
     var out=[];
-    for(var i=0;i<localStorage.length;i++){ var k=null; try{ k=localStorage.key(i); }catch(e){} if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ var v=_get(k); if(v!==null && v!=='') out.push(k); } }
+    for(var i=0;i<localStorage.length;i++){ var k=null; try{ k=localStorage.key(i); }catch(e){} if(k && (k.indexOf('sethit_')===0 || k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_band_display' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k!=='sethit_language' && k!=='sethit_identity_chosen' && k!=='sethit_monitor_requests' && k!=='sethit_notifications' && k!=='sethit_notif_read' && k!=='sethit_notif_enabled' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ var v=_get(k); if(v!==null && v!=='') out.push(k); } }
     return out;
   }
   var cloudErr='';
@@ -1019,14 +1019,14 @@ function isPureSeed(v){ try{ var s=String(v||''); if(s.indexOf('seed-blackest')<
       rows=Array.isArray(rows)?rows:[];
       if(localEmpty){
         restorePending=false;
-        if(rows.length){ rows.forEach(function(row){ if(row&&row.key && row.key!=='sethit_my_name' && row.key!=='sethit_my_instrument' && row.key!=='sethit_band_name' && row.key!=='sethit_band_display' && row.key.indexOf('sethit-personal-')!==0) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} location.reload(); }
+        if(rows.length){ rows.forEach(function(row){ if(row&&row.key && row.key!=='sethit_my_name' && row.key!=='sethit_my_instrument' && row.key!=='sethit_band_name' && row.key!=='sethit_band_display' && row.key!=='sethit_language' && row.key!=='sethit_identity_chosen' && row.key!=='sethit_monitor_requests' && row.key!=='sethit_notifications' && row.key!=='sethit_notif_read' && row.key!=='sethit_notif_enabled' && row.key.indexOf('sethit-personal-')!==0 && row.key.indexOf('sethit_dirty_')!==0 && row.key.indexOf('sethit_sync_')!==0) _set(row.key,row.value); }); hideVeil(); try{ history.replaceState(null,'',location.pathname); }catch(e){} try{ var _lr=+(sessionStorage.getItem('sethit_boot_reload_at')||0); if(Date.now()-_lr>15000){ sessionStorage.setItem('sethit_boot_reload_at',String(Date.now())); location.reload(); } }catch(e){ location.reload(); } }
         else { hideVeil(); var _isNew=false; try{ _isNew=sessionStorage.getItem('sethit_band_new')==='1'; sessionStorage.removeItem('sethit_band_new'); }catch(e){} if(!_isNew) toast('No data in this link - open your previous link where your songs are', true); }
       } else {
         var pulled=false; var _freshMembers=0; var _syncKeys={'sethit_rehearsal':1,'sethit_rehearsal_meta':1,'sethit-setlist-gig-v2':1,'sethit_rehearsal_status':1,'sethit_rehearsal_versions':1,'sethit_rehearsal_library':1,'sethit_saved':1,'sethit_members':1};
-        rows.forEach(function(r){ if(!r||!r.key || r.key==='sethit_my_name' || r.key==='sethit_my_instrument') return; if(r.key==='sethit_members'){ try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
+        rows.forEach(function(r){ if(!r||!r.key || r.key==='sethit_my_name' || r.key==='sethit_my_instrument' || r.key==='sethit_language' || r.key==='sethit_identity_chosen' || r.key==='sethit_band_name' || r.key==='sethit_band_display' || r.key==='sethit_monitor_requests' || r.key==='sethit_notifications' || r.key==='sethit_notif_read' || r.key==='sethit_notif_enabled' || r.key.indexOf('sethit_dirty_')===0 || r.key.indexOf('sethit_sync_')===0) return; if(r.key==='sethit_members'){ try{ if(sessionStorage.getItem('sethit_members_fresh')==='1'){ _freshMembers=1; return; } }catch(e){} } var lv=null; try{ lv=_get(r.key); }catch(e){} var _isSeed = lv && isPureSeed(lv);
           if(_syncKeys[r.key]){ if((r.key==='sethit_rehearsal'||r.key==='sethit_members') && lv && (function(){ try{ var a=JSON.parse(lv||'[]'),b=JSON.parse(r.value||'[]'); return Array.isArray(a)&&Array.isArray(b)&&a.length>b.length; }catch(e){ return false; } })()){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); return; } var _dirty=false; try{ _dirty = localStorage.getItem('sethit_dirty_'+r.key)==='1'; }catch(e){} var _ls0=''; try{ _ls0=localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} if(_dirty && String(r.updated_at||'')>_ls0 && String(r.value||'')!==String(lv||'')){ _dirty=false; } var _ls0=''; try{ _ls0=localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} if(_dirty && String(r.updated_at||'')>_ls0 && String(r.value||'')!==String(lv||'')){ _dirty=false; } var _migKey='sethit_sync_migrated18_'+r.key; var _migrated=false; try{ _migrated = localStorage.getItem(_migKey)==='1'; }catch(e){} if(!_migrated && (r.key==='sethit_rehearsal_status'||r.key==='sethit_rehearsal_versions') && lv && String(lv).length>2 && !_isSeed){ try{ localStorage.setItem(_migKey,'1'); }catch(e){} upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else if(_dirty){ upsertKey(r.key, function(ok){ if(ok){ try{ localStorage.removeItem('sethit_dirty_'+r.key); localStorage.setItem('sethit_sync_'+r.key, new Date().toISOString()); }catch(e){} } }); } else { var _lsync=''; try{ _lsync = localStorage.getItem('sethit_sync_'+r.key)||''; }catch(e){} var _cUp=String(r.updated_at||''); if(String(r.value||'')!==String(lv||'') && (!_lsync || _cUp > _lsync)){ _set(r.key,r.value); pulled=true; } } } else if(lv===null||lv===''||_isSeed||(r.key!=='sethit_members'&&String(r.value||'').length > String(lv||'').length + 50)){ _set(r.key,r.value); pulled=true; } });
         if(_freshMembers){ upsertKey('sethit_members', function(ok){ try{ if(ok) sessionStorage.removeItem('sethit_members_fresh'); }catch(e){} }); }
-        if(pulled){ restorePending=false; hideVeil(); /* v58 silent */ location.reload(); return; }
+        if(pulled){ restorePending=false; hideVeil(); try{ var _lr2=+(sessionStorage.getItem('sethit_boot_reload_at')||0); if(Date.now()-_lr2>15000){ sessionStorage.setItem('sethit_boot_reload_at',String(Date.now())); location.reload(); } }catch(e){ location.reload(); } return; }
         var cloudSet={};
         rows.forEach(function(r){ if(r&&r.key) cloudSet[r.key]=1; });
         var missing=[];
@@ -3379,10 +3379,10 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
       if(auto && cloudIsOnlySeed) { if(btn){ btn.textContent='Download'; btn.disabled=false; } return; }
       try{
         var toDel=[];
-        var keep={'sethit_band_name':1,'sethit_language':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_band_code':1,'sethit_my_bands':1};
+        var keep={'sethit_band_name':1,'sethit_band_display':1,'sethit_language':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_identity_chosen':1,'sethit_band_code':1,'sethit_my_bands':1,'sethit_notifications':1,'sethit_notif_read':1,'sethit_notif_enabled':1};
         for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && !keep[k]) toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        rows.forEach(function(row){ if(row&&row.key&&['sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit_band_name','sethit_band_display'].indexOf(row.key)<0&&row.key.indexOf('personal')<0) try{ var _v=String(row.value); try{var _o=JSON.parse(_v); if(_o&&typeof _o==='object'&&_o.notes){delete _o.notes;_v=JSON.stringify(_o);}}catch(e){} localStorage.setItem(row.key,_v); }catch(e){} });
+        rows.forEach(function(row){ if(row&&row.key&&['sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit_band_name','sethit_band_display','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'].indexOf(row.key)<0&&row.key.indexOf('personal')<0) try{ var _v=String(row.value); try{var _o=JSON.parse(_v); if(_o&&typeof _o==='object'&&_o.notes){delete _o.notes;_v=JSON.stringify(_o);}}catch(e){} localStorage.setItem(row.key,_v); }catch(e){} });
       }catch(e){}
       if(auto){
         // Solo recargar si de verdad cambió algo (para no hacer loop)
@@ -3468,7 +3468,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   pill.textContent='Auto-sync: esperando';
   document.addEventListener('DOMContentLoaded',function(){ document.body.appendChild(pill); });
   if(document.body) document.body.appendChild(pill);
-  function snap(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0||k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k.indexOf('sethit-personal-')!==0){ try{ o[k]=localStorage.getItem(k); }catch(e){} } } return o; }
+  function snap(){ var o={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && (k.indexOf('sethit_')===0||k.indexOf('sethit-')===0) && k!=='sethit_band_name' && k!=='sethit_band_display' && k!=='sethit_my_name' && k!=='sethit_my_instrument' && k!=='sethit_language' && k!=='sethit_identity_chosen' && k!=='sethit_monitor_requests' && k!=='sethit_notifications' && k!=='sethit_notif_read' && k!=='sethit_notif_enabled' && k.indexOf('sethit-personal-')!==0 && k.indexOf('sethit_dirty_')!==0 && k.indexOf('sethit_sync_')!==0 && k.indexOf('sethit_mig_')!==0){ try{ o[k]=localStorage.getItem(k); }catch(e){} } } return o; }
   var prev=snap();
   var upLog=[];
   /* REGISTRO DE BANDA: al dar de alta (?new=1) registrar en Supabase aunque no haya canciones todavia.
@@ -3511,7 +3511,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   window.addEventListener('pagehide',function(){ var cur=snap(); Object.keys(cur).forEach(function(k){ if(prev[k]!==cur[k]) upOne(k,cur[k]); }); });
   // Auto-bajar al abrir: solo llaves que falten
   try{
-    fetch(URL+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent((function(){ try{ return localStorage.getItem('sethit_band_name')||BAND; }catch(e){ return BAND; } })())+'&select=key,value&limit=500',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}).then(function(r){return r.json();}).then(function(rows){ (rows||[]).forEach(function(row){ try{ if(row && row.key && localStorage.getItem(row.key)===null && row.value!==null){ localStorage.setItem(row.key,String(row.value)); } }catch(e){} }); prev=snap(); }).catch(function(){});
+    fetch(URL+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent((function(){ try{ return localStorage.getItem('sethit_band_name')||BAND; }catch(e){ return BAND; } })())+'&select=key,value&limit=500',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}}).then(function(r){return r.json();}).then(function(rows){ (rows||[]).forEach(function(row){ try{ if(row && row.key && ['sethit_language','sethit_identity_chosen','sethit_band_display','sethit_my_name','sethit_my_instrument','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'].indexOf(row.key)<0 && row.key.indexOf('sethit_dirty_')!==0 && row.key.indexOf('sethit_sync_')!==0 && localStorage.getItem(row.key)===null && row.value!==null){ localStorage.setItem(row.key,String(row.value)); } }catch(e){} }); prev=snap(); }).catch(function(){});
   }catch(e){}
   window.SETHIT_AUTO_SYNC_ON=true;
 })();
@@ -4286,7 +4286,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
 (function(){ try{
  var qs=new URLSearchParams(location.search); if(qs.get('new')!=='1') return;
  var band=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
- var sig='force:'+band+':'+(qs.get('myname')||'')+':'+Date.now().toString().slice(0,-4);
+ var sig='force:'+band+':'+(qs.get('myname')||'');
  if(sessionStorage.getItem('sethit_force_dl')===sig) return;
  var url='https://dhykikjgcklbsvagpncg.supabase.co';
  var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
@@ -4294,8 +4294,9 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  .then(function(r){return r.json();}).then(function(rows){
   if(!Array.isArray(rows)||!rows.length) return; var changed=false;
   rows.forEach(function(row){ if(!row||!row.key||row.value==null) return;
-   if(['sethit_band_registered','sethit_access','sethit_band_code'].indexOf(row.key)>=0) return;
+   if(['sethit_band_registered','sethit_access','sethit_band_code','sethit_band_name','sethit_band_display','sethit_my_name','sethit_my_instrument','sethit_language','sethit_identity_chosen','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'].indexOf(row.key)>=0) return; if(row.key.indexOf('personal')>=0||row.key.indexOf('sethit_dirty_')===0||row.key.indexOf('sethit_sync_')===0) return;
    var v=String(row.value); if(v==='[]'||v==='{}'||v==='') return;
+   try{ var _o=JSON.parse(v); if(_o&&typeof _o==='object'&&_o.notes){ delete _o.notes; v=JSON.stringify(_o); } }catch(e){}
    if(localStorage.getItem(row.key)!==v){ localStorage.setItem(row.key,v); changed=true; } });
   try{sessionStorage.setItem('sethit_force_dl',sig);}catch(e){}
   if(changed) location.reload();
@@ -4331,11 +4332,11 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  }catch(e){} }
  fix(); setInterval(fix,800);
  var last=+(sessionStorage.getItem('sethit_fix34_at')||0);
- function reloadOnce(){ if(Date.now()-last>8000){ sessionStorage.setItem('sethit_fix34_at',String(Date.now())); location.reload(); } }
+ function reloadOnce(){ var _n=+(sessionStorage.getItem('sethit_fix34_reloads')||0); if(Date.now()-last>8000 && _n<3){ sessionStorage.setItem('sethit_fix34_at',String(Date.now())); sessionStorage.setItem('sethit_fix34_reloads',String(_n+1)); location.reload(); } }
  if(changed && qs.get('new')==='1'){ reloadOnce(); return; }
  if(qs.get('new')!=='1') return;
  var band=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
- var skip=['sethit_band_name','sethit_band_display','sethit_band_registered','sethit_access','sethit_band_code','sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit-personal-monitor-code'];
+ var skip=['sethit_band_name','sethit_band_display','sethit_band_registered','sethit_access','sethit_band_code','sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit-personal-monitor-code','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'];
  var url='https://dhykikjgcklbsvagpncg.supabase.co';
  var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&select=key,value,updated_at',{headers:{apikey:key,Authorization:'Bearer '+key}})
@@ -4343,7 +4344,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
   if(!Array.isArray(rows)) return; var ch=false;
   rows.forEach(function(row){ if(!row||!row.key||row.value==null) return;
    if(skip.indexOf(row.key)>=0) return;
-   if(row.key.indexOf('personal')>=0) return;
+   if(row.key.indexOf('personal')>=0) return; if(row.key.indexOf('sethit_dirty_')===0||row.key.indexOf('sethit_sync_')===0) return;
    var v=String(row.value); if(v==='[]'||v==='{}'||v==='') return;
    try{ var o=JSON.parse(v); if(o&&typeof o==='object'&&o.notes){ delete o.notes; v=JSON.stringify(o); } }catch(e){}
    if(localStorage.getItem(row.key)!==v){ localStorage.setItem(row.key,v); ch=true; } });
