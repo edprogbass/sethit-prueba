@@ -566,12 +566,15 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0f0f17;border-
  var inst=(qs.get('myinstrument')||'').trim(); if(map[inst]) inst=map[inst];
  var mem=[]; try{ mem=JSON.parse(localStorage.getItem('sethit_members')||'[]')||[]; }catch(e){}
  mem.forEach(function(m){ if(m&&map[m.instrument]) m.instrument=map[m.instrument]; });
+ if(mem.some(function(m){return String(m.name||'').trim().toLowerCase()==='edd';})) mem=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()!=='eddy';});
  if(me){
    var mine=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()===me.toLowerCase();})[0];
    if(inst&&mine) mine.instrument=inst;
    if(!inst&&mine) inst=mine.instrument||'';
    localStorage.setItem('sethit_my_name',me); if(me==='Engineer') localStorage.setItem('sethit_engineer_view','1'); else localStorage.removeItem('sethit_engineer_view');
    if(inst) localStorage.setItem('sethit_my_instrument',inst);
+   if(me!=='Engineer'){ var _hitM=mem.filter(function(m){return String(m.name||'').trim().toLowerCase()===me.toLowerCase();})[0];
+     if(_hitM){ if(inst) _hitM.instrument=inst; } else mem.push({name:me,instrument:inst||'Bass'}); }
  }
  if(mem.length) localStorage.setItem('sethit_members',JSON.stringify(mem));
  var who=me||(localStorage.getItem('sethit_my_name')||'').trim();
@@ -2447,7 +2450,10 @@ window.SETHIT_REFRESH_MONITOR_MEMBERS = function(){
       if(_orig.vocals && !_isVoc){ var _leadV=!!_orig.lead; S.members.push({id: b.id+'-vocals', helpName: b.helpName, instrument: _es?'Voces':'Vocals', channel: _leadV?'voz-lead':'voz', channelLabel: _leadV?(_es?'Cantante principal':'Lead vocals'):(_es?'Voces':'Vocals'), mixLabel: (_es?'Pedir mezcla solo para ':'Ask mix only for ')+(_leadV?(_es?'Cantante principal':'Lead vocals'):(_es?'Voces':'Vocals'))+'.'}); }
     });
     var _myN=''; try{ _myN=(localStorage.getItem('sethit_my_name')||'').trim().toLowerCase(); }catch(e){}
-    var me = S.members.filter(function(m){ return _myN && String(m.helpName||'').trim().toLowerCase()===_myN; })[0] || S.members[0];
+    var me = S.members.filter(function(m){ return _myN && String(m.helpName||'').trim().toLowerCase()===_myN; })[0];
+    if(!me){ var _dn=(localStorage.getItem('sethit_my_name')||'').trim(); var _di=(localStorage.getItem('sethit_my_instrument')||'').trim()||'Bass';
+      if(_dn && _dn!=='Engineer'){ var _ch=chMap[_di]||'bajo'; me={id:slug(_dn),helpName:_dn,instrument:(_instES[_di]||_di),channel:_ch,channelLabel:(lblMap[_ch]||_di),mixLabel:(_es?'Pedir mezcla solo para ':'Ask mix only for ')+(lblMap[_ch]||_di)+'.'}; S.members.unshift(me); }
+      else me=S.members[0]; }
     S.sender = {id: me.id, name: me.helpName, role: me.instrument};
     S.openHelpId = me.id;
     // Quick Mix: los otros instrumentos (unicos) + Click + General al final
@@ -3886,7 +3892,7 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
     var mine=''; try{ mine=(localStorage.getItem('sethit_my_name')||'').trim(); }catch(e){}
     if(mine==='Engineer' || localStorage.getItem('sethit_engineer_view')==='1') return 'Engineer';
     var hit=mem.filter(function(m){ return mine && String(m.name||'').trim().toLowerCase()===mine.toLowerCase(); })[0];
-    return hit ? hit.name : (mem[0].name||'');
+    if(hit) return hit.name; if(mine) return mine; return mem[0].name||'';
   }
   function apply(){
     var name=resolve(); if(!name) return;
