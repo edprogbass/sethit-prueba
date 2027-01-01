@@ -4234,8 +4234,8 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  .then(function(r){return r.json();}).then(function(rows){
   if(!Array.isArray(rows)||!rows.length) return; var changed=false;
   rows.forEach(function(row){ if(!row||!row.key||row.value==null) return;
-   if(['sethit_band_registered','sethit_access','sethit_band_code'].indexOf(row.key)>=0) return; if(row.key.indexOf('personal')>=0) return;
-   var v=String(row.value); if(v==='[]'||v==='{}'||v==='') return; try{ var _o=JSON.parse(v); if(_o&&typeof _o==='object'&&_o.notes){ delete _o.notes; v=JSON.stringify(_o); } }catch(e){}
+   if(['sethit_band_registered','sethit_access','sethit_band_code'].indexOf(row.key)>=0) return;
+   var v=String(row.value); if(v==='[]'||v==='{}'||v==='') return;
    if(localStorage.getItem(row.key)!==v){ localStorage.setItem(row.key,v); changed=true; } });
   try{sessionStorage.setItem('sethit_force_dl',sig);}catch(e){}
   if(changed) location.reload();
@@ -4243,26 +4243,52 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
 }catch(e){} })();
 </script>
 <script>
-/* FIX31: instrumentos en ingles, Alan/Vocals en Monitor, notas personales no se pasan a otro integrante */
+/* FIX33: nota personal fuera del setlist compartido + descarga forzada siempre al entrar */
 (function(){ try{
  var map={'Voces':'Vocals','Voz':'Vocals','Bajo':'Bass','Guitarra':'Guitar','Teclados':'Keys','Teclado':'Keys','Bateria':'Drums','Batería':'Drums'};
- var qs=new URLSearchParams(location.search); var me=(qs.get('myname')||localStorage.getItem('sethit_my_name')||'').trim();
+ var qs=new URLSearchParams(location.search);
+ var me=(qs.get('myname')||localStorage.getItem('sethit_my_name')||'').trim();
  var owner=localStorage.getItem('sethit_personal_owner')||'';
+ var changed=false;
  if(me && owner && owner.toLowerCase()!==me.toLowerCase()){
-   localStorage.removeItem('sethit-personal-notes');
+   localStorage.removeItem('sethit-personal-notes'); changed=true;
    Object.keys(localStorage).filter(function(k){return k.indexOf('sethit-personal-song-')===0;}).forEach(function(k){localStorage.removeItem(k);});
  }
  if(me) localStorage.setItem('sethit_personal_owner',me);
- var mem=JSON.parse(localStorage.getItem('sethit_members')||'[]'); var ch=false;
- (mem||[]).forEach(function(m){ if(m&&map[m.instrument]){m.instrument=map[m.instrument];ch=true;} });
- if(ch) localStorage.setItem('sethit_members',JSON.stringify(mem));
+ // quitar notes de cualquier setlist guardado localmente (era la nota del otro)
+ Object.keys(localStorage).forEach(function(k){
+   if(k.indexOf('setlist')<0) return;
+   try{ var o=JSON.parse(localStorage.getItem(k)||'null');
+     if(o&&typeof o==='object'&&o.notes&&Object.keys(o.notes).length){ delete o.notes; localStorage.setItem(k,JSON.stringify(o)); changed=true; }
+   }catch(e){}
+ });
+ var mem=JSON.parse(localStorage.getItem('sethit_members')||'[]');
+ (mem||[]).forEach(function(m){ if(m&&map[m.instrument]){m.instrument=map[m.instrument];changed=true;} });
+ if(changed) localStorage.setItem('sethit_members',JSON.stringify(mem));
  var mi=localStorage.getItem('sethit_my_instrument'); if(mi&&map[mi]) localStorage.setItem('sethit_my_instrument',map[mi]);
  function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') return;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); var n;
-  while(n=w.nextNode()){ if(!n.nodeValue) continue;
-   n.nodeValue=n.nodeValue.replace(/·\s*Batería/g,'· Drums').replace(/·\s*Voces/g,'· Vocals').replace(/·\s*Bajo/g,'· Bass').replace(/·\s*Guitarra/g,'· Guitar').replace(/·\s*Teclados?/g,'· Keys');
-  } }catch(e){} }
+  while(n=w.nextNode()){ if(n.nodeValue) n.nodeValue=n.nodeValue.replace(/·\s*Batería/g,'· Drums').replace(/·\s*Voces/g,'· Vocals').replace(/·\s*Bajo/g,'· Bass').replace(/·\s*Guitarra/g,'· Guitar').replace(/·\s*Teclados?/g,'· Keys'); }
+ }catch(e){} }
  fix(); setInterval(fix,800);
+ var last=+(sessionStorage.getItem('sethit_fix33_at')||0);
+ function reloadOnce(){ if(Date.now()-last>8000){ sessionStorage.setItem('sethit_fix33_at',String(Date.now())); location.reload(); } }
+ if(changed && qs.get('new')==='1'){ reloadOnce(); return; }
+ if(qs.get('new')!=='1') return;
+ var band=(qs.get('band')||localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
+ var url='https://dhykikjgcklbsvagpncg.supabase.co';
+ var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&select=key,value,updated_at',{headers:{apikey:key,Authorization:'Bearer '+key}})
+ .then(function(r){return r.json();}).then(function(rows){
+  if(!Array.isArray(rows)) return; var ch=false;
+  rows.forEach(function(row){ if(!row||!row.key||row.value==null) return;
+   if(['sethit_band_registered','sethit_access','sethit_band_code'].indexOf(row.key)>=0) return;
+   if(row.key.indexOf('personal')>=0) return;
+   var v=String(row.value); if(v==='[]'||v==='{}'||v==='') return;
+   try{ var o=JSON.parse(v); if(o&&typeof o==='object'&&o.notes){ delete o.notes; v=JSON.stringify(o); } }catch(e){}
+   if(localStorage.getItem(row.key)!==v){ localStorage.setItem(row.key,v); ch=true; } });
+  if(ch) reloadOnce();
+ }).catch(function(){});
 }catch(e){} })();
 </script>
 </body></html>
