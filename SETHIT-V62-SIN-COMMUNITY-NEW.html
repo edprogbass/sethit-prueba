@@ -4334,6 +4334,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var URL_='https://dhykikjgcklbsvagpncg.supabase.co';
  var KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
  var H={apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json',Prefer:'return=representation,resolution=merge-duplicates'};
+ var HG={apikey:KEY_,Authorization:'Bearer '+KEY_};
  function up(band,key,value){ var body=JSON.stringify({band:band,key:key,value:String(value),updated_at:new Date().toISOString()});
    return fetch(URL_+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:H,body:body})
    .then(function(r){ if(r.ok) return r;
@@ -4343,20 +4344,31 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    }).catch(function(){}); }
  var qs=new URLSearchParams(location.search);
  var eng=(qs.get('engineer')||'').trim().toUpperCase();
+ if(eng){
+   var _stEl=document.createElement('style');
+   _stEl.textContent='nav{display:none!important} [id^="page-"]{display:none!important} #page-mon{display:block!important} #page-mon .code,#page-mon .pills{display:none!important} [data-view="musician"]{display:none!important} [data-view="engineer"]{display:block!important}';
+   document.head.appendChild(_stEl);
+   var _lockEng=function(){ try{ var pill=document.querySelector('[data-action="mode"][data-mode="engineer"]'); var ev=document.querySelector('[data-view="engineer"]'); if(pill&&ev&&ev.style.display==='none') pill.click(); var cc=document.getElementById('conn-code'); if(cc) cc.textContent=eng; }catch(e){} };
+   _lockEng(); setTimeout(_lockEng,300); setInterval(_lockEng,1000);
+   var _bandParam=(qs.get('band')||'').trim();
+   if(_bandParam){ sessionStorage.setItem('sethit_eng_'+eng,'1'); localStorage.setItem('sethit_band_name',_bandParam); localStorage.setItem('sethit-personal-monitor-code',eng);
+     location.replace(location.pathname+'?new=1&band='+encodeURIComponent(_bandParam)+'&myname=Engineer&myinstrument=Engineer&engview=1'); return; }
+ }
  if(eng && !sessionStorage.getItem('sethit_eng_'+eng)){
    function _codeFor(b){ var bn=String(b||'').toLowerCase().trim(),hh=0; for(var i=0;i<bn.length;i++) hh=(hh*31+bn.charCodeAt(i))%9000; return 'MON-'+(1000+hh); }
-   fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_monitor_code&value=eq.'+encodeURIComponent(eng)+'&select=band,value&limit=1',{headers:H})
+   fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_monitor_code&value=eq.'+encodeURIComponent(eng)+'&select=band,value&limit=1',{headers:HG})
    .then(function(r){return r.json();}).then(function(j){
      if(j&&j[0]&&j[0].band) return j;
-     return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(eng)+'&key=eq.sethit_monitor_state&select=band,value&limit=1',{headers:H}).then(function(r){return r.json();}).then(function(j2){
+     return fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(eng)+'&key=eq.sethit_monitor_state&select=band,value&limit=1',{headers:HG}).then(function(r){return r.json();}).then(function(j2){
        try{ var v=j2&&j2[0]&&JSON.parse(j2[0].value); if(v&&v.band) return [{band:v.band}]; }catch(e){}
-       return fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_band_name&select=band,value&limit=1000',{headers:H}).then(function(r){return r.json();}).then(function(j3){
+       return fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_band_name&select=band,value&limit=1000',{headers:HG}).then(function(r){return r.json();}).then(function(j3){
          var hit=(Array.isArray(j3)?j3:[]).filter(function(row){ return row&&row.band&&_codeFor(row.band)===eng; })[0];
          return hit?[{band:hit.band}]:[];
        });
      });
    }).then(function(j){
      var st=(j&&j[0]&&j[0].band)?{band:j[0].band}:null;
+     if(!st){ var _tries=+(sessionStorage.getItem('sethit_eng_tries_'+eng)||0); if(_tries<8){ sessionStorage.setItem('sethit_eng_tries_'+eng,String(_tries+1)); setTimeout(function(){ location.reload(); },1500); } }
      if(st&&st.band){ sessionStorage.setItem('sethit_eng_'+eng,'1');
        localStorage.setItem('sethit_band_name',st.band);
        localStorage.setItem('sethit-personal-monitor-code',eng);

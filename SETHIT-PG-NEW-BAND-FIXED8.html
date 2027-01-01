@@ -196,7 +196,7 @@ document.getElementById('enggo').onclick=async function(){
     if(!_st||!_st.band){ msg.style.color='#ff6b61'; msg.textContent='Code not found. Ask the band to open Monitor and give you their show code.'; return; }
   }catch(e){}
   try{ localStorage.setItem('sethit-personal-monitor-code',raw); }catch(e){}
-  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?engineer='+encodeURIComponent(raw);
+  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?engineer='+encodeURIComponent(raw)+'&band='+encodeURIComponent(_st.band);
 };
 document.getElementById('engcode').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('enggo').click(); });
 </script></body></html>
