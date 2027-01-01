@@ -747,7 +747,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
 
   <div class="code">
     <p class="f900">Your Show Code: <span id="show-code">MON-4821</span></p>
-    <p>Give this code to the engineer so they can join your show.</p>
+    <p>Give this code to the engineer so they can join your show.</p><p style="margin:16px 0 8px">Or let the engineer scan this QR with their camera. It opens their page directly, no code to type.</p><img id="eng-qr" alt="Engineer QR code" width="220" height="220" style="background:#fff;padding:10px;border-radius:12px;width:220px;max-width:70vw;aspect-ratio:1/1;height:auto;display:block">
   </div>
 
   <div class="pills">
@@ -4324,6 +4324,59 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
    if(localStorage.getItem(row.key)!==v){ localStorage.setItem(row.key,v); ch=true; } });
   if(ch) reloadOnce();
  }).catch(function(){});
+}catch(e){} })();
+</script>
+<script>
+/* FIX38 MONITOR: codigo real por banda + pedidos en vivo con el ingeniero */
+(function(){ try{
+ var URL_='https://dhykikjgcklbsvagpncg.supabase.co';
+ var KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 127 bytes].h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+ var H={apikey:KEY_,Authorization:'Bearer '+KEY_,'Content-Type':'application/json',Prefer:'return=representation,resolution=merge-duplicates'};
+ function up(band,key,value){ return fetch(URL_+'/rest/v1/sethit_store?on_conflict=band,key',{method:'POST',headers:H,body:JSON.stringify({band:band,key:key,value:String(value),updated_at:new Date().toISOString()})}).catch(function(){}); }
+ var qs=new URLSearchParams(location.search);
+ var eng=(qs.get('engineer')||'').trim().toUpperCase();
+ if(eng && !sessionStorage.getItem('sethit_eng_'+eng)){
+   fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(eng)+'&key=eq.sethit_monitor_state&select=value&limit=1',{headers:H})
+   .then(function(r){return r.json();}).then(function(j){
+     var st=null; try{st=JSON.parse((j&&j[0]&&j[0].value)||'null');}catch(e){}
+     if(st&&st.band){ sessionStorage.setItem('sethit_eng_'+eng,'1');
+       localStorage.setItem('sethit_band_name',st.band);
+       localStorage.setItem('sethit-personal-monitor-code',eng);
+       location.replace(location.pathname+'?new=1&band='+encodeURIComponent(st.band)+'&myname=Engineer&myinstrument=Engineer&engview=1');
+     }
+   }).catch(function(){});
+   return;
+ }
+ var band=(localStorage.getItem('sethit_band_name')||'').trim(); if(!band) return;
+ var bc=(localStorage.getItem('sethit_band_code')||'').replace(/\D/g,'');
+ var code;
+ if(bc.length>=4) code='MON-'+bc.slice(-4);
+ else { var h=0; for(var i=0;i<band.length;i++) h=(h*31+band.charCodeAt(i))%9000; code='MON-'+(1000+h); }
+ localStorage.setItem('sethit_monitor_code',code);
+ function showCode(){ ['show-code','conn-code'].forEach(function(id){var e=document.getElementById(id); if(e) e.textContent=code;});
+   var inp=document.getElementById('code-input'); if(inp) inp.value=code; }
+ showCode(); setInterval(showCode,1000);
+ var _qr=document.getElementById('eng-qr');
+ if(_qr){ var _link=location.origin+location.pathname+'?engineer='+encodeURIComponent(code);
+   _qr.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(_link); }
+ up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code}));
+ var lastReq='';
+ function pushReq(){ try{ if(typeof S==='undefined') return;
+   var v=JSON.stringify(S.requests||[]); if(v===lastReq) return; lastReq=v;
+   up(band,'sethit_monitor_requests',v); }catch(e){} }
+ document.addEventListener('click',function(){ setTimeout(pushReq,400); },true);
+ function pullReq(){ fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:H})
+   .then(function(r){return r.json();}).then(function(j){
+     var v=j&&j[0]&&j[0].value; if(!v||v===lastReq) return;
+     var arr=JSON.parse(v); if(!Array.isArray(arr)) return;
+     lastReq=v; if(typeof S!=='undefined'){ S.requests=arr;
+       try{renderLive();}catch(e){} try{renderHelp();}catch(e){} try{renderQuickMix();}catch(e){} }
+   }).catch(function(){}); }
+ pullReq(); setInterval(pullReq,4000);
+ if(qs.get('engview')==='1'){ setTimeout(function(){
+   var nav=document.querySelectorAll('nav button'); if(nav[3]) nav[3].click();
+   var pill=document.querySelector('[data-action="mode"][data-mode="engineer"]'); if(pill) pill.click();
+ },1500); }
 }catch(e){} })();
 </script>
 </body></html>
