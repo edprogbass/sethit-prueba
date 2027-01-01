@@ -575,7 +575,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
 </main>
 
 <main id="page-reh" hidden><section class="rehearsal-page" style="padding:20px 4px 8px">
-<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span onclick="try{document.getElementById('rehDateInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%;pointer-events:none">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span><span onclick="try{document.getElementById('rehTimeInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%;pointer-events:none">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Venue"><p class="summary" id="rehSummary"></p></div></div>
+<div style="min-width:0;width:100%"><div class="reh-header"><h1>Rehearsal</h1><p>Select songs to practice</p><label>REHEARSAL DATE</label><!-- v61: fecha/hora de rehearsal: el input nativo ahora cubre la pill, asi el tap real del usuario abre el picker de iPhone. Antes el tap caia en el boton y el showPicker()/click() sintetico no abria el picker en iOS. Sin cambio de diseno. --><div class="row2"><span onclick="try{document.getElementById('rehDateInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehDatePill" style="width:100%;pointer-events:none">Thu, Dec 3</button><input type="date" id="rehDateInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span><span onclick="try{document.getElementById('rehTimeInput').showPicker()}catch(e){}" style="position:relative;flex:1 1 0;min-width:0"><button type="button" class="pill" id="rehTimePill" style="width:100%;pointer-events:none">7:00 p.m.</button><input type="time" id="rehTimeInput" style="position:absolute;top:0;left:0;right:0;bottom:0;opacity:0.01;width:100%;height:100%;cursor:pointer;z-index:2"></span></div><label for="reh-venue">VENUE</label><input id="reh-venue" class="pill venue" value="" placeholder="Venue"><p class="summary" id="rehSummary"></p><button type="button" id="rehClearBtn" style="background:none;border:none;color:#a9a7b8;font-size:13px;font-weight:700;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px">Clear</button></div></div>
 <div style="min-width:0;width:100%">
 <label style="display:flex;align-items:center;gap:8px;background:#0a0a0f;border:1px solid #3a3a4d;border-radius:20px;padding:6px 6px 6px 14px;margin-bottom:10px"><span style="color:#a9a7b8">🔍</span><input id="rehSearch" placeholder="Search rehearsal songs..." style="background:transparent;outline:none;width:100%;min-height:36px;font-size:15px;font-weight:600;color:#fff;border:none"></label>
 <div class="rehearsal-card" style="background:#14141d;border:1px solid #3B3B5C;border-radius:20px;padding:16px" aria-label="Rehearsal progress"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0"><p style="font-weight:900;font-size:15px;line-height:1.4;margin:0" class="reh-prog">1 of 3 Ready · 1 Learning · 1 Not Started</p><span style="flex:none;background:#262638;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px" id="rehPct">33%</span></div><div style="margin-top:10px;height:10px;border-radius:999px;background:#262638;overflow:hidden"><div id="rehBar" style="height:100%;border-radius:999px;background:#22c55e;width:33%"></div></div><p id="rehViewingAs" style="font-size:12px;color:#a9a7b8;margin:8px 0 0">Your progress · Viewing as</p></div>
@@ -600,7 +600,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
   
   <div class="top"><h1>Setlist</h1><p class="sub">19 songs · Tap a song to open its sheet</p></div>
   <div class="gig">
-    <span class="label">GIG · SHOW INFO</span><span class="saved">Saved</span>
+    <span class="label">GIG · SHOW INFO</span><span class="saved">Saved</span><button type="button" id="gigClearBtn" style="background:none;border:none;color:#a9a7b8;font-size:13px;font-weight:700;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;float:right">Clear</button>
     <div class="venue" id="gigVenueRow"><span class="pin" id="gigPin" title="Open in Maps">📍</span><b id="gigVenue">Saturday Bar</b></div>
     
     <div class="date" id="gigDateRow"><span id="gigDate">Sat, Jul 25</span></div>
@@ -1212,8 +1212,8 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   // migrar links ya grabados al mapa persistente
   (function(){ var vm = getVersionMap(), changed = false; reh.forEach(function(s){ if(s.versionLink){ vm[String(s.id)] = {version: s.version || s.title, versionLink: s.versionLink}; changed = true; } }); if(changed) setVersionMap(vm); })();
   var meta = getMeta();
-  if(!meta.date){ try{ var _t=new Date(); meta.date = _t.getFullYear()+'-'+('0'+(_t.getMonth()+1)).slice(-2)+'-'+('0'+_t.getDate()).slice(-2); }catch(e){ meta.date = '2026-12-03'; } }
-  if(!meta.time) meta.time = '19:00';
+  if(meta.date===undefined){ try{ var _t=new Date(); meta.date = _t.getFullYear()+'-'+('0'+(_t.getMonth()+1)).slice(-2)+'-'+('0'+_t.getDate()).slice(-2); }catch(e){ meta.date = '2026-12-03'; } }
+  if(meta.time===undefined) meta.time = '19:00';
   if(!meta.venue) meta.venue = '';
   var datePill = document.getElementById('rehDatePill');
   var timePill = document.getElementById('rehTimePill');
@@ -1222,8 +1222,8 @@ function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ re
   var venueInput = document.getElementById('reh-venue');
   var summary = document.getElementById('rehSummary');
   var searchInput = document.getElementById('rehSearch');
-  function fmtDate(iso){ try{ var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }catch(e){ return iso; } }
-  function fmtTime(hm){ try{ var h = parseInt(hm.split(':')[0],10)||0, m = hm.split(':')[1]||'00'; var ap = h>=12?'p.m.':'a.m.'; var h12 = h%12||12; return h12 + ':' + m + ' ' + ap; }catch(e){ return hm; } }
+  function fmtDate(iso){ if(!iso) return '—'; try{ var d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }catch(e){ return iso; } }
+  function fmtTime(hm){ if(!hm) return '—'; try{ var h = parseInt(hm.split(':')[0],10)||0, m = hm.split(':')[1]||'00'; var ap = h>=12?'p.m.':'a.m.'; var h12 = h%12||12; return h12 + ':' + m + ' ' + ap; }catch(e){ return hm; } }
   function renderMeta(){
     datePill.textContent = fmtDate(meta.date);
     timePill.textContent = fmtTime(meta.time);
@@ -1805,9 +1805,9 @@ var emptyEl=document.createElement('div'); emptyEl.className='empty'; emptyEl.te
   document.getElementById('gigCancel').addEventListener('click',closeGig);
   back.addEventListener('click',closeGig);
   document.getElementById('gigSave').addEventListener('click',function(){
-    var v=vInput.value.trim()||'Saturday Bar';
-    var iso=dInput.value||'2026-07-25';
-    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||'21:00'};
+    var v=vInput.value.trim();
+    var iso=dInput.value||'';
+    var g={venue:v,date:iso,address:aInput.value.trim(),starts:sInput.value||''};
     try{localStorage.setItem(GKEY,JSON.stringify(g)); try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY(GKEY); }catch(e){}}catch(e){}
     apply(g); closeGig();
   });
@@ -4188,6 +4188,27 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
   clearTimeout(t); t=setTimeout(function(){ try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_members'); }catch(e){} },600); }
  document.addEventListener('input',function(e){ if(e.target.classList&&e.target.classList.contains('set-m-name')) collect(); },true);
  document.addEventListener('change',function(e){ var c=e.target.classList; if(c&&(c.contains('set-m-inst')||c.contains('set-m-voc')||c.contains('set-m-lead'))) collect(); },true);
+})();
+</script>
+<script>/* CLEAR BUTTONS: limpia fecha/hora/lugar, no toca canciones */
+(function(){ function es(){ try{ return localStorage.getItem('sethit_language')==='es'; }catch(e){ return false; } }
+ function labels(){ var t=es()?'Limpiar':'Clear';
+  ['rehClearBtn','gigClearBtn'].forEach(function(id){ var b=document.getElementById(id); if(b&&b.textContent!==t) b.textContent=t; }); }
+ labels(); setInterval(labels,500);
+ var rb=document.getElementById('rehClearBtn');
+ if(rb) rb.onclick=function(){ var m={date:'',time:'',venue:''};
+  try{ localStorage.setItem('sethit_rehearsal_meta',JSON.stringify(m)); }catch(e){}
+  try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_meta'); }catch(e){}
+  var dp=document.getElementById('rehDatePill'), tp=document.getElementById('rehTimePill'), v=document.getElementById('reh-venue'), s=document.getElementById('rehSummary');
+  if(dp)dp.textContent='—'; if(tp)tp.textContent='—'; if(v)v.value=''; if(s)s.textContent='—';
+  var di=document.getElementById('rehDateInput'), ti=document.getElementById('rehTimeInput'); if(di)di.value=''; if(ti)ti.value=''; };
+ var gb=document.getElementById('gigClearBtn');
+ if(gb) gb.onclick=function(){ var g={venue:'',date:'',address:'',starts:''};
+  try{ localStorage.setItem('sethit-setlist-gig-v2',JSON.stringify(g)); }catch(e){}
+  try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit-setlist-gig-v2'); }catch(e){}
+  var ve=document.getElementById('gigVenue'), de=document.getElementById('gigDate'), se=document.getElementById('gigStarts');
+  if(ve)ve.textContent=es()?'Sin lugar todavía':'No venue yet'; if(de)de.textContent=es()?'Sin fecha':'No date'; if(se)se.textContent='—';
+  ['gigVenueInput','gigDateInput','gigAddressInput','gigStartsInput'].forEach(function(id){ var el=document.getElementById(id); if(el)el.value=''; }); };
 })();
 </script>
 </body></html>
