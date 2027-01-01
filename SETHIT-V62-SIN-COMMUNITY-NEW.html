@@ -9,8 +9,9 @@
     var band = m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : '';
     var md = q.match(/[?&]display=([^&]*)/); var display = md ? decodeURIComponent(md[1].replace(/\+/g,' ')) : '';
     var mc = q.match(/[?&]code=([^&]*)/); var code = mc ? decodeURIComponent(mc[1].replace(/\+/g,' ')) : '';
-    var keys=[]; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0) keys.push(k); }
-    keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    var _sameBand=false; try{ _sameBand = band && (localStorage.getItem('sethit_band_name')||'').trim().toLowerCase()===band.trim().toLowerCase(); }catch(e){}
+    if(!_sameBand){ var keys=[]; for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0) keys.push(k); }
+    keys.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} }); }
     try{ sessionStorage.removeItem('sethit_band_new'); }catch(e){}
     if(band){ try{ localStorage.setItem('sethit_band_name', band); if(display) localStorage.setItem('sethit_band_display', display); if(code) localStorage.setItem('sethit_band_code', code); }catch(e){} }
     try{ sessionStorage.setItem('sethit_band_new','1'); }catch(e){}
@@ -2326,13 +2327,18 @@ document.getElementById('teleFollowBtn').textContent = 'Follow Leader';
     if(qs.get('code')) localStorage.setItem('sethit_band_code', qs.get('code'));
     if(myName) localStorage.setItem('sethit_my_name', myName);
     try{ if(myName){ var _va2=document.getElementById('rehViewingAs'); if(_va2) _va2.textContent='Your progress · Viewing as '+myName; } }catch(e){}
+    var _existing=[]; try{ _existing=JSON.parse(localStorage.getItem('sethit_members')||'[]')||[]; }catch(e){}
+    var _meExisting=null; _existing.forEach(function(m){ if(m && myName && String(m.name||'').trim().toLowerCase()===myName.toLowerCase()) _meExisting=m; });
+    if(!myInst && _meExisting && _meExisting.instrument) myInst=_meExisting.instrument;
     if(myInst) localStorage.setItem('sethit_my_instrument', myInst);
     var members = [];
     if(myName || myInst){ var _me={name: myName || 'Me', instrument: myInst || 'Bass'}; if(_myVoc && myInst!=='Voice' && myInst!=='Vocals') _me.vocals=true; if(_myLead && (_myVoc || myInst==='Voice' || myInst==='Vocals')) _me.lead=true; members.push(_me); }
     for(var i=0;i<otherNames.length;i++){ var _om={name: otherNames[i], instrument: otherInsts[i] || 'Guitar'}; if(_vocByName[otherNames[i]] && otherInsts[i]!=='Voice' && otherInsts[i]!=='Vocals') _om.vocals=true; if(_leadByName[otherNames[i]] && (_vocByName[otherNames[i]] || otherInsts[i]==='Voice' || otherInsts[i]==='Vocals')) _om.lead=true; members.push(_om); }
     // Sin relleno: solo entran los integrantes con nombre. Antes inventaba Member 3, 4, 5 y pisaba a la banda.
-    if(members.length){ localStorage.setItem('sethit_members', JSON.stringify(members)); }
-    try{ if(myName || otherNames.length) sessionStorage.setItem('sethit_members_fresh','1'); }catch(e){}
+    if(otherNames.length && members.length){ localStorage.setItem('sethit_members', JSON.stringify(members)); }
+    else if(members.length && !_existing.length){ localStorage.setItem('sethit_members', JSON.stringify(members)); }
+    else if(_existing.length){ members=_existing; }
+    try{ if(otherNames.length) sessionStorage.setItem('sethit_members_fresh','1'); }catch(e){}
     var insts = []; members.forEach(function(m){ if(insts.indexOf(m.instrument)===-1) insts.push(m.instrument); });
     if(insts.length) localStorage.setItem('sethit_band_instruments', JSON.stringify(insts));
     try{ sessionStorage.setItem('sethit_register_pending','1'); }catch(e){}
