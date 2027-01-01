@@ -4342,9 +4342,9 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var qs=new URLSearchParams(location.search);
  var eng=(qs.get('engineer')||'').trim().toUpperCase();
  if(eng && !sessionStorage.getItem('sethit_eng_'+eng)){
-   fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(eng)+'&key=eq.sethit_monitor_state&select=value&limit=1',{headers:H})
+   fetch(URL_+'/rest/v1/sethit_store?key=eq.sethit_monitor_code&value=eq.'+encodeURIComponent(eng)+'&select=band,value&limit=1',{headers:H})
    .then(function(r){return r.json();}).then(function(j){
-     var st=null; try{st=JSON.parse((j&&j[0]&&j[0].value)||'null');}catch(e){}
+     var st=(j&&j[0]&&j[0].band)?{band:j[0].band}:null;
      if(st&&st.band){ sessionStorage.setItem('sethit_eng_'+eng,'1');
        localStorage.setItem('sethit_band_name',st.band);
        localStorage.setItem('sethit-personal-monitor-code',eng);
@@ -4364,7 +4364,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  var _qr=document.getElementById('eng-qr');
  if(_qr){ var _link=location.origin+location.pathname+'?engineer='+encodeURIComponent(code);
    _qr.src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(_link); }
- up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code}));
+ up(code,'sethit_monitor_state',JSON.stringify({band:band,code:code})); up(band,'sethit_monitor_code',code);
  var lastReq='';
  function pushReq(){ try{ if(typeof S==='undefined') return;
    var v=JSON.stringify(S.requests||[]); if(v===lastReq) return; lastReq=v;
