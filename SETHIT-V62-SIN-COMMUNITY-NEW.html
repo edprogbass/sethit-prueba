@@ -600,7 +600,7 @@ try{ if(!localStorage.getItem('sethit_language')) localStorage.setItem('sethit_l
   
   <div class="top"><h1>Setlist</h1><p class="sub">19 songs · Tap a song to open its sheet</p></div>
   <div class="gig">
-    <span class="label">GIG · SHOW INFO</span><span class="saved">Saved</span><button type="button" id="gigClearBtn" style="background:none;border:none;color:#a9a7b8;font-size:13px;font-weight:700;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;float:right">Clear</button>
+    <span class="label">GIG · SHOW INFO</span><span class="saved">Saved</span><button type="button" class="gigClearBtn" style="background:none;border:none;color:#a9a7b8;font-size:13px;font-weight:700;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;margin-left:14px">Clear</button><button type="button" id="gigClearBtn" style="background:none;border:none;color:#a9a7b8;font-size:13px;font-weight:700;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;margin-left:14px">Clear</button>
     <div class="venue" id="gigVenueRow"><span class="pin" id="gigPin" title="Open in Maps">📍</span><b id="gigVenue">Saturday Bar</b></div>
     
     <div class="date" id="gigDateRow"><span id="gigDate">Sat, Jul 25</span></div>
@@ -4193,22 +4193,19 @@ window.__forceAll=function(){ return window.SETHIT_FORCE_ALL(); };
 <script>/* CLEAR BUTTONS: limpia fecha/hora/lugar, no toca canciones */
 (function(){ function es(){ try{ return localStorage.getItem('sethit_language')==='es'; }catch(e){ return false; } }
  function labels(){ var t=es()?'Limpiar':'Clear';
-  ['rehClearBtn','gigClearBtn'].forEach(function(id){ var b=document.getElementById(id); if(b&&b.textContent!==t) b.textContent=t; }); }
+  document.querySelectorAll('.rehClearBtn,.gigClearBtn,#rehClearBtn,#gigClearBtn').forEach(function(b){ if(b.textContent!==t) b.textContent=t; }); }
  labels(); setInterval(labels,500);
- var rb=document.getElementById('rehClearBtn');
- if(rb) rb.onclick=function(){ var m={date:'',time:'',venue:''};
+ document.querySelectorAll('.rehClearBtn,#rehClearBtn').forEach(function(rb){ rb.onclick=function(){ var m={date:'',time:'',venue:''};
   try{ localStorage.setItem('sethit_rehearsal_meta',JSON.stringify(m)); }catch(e){}
   try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit_rehearsal_meta'); }catch(e){}
   var dp=document.getElementById('rehDatePill'), tp=document.getElementById('rehTimePill'), v=document.getElementById('reh-venue'), s=document.getElementById('rehSummary');
   if(dp)dp.textContent='—'; if(tp)tp.textContent='—'; if(v)v.value=''; if(s)s.textContent='—';
-  var di=document.getElementById('rehDateInput'), ti=document.getElementById('rehTimeInput'); if(di)di.value=''; if(ti)ti.value=''; };
- var gb=document.getElementById('gigClearBtn');
- if(gb) gb.onclick=function(){ var g={venue:'',date:'',address:'',starts:''};
+  var di=document.getElementById('rehDateInput'), ti=document.getElementById('rehTimeInput'); if(di)di.value=''; if(ti)ti.value=''; }; });
+ document.querySelectorAll('.gigClearBtn,#gigClearBtn').forEach(function(gb){ gb.onclick=function(){ var g={venue:'',date:'',address:'',starts:''};
   try{ localStorage.setItem('sethit-setlist-gig-v2',JSON.stringify(g)); }catch(e){}
   try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY('sethit-setlist-gig-v2'); }catch(e){}
-  var ve=document.getElementById('gigVenue'), de=document.getElementById('gigDate'), se=document.getElementById('gigStarts');
-  if(ve)ve.textContent=es()?'Sin lugar todavía':'No venue yet'; if(de)de.textContent=es()?'Sin fecha':'No date'; if(se)se.textContent='—';
-  ['gigVenueInput','gigDateInput','gigAddressInput','gigStartsInput'].forEach(function(id){ var el=document.getElementById(id); if(el)el.value=''; }); };
+  document.querySelectorAll('#gigVenue').forEach(function(ve){ ve.textContent=es()?'Sin lugar todavía':'No venue yet'; }); document.querySelectorAll('#gigDate').forEach(function(de){ de.textContent=es()?'Sin fecha':'No date'; }); document.querySelectorAll('#gigStarts').forEach(function(se){ se.textContent='—'; });
+  ['gigVenueInput','gigDateInput','gigAddressInput','gigStartsInput'].forEach(function(id){ var el=document.getElementById(id); if(el)el.value=''; }); }; });
 })();
 </script>
 </body></html>
