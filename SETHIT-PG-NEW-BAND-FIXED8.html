@@ -4,10 +4,15 @@
 </head><body>
 <h1>Welcome to Set<span>Hit</span></h1>
 <p>Not just another setlist app.<br>Write your name or band name</p>
+<div id="continueBox" style="display:none;max-width:380px;margin:0 auto 26px;background:#14141d;border:1px solid #2a2a3d;border-radius:16px;padding:18px">
+<div id="continueBand" style="color:#a9a7b8;font-size:14px;font-weight:700"></div>
+<button id="continueBtn" type="button" style="margin-top:10px">Continue</button>
+<button id="switchBtn" type="button" style="background:#111;border:1px solid #333;color:#fff">Use another band or member</button>
+</div>
 <input id="band" placeholder="Write your name or band name" autocomplete="off">
 <input id="bandcode" type="hidden"><input id="bandkey" type="hidden"><p id="code-msg" style="color:#4ade80;font-size:14px;font-weight:700;margin:8px auto 0"></p>
 <p class="lbl">Your name</p>
-<input id="myname" placeholder="Your name" autocomplete="off">
+<input id="myname" placeholder="Your name" autocomplete="off"><div id="whoBox" style="display:none;max-width:380px;margin:10px auto 0;text-align:left"><p class="lbl" style="margin-top:0">Who are you?</p><div id="whoBtns" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
 <p class="lbl">Your instrument</p>
 <div class="instrow"><select id="myinstrument"><option value="Bass">Bass</option><option value="Guitar">Guitar</option><option value="Vocals">Vocals</option><option value="Keys">Keys</option><option value="Drums">Drums</option></select><button type="button" class="vocbtn" id="myVocals" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'Vocals':'Vocals'">Vocals</button></div>
 <p class="lbl">How many members? <span style="opacity:.65;font-weight:400">Up to 6 musicians per band</span></p>
@@ -130,7 +135,7 @@ document.getElementById('go').onclick=async function(){
   var _anyVoc=false; try{ _anyVoc=document.getElementById('myVocals').classList.contains('on'); }catch(e){} document.querySelectorAll('.other-voc').forEach(function(el){ if(el.classList.contains('on')) _anyVoc=true; });
   var allInst=[mi].concat(oInsts); if(_anyVoc && allInst.indexOf('Vocals')===-1) allInst.push('Vocals');
   var uniq=[]; allInst.forEach(function(x){ if(uniq.indexOf(x)===-1) uniq.push(x); });
-  try{ document.getElementById('cloud-msg').textContent='Supabase: '+(window.__sbStatus||[]).join(','); }catch(e){}  location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?new=1&band='+encodeURIComponent(_internal||b)+'&display='+encodeURIComponent(b)+'&code='+encodeURIComponent(_code)+'&members='+encodeURIComponent(mem)+'&instruments='+encodeURIComponent(uniq.join(','))+'&myname='+encodeURIComponent(mn)+'&myinstrument='+encodeURIComponent(mi)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
+  try{ document.getElementById('cloud-msg').textContent='Supabase: '+(window.__sbStatus||[]).join(','); }catch(e){}  try{ localStorage.setItem('sethit_band_name',_internal||b); localStorage.setItem('sethit_band_display',b); if(_code) localStorage.setItem('sethit_band_code',_code); if(mn) localStorage.setItem('sethit_my_name',mn); localStorage.setItem('sethit_my_instrument',mi); localStorage.setItem('sethit_identity_chosen','1'); }catch(e){} location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?new=1&band='+encodeURIComponent(_internal||b)+'&display='+encodeURIComponent(b)+'&code='+encodeURIComponent(_code)+'&members='+encodeURIComponent(mem)+'&instruments='+encodeURIComponent(uniq.join(','))+'&myname='+encodeURIComponent(mn)+'&myinstrument='+encodeURIComponent(mi)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
 };
 document.getElementById('band').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('go').click(); });
 // --- Prefill si viene de un link compartido ---
@@ -160,9 +165,9 @@ document.getElementById('share').onclick=async function(){
   var _resolvedShare=await resolveBandIdentity(b,document.getElementById('bandcode').value,document.getElementById('bandkey').value);
   try{ document.getElementById('bandcode').value=_resolvedShare.code; document.getElementById('bandkey').value=_resolvedShare.internal; document.getElementById('code-msg').textContent='Band code: '+_resolvedShare.code; }catch(e){}
   var base=location.origin+location.pathname;
-  var link=base+'?band='+encodeURIComponent(b)+'&code='+encodeURIComponent(_resolvedShare.code)+'&bandkey='+encodeURIComponent(_resolvedShare.internal)+'&members='+encodeURIComponent(mem)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','));
+  var _mnS=(document.getElementById('myname').value||'').trim(); var _miS=document.getElementById('myinstrument').value||'Bass'; var link=base+'?band='+encodeURIComponent(b)+'&code='+encodeURIComponent(_resolvedShare.code)+'&bandkey='+encodeURIComponent(_resolvedShare.internal)+'&members='+encodeURIComponent(mem)+'&other_names='+encodeURIComponent(oNames.join(','))+'&other_instruments='+encodeURIComponent(oInsts.join(','))+'&all_names='+encodeURIComponent([_mnS].concat(oNames).join(','))+'&all_instruments='+encodeURIComponent([_miS].concat(oInsts).join(','));
   var msg=document.getElementById('share-msg');
-  function done(){ msg.textContent='Link copied - send it to your band. Each member opens it, writes their own name and instrument, and opens their band.'; }
+  function done(){ msg.textContent='Link copied - send it to your band. Each member opens it once, taps their own name, and after that this device remembers them.'; }
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(done).catch(function(){ prompt('Copy this link and send it to your band:', link); done(); }); }
   else { prompt('Copy this link and send it to your band:', link); done(); }
 };
@@ -199,4 +204,63 @@ document.getElementById('enggo').onclick=async function(){
   location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html?engineer='+encodeURIComponent(raw)+'&band='+encodeURIComponent(_st.band);
 };
 document.getElementById('engcode').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('enggo').click(); });
-</script></body></html>
+</script>
+<script>
+/* ACCESS REMEMBERED: primera vez se escribe, despues un toque */
+(function(){ try{
+ var qs=new URLSearchParams(location.search);
+ var bandKey=(localStorage.getItem('sethit_band_name')||'').trim();
+ var bandDisp=(localStorage.getItem('sethit_band_display')||bandKey.replace(/\s+#\d{4}$/,'')).trim();
+ var myName=(localStorage.getItem('sethit_my_name')||'').trim();
+ var myInst=(localStorage.getItem('sethit_my_instrument')||'').trim();
+ var code=(localStorage.getItem('sethit_band_code')||'').trim();
+ var mem=[]; try{ mem=JSON.parse(localStorage.getItem('sethit_members')||'[]')||[]; }catch(e){}
+ if(!qs.get('band') && bandKey && myName && myName!=='Me' && myName!=='Engineer'){
+   var box=document.getElementById('continueBox');
+   document.getElementById('continueBand').textContent=bandDisp||bandKey;
+   document.getElementById('continueBtn').textContent='Continue as '+myName+(myInst?' · '+myInst:'');
+   box.style.display='block';
+   document.getElementById('continueBtn').onclick=function(){ location.href='SETHIT-V62-SIN-COMMUNITY-NEW.html'; };
+   document.getElementById('switchBtn').onclick=function(){ var b=document.getElementById('band'); b.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){ b.focus(); b.select(); },350); };
+   // Prefill form below, so switching does not mean typing everything again
+   document.getElementById('band').value=bandDisp||bandKey;
+   if(code) document.getElementById('bandcode').value=code;
+   document.getElementById('bandkey').value=bandKey;
+   document.getElementById('myname').value=myName;
+   if(myInst) document.getElementById('myinstrument').value=myInst;
+   var mine=mem.filter(function(m){ return String(m.name||'').trim().toLowerCase()===myName.toLowerCase(); })[0];
+   if(mine&&mine.vocals) document.getElementById('myVocals').classList.add('on');
+   var others=mem.filter(function(m){ return String(m.name||'').trim() && String(m.name||'').trim().toLowerCase()!==myName.toLowerCase(); });
+   if(mem.length) document.getElementById('members').value=Math.min(6,mem.length);
+   buildOthers();
+   document.querySelectorAll('.other-name').forEach(function(el,i){ if(others[i]) el.value=others[i].name||''; });
+   document.querySelectorAll('.other-inst').forEach(function(el,i){ if(others[i]&&others[i].instrument) el.value=others[i].instrument; });
+   document.querySelectorAll('.other-voc').forEach(function(el,i){ if(others[i]&&others[i].vocals) el.classList.add('on'); });
+   syncVocalsButtons();
+ }
+ // Shared link: tap your name, instrument fills itself
+ if(qs.get('band')){
+   var names=(qs.get('all_names')||qs.get('other_names')||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+   var insts=(qs.get('all_instruments')||qs.get('other_instruments')||'').split(',').map(function(x){return x.trim();});
+   if(names.length){
+     var who=document.getElementById('whoBox'), btns=document.getElementById('whoBtns');
+     who.style.display='block';
+     names.forEach(function(nm,i){
+       var b=document.createElement('button'); b.type='button';
+       b.textContent=nm+(insts[i]?' · '+insts[i]:'');
+       b.style.cssText='width:auto;margin-top:0;padding:12px 16px;font-size:15px;background:#111;border:1px solid #333;color:#fff';
+       b.onclick=function(){
+         document.getElementById('myname').value=nm;
+         if(insts[i]) document.getElementById('myinstrument').value=insts[i];
+         btns.querySelectorAll('button').forEach(function(x){ x.style.borderColor='#333'; x.style.color='#fff'; });
+         b.style.borderColor='#22c55e'; b.style.color='#4ade80';
+         syncVocalsButtons();
+         document.getElementById('go').scrollIntoView({behavior:'smooth',block:'center'});
+       };
+       btns.appendChild(b);
+     });
+   }
+ }
+}catch(e){} })();
+</script>
+</body></html>
