@@ -2532,11 +2532,11 @@ function renderHelp() {
 function renderQuickMix() {
   var myChannel = S.members.filter(function (m) { return m.id === S.sender.id; })[0].channel;
   $('#quickmix').innerHTML = S.quickMix.filter(function (q) { return q.channel !== myChannel; }).map(function (q) { // abajo: los otros + Click + General
-    var plus = requestActive('eddy', q.channel, '+');
-    var minus = requestActive('eddy', q.channel, '\u2212');
+    var plus = requestActive(S.sender.id, q.channel, '+');
+    var minus = requestActive(S.sender.id, q.channel, '\u2212');
     return '<div class="qmrow"><span class="lbl f900">' + q.label + '</span><div class="pm">'
-      + '<button class="f900' + (plus ? ' on-green' : '') + '" data-action="request" data-member="eddy" data-channel="' + q.channel + '" data-direction="+">+</button>'
-      + '<button class="f900' + (minus ? ' on-red' : '') + '" data-action="request" data-member="eddy" data-channel="' + q.channel + '" data-direction="\u2212">&minus;</button>'
+      + '<button class="f900' + (plus ? ' on-green' : '') + '" data-action="request" data-member="' + S.sender.id + '" data-channel="' + q.channel + '" data-direction="+">+</button>'
+      + '<button class="f900' + (minus ? ' on-red' : '') + '" data-action="request" data-member="' + S.sender.id + '" data-channel="' + q.channel + '" data-direction="\u2212">&minus;</button>'
       + '</div></div>';
   }).join('');
   try{ if(window.__updateSendingAs) window.__updateSendingAs(); }catch(e){}
@@ -2664,7 +2664,7 @@ function sendRequest(memberId, channel, direction) {
     channel: channel, direction: direction, kind: 'mix',
     songTitle: ((currentSong()||{}).title||''), status: 'sent'
   });
-  renderHelp(); renderQuickMix(); renderLive();
+  renderHelp(); renderQuickMix(); renderLive(); try{ if(window.__pushReq) setTimeout(window.__pushReq,50); }catch(e){}
 }
 function sendAttention(memberId) {
   var member = S.members.filter(function (m) { return m.id === memberId; })[0] || S.sender;
@@ -2674,7 +2674,7 @@ function sendAttention(memberId) {
     label: 'CALL ATTENTION', channel: null, direction: null, kind: 'attention',
     songTitle: ((currentSong()||{}).title||''), status: 'sent'
   });
-  renderHelp(); renderLive();
+  renderHelp(); renderLive(); try{ if(window.__pushReq) setTimeout(window.__pushReq,50); }catch(e){}
 }
 function setRequestStatus(id, status) {
   if (status === 'done' || status === 'declined') {
@@ -2683,7 +2683,7 @@ function setRequestStatus(id, status) {
     var r = S.requests.filter(function (x) { return x.id === id; })[0];
     if (r) r.status = 'acknowledged'; // Understood: sigue encendida
   }
-  renderHelp(); renderQuickMix(); renderLive();
+  renderHelp(); renderQuickMix(); renderLive(); try{ if(window.__pushReq) setTimeout(window.__pushReq,50); }catch(e){}
 }
 function enterShowCode() {
   var code = $('#code-input').value.trim().toUpperCase();
@@ -4427,6 +4427,7 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
  function pushReq(){ try{ if(typeof S==='undefined') return;
    var v=JSON.stringify(S.requests||[]); if(v===lastReq) return; lastReq=v;
    up(_bandNow(),'sethit_monitor_requests',v); }catch(e){} }
+ window.__pushReq=pushReq; window.__pullReq=pullReq;
  document.addEventListener('click',function(){ setTimeout(function(){ pullReq(); setTimeout(pushReq,500); },400); },true);
  function pullReq(){ fetch(URL_+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(_bandNow())+'&key=eq.sethit_monitor_requests&select=value&limit=1',{headers:H})
    .then(function(r){return r.json();}).then(function(j){
