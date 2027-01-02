@@ -3390,10 +3390,10 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
   function localIsSeedOrEmpty(){
     try{
       var keys=[];
-      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && k!=='sethit_band_name') keys.push(k); }
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && ['sethit_band_name','sethit_band_display','sethit_band_code','sethit_my_name','sethit_my_instrument','sethit_language','sethit_identity_chosen','sethit_members','sethit_personal_owner'].indexOf(k)<0 && k.indexOf('sethit_personal_bundle_')!==0) keys.push(k); }
       if(!keys.length) return true;
       // Si todo lo que hay es ejemplo, es como vacío
-      return keys.every(function(k){ var v=localStorage.getItem(k)||''; return isSeedVal(v) || v==='' || v==='[]'; });
+      return keys.every(function(k){ var v=localStorage.getItem(k)||''; return isSeedVal(v) || v==='' || v==='[]' || v==='{}'; });
     }catch(e){ return true; }
   }
   function downloadFromCloud(auto, btn){
@@ -3414,7 +3414,7 @@ renderHelp(); renderQuickMix(); renderSetlist(); renderEngSetlist(); renderNowPl
         var keep={'sethit_band_name':1,'sethit_band_display':1,'sethit_language':1,'sethit_my_name':1,'sethit_my_instrument':1,'sethit_identity_chosen':1,'sethit_band_code':1,'sethit_my_bands':1,'sethit_notifications':1,'sethit_notif_read':1,'sethit_notif_enabled':1};
         for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('sethit_')===0 && !keep[k]) toDel.push(k); }
         toDel.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-        rows.forEach(function(row){ if(row&&row.key&&['sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit_band_name','sethit_band_display','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'].indexOf(row.key)<0&&row.key.indexOf('personal')<0) try{ var _v=String(row.value); try{var _o=JSON.parse(_v); if(_o&&typeof _o==='object'&&_o.notes){delete _o.notes;_v=JSON.stringify(_o);}}catch(e){} localStorage.setItem(row.key,_v); }catch(e){} });
+        rows.forEach(function(row){ var _ownBundle='sethit_personal_bundle_'+String(localStorage.getItem('sethit_my_name')||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'); if(row&&row.key&&['sethit_my_name','sethit_my_instrument','sethit_identity_chosen','sethit_language','sethit_band_name','sethit_band_display','sethit_monitor_requests','sethit_notifications','sethit_notif_read','sethit_notif_enabled'].indexOf(row.key)<0&&(row.key.indexOf('personal')<0||row.key===_ownBundle)) try{ var _v=String(row.value); try{var _o=JSON.parse(_v); if(_o&&typeof _o==='object'&&_o.notes){delete _o.notes;_v=JSON.stringify(_o);}}catch(e){} localStorage.setItem(row.key,_v); }catch(e){} });
       }catch(e){}
       if(auto){
         // Solo recargar si de verdad cambió algo (para no hacer loop)
@@ -4683,6 +4683,86 @@ function fix(){ try{ if((localStorage.getItem('sethit_language')||'en')==='es') 
   var p=document.getElementById('rehPct'); if(p) p.textContent=pct+'%';
   var bar=document.getElementById('rehBar'); if(bar) bar.style.width=pct+'%';
  },true);
+}catch(e){} })();
+</script>
+
+<script>
+/* PERSONAL NOTES FOLLOW THE MEMBER: bundle por banda+integrante.
+   Solo se aplica el bundle del nombre de este aparato; los demas no se muestran. */
+(function(){ try{
+ var band=(localStorage.getItem('sethit_band_name')||'').trim();
+ var me=(localStorage.getItem('sethit_my_name')||'').trim();
+ if(!band||!me||me==='Engineer'||me==='Me') return;
+ var bandSlug=band.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+ var owner=me.toLowerCase();
+ var ownerSlug=owner.replace(/[^a-z0-9]+/g,'-');
+ var bundleKey='sethit_personal_bundle_'+ownerSlug;
+ var suffix='::'+bandSlug+'::'+owner;
+ function collect(){
+   var out={};
+   Object.keys(localStorage).forEach(function(k){
+     if(k.indexOf('sethit-personal-')===0 && k.slice(-suffix.length)===suffix){
+       var v=localStorage.getItem(k); if(v!==null&&v!==''&&v!=='{}') out[k]=v;
+     }
+   });
+   return out;
+ }
+ function applyBundle(obj){
+   var changed=false;
+   if(!obj||typeof obj!=='object') return false;
+   Object.keys(obj).forEach(function(k){
+     if(k.indexOf('sethit-personal-')!==0 || k.slice(-suffix.length)!==suffix) return;
+     if(localStorage.getItem(k)!==String(obj[k])){ localStorage.setItem(k,String(obj[k])); changed=true; }
+   });
+   return changed;
+ }
+ function uploadBundle(){
+   var cur=collect();
+   if(!Object.keys(cur).length) return;
+   var txt=JSON.stringify(cur);
+   if(localStorage.getItem(bundleKey)!==txt){
+     localStorage.setItem(bundleKey,txt);
+     try{ if(window.SETHIT_UPLOAD_KEY) window.SETHIT_UPLOAD_KEY(bundleKey); }catch(e){}
+   }
+ }
+ // Si el bundle ya bajo con Download/boot, aplicarlo una vez
+ try{
+   var localBundle=JSON.parse(localStorage.getItem(bundleKey)||'null');
+   var before=JSON.stringify(collect());
+   if(localBundle && applyBundle(localBundle) && before!==JSON.stringify(collect())){
+     if(!sessionStorage.getItem('sethit_personal_applied_'+bundleKey)){
+       sessionStorage.setItem('sethit_personal_applied_'+bundleKey,'1');
+       setTimeout(function(){ location.reload(); },300);
+       return;
+     }
+   }
+ }catch(e){}
+ // Bajar mi bundle de la nube si este aparato no tiene notas mas nuevas sin subir
+ try{
+   var localTxt=localStorage.getItem(bundleKey)||'';
+   var actualTxt=JSON.stringify(collect());
+   var localHasNewer = actualTxt!=='{}' && actualTxt!==localTxt;
+   if(!localHasNewer){
+     var url='https://dhykikjgcklbsvagpncg.supabase.co';
+     var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRoeWtpa2pnY2tsYnN2YWdwbmNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NjU0NjMsImV4cCI6MjExMTU0MTQ2M30.h1gRlMMYpfT5zW61UGgJLv_KgPclWuHmdI5GWjdw6hA';
+     fetch(url+'/rest/v1/sethit_store?band=eq.'+encodeURIComponent(band)+'&key=eq.'+encodeURIComponent(bundleKey)+'&select=value&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key}})
+     .then(function(r){ return r.json(); }).then(function(rows){
+       if(!rows||!rows.length||!rows[0].value) return;
+       var cloudTxt=String(rows[0].value);
+       if(cloudTxt===localTxt) return;
+       var obj=null; try{ obj=JSON.parse(cloudTxt); }catch(e){}
+       if(obj && applyBundle(obj)){
+         localStorage.setItem(bundleKey,cloudTxt);
+         if(!sessionStorage.getItem('sethit_personal_applied_'+bundleKey)){
+           sessionStorage.setItem('sethit_personal_applied_'+bundleKey,'1');
+           location.reload();
+         }
+       }
+     }).catch(function(){});
+   }
+ }catch(e){}
+ setTimeout(uploadBundle,1500);
+ setInterval(uploadBundle,3000);
 }catch(e){} })();
 </script>
 </body></html>
